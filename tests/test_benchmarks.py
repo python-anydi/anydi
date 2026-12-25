@@ -278,6 +278,30 @@ def test_benchmark_transient_scope(
     assert result == "hello world"
 
 
+def test_benchmark_transient_classes(benchmark: BenchmarkFixture) -> None:
+    """Resolve the same transient graph with classes as providers."""
+    container = Container()
+    for cls in (
+        Config,
+        Repository,
+        Service,
+        UseCase,
+        Controller,
+        Handler,
+        Middleware,
+        Gateway,
+        Facade,
+        Application,
+    ):
+        container.register(cls, scope="transient")
+
+    def resolve() -> str:
+        return container.resolve(Application).start()
+
+    result = benchmark(resolve)
+    assert result == "hello world"
+
+
 @pytest.mark.parametrize("resource_count", [0, 25])
 def test_benchmark_request_context(
     benchmark: BenchmarkFixture, resource_count: int

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import contextlib
+import inspect
 from typing import TYPE_CHECKING, Any, NamedTuple, cast
 
 import anyio.to_thread
@@ -14,6 +15,22 @@ from ._types import NOT_SET, is_async_context_manager, is_context_manager
 
 if TYPE_CHECKING:
     from ._container import Container
+
+
+def _can_call_positionally(provider: Provider) -> bool:
+    """Only use positional arguments for plain Python constructors."""
+    cls = provider.factory
+    if type(cls) is not type or cls.__new__ is not object.__new__:
+        return False
+    init = vars(cls).get("__init__")
+    if not inspect.isfunction(init):
+        return False
+    # Match the actual positional parameters after self. A public signature
+    # may include keyword-only arguments or hide a wrapper accepting **kwargs.
+    code = init.__code__
+    return code.co_varnames[1 : code.co_argcount] == tuple(
+        param.name for param in provider.parameters
+    )
 
 
 class InstanceProxy(wrapt.ObjectProxy):
@@ -311,9 +328,15 @@ class Resolver:
             )
         ns["_provider_factory"] = factory
         await_ = "await " if is_async and provider.is_coroutine else ""
-        call_args = ", ".join(
-            f"{param.name}=arg_{idx}" for idx, param in enumerate(provider.parameters)
-        )
+        if provider.is_class and _can_call_positionally(provider):
+            call_args = ", ".join(
+                f"arg_{idx}" for idx in range(len(provider.parameters))
+            )
+        else:
+            call_args = ", ".join(
+                f"{param.name}=arg_{idx}"
+                for idx, param in enumerate(provider.parameters)
+            )
         kwargs = "defaults"
         if provider.parameters:
             entries = ", ".join(

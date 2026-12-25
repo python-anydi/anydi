@@ -1,6 +1,6 @@
 import asyncio
 from collections.abc import AsyncIterator, Iterator
-from typing import Any
+from typing import Any, Self
 
 import pytest
 from pytest_mock import MockerFixture
@@ -13,6 +13,36 @@ from anydi._types import NOT_SET as ANYDI_NOT_SET
 
 
 class TestResolver:
+    @pytest.mark.parametrize("build", [True, False])
+    async def test_mixed_constructor_parameters(self, build: bool) -> None:
+        class Service:
+            def __init__(self, value: int, *, name: str) -> None:
+                self.args = (value, name)
+
+        container = Container()
+        container.register(int, lambda: 42)
+        container.register(str, lambda: "default")
+        container.register(Service, scope="transient")
+        if build:
+            container.build()
+
+        assert container.resolve(Service).args == (42, "default")
+        assert (await container.aresolve(Service)).args == (42, "default")
+        assert container.create(Service, name="custom").args == (42, "custom")
+
+    def test_constructor_with_keyword_only_new(self) -> None:
+        class Service:
+            def __new__(cls, *, value: int) -> Self:
+                return super().__new__(cls)
+
+            def __init__(self, value: int) -> None:
+                self.value = value
+
+        container = Container()
+        container.register(int, lambda: 42)
+        container.register(Service)
+        assert container.resolve(Service).value == 42
+
     async def test_nested_resolution_acquires_scope_lock_once(
         self, mocker: MockerFixture
     ) -> None:
