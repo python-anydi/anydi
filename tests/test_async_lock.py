@@ -1,7 +1,63 @@
+import asyncio
+
 import anyio
 import pytest
 
 from anydi._async_lock import AsyncRLock
+
+
+@pytest.mark.anyio
+async def test_cancelled_scope_does_not_acquire_free_lock() -> None:
+    lock = AsyncRLock()
+    with anyio.CancelScope() as scope:
+        scope.cancel()
+        async with lock:
+            raise AssertionError("A cancelled scope acquired the lock")
+
+    async with lock:
+        pass
+
+
+@pytest.mark.anyio
+async def test_pending_task_cancellation_does_not_acquire_free_lock() -> None:
+    lock = AsyncRLock()
+
+    async def cancel_before_acquiring() -> None:
+        task = asyncio.current_task()
+        assert task is not None
+        task.cancel()
+        async with lock:
+            raise AssertionError("A cancelled task acquired the lock")
+
+    with pytest.raises(asyncio.CancelledError):
+        await asyncio.create_task(cancel_before_acquiring())
+
+    async with lock:
+        pass
+
+
+@pytest.mark.anyio
+async def test_cancelled_waiter_does_not_block_next_waiter() -> None:
+    lock = AsyncRLock()
+    entered = []
+
+    async def waiter(name: str) -> None:
+        async with lock:
+            entered.append(name)
+
+    with anyio.fail_after(2):
+        async with lock:
+            async with lock:
+                first = asyncio.create_task(waiter("first"))
+                second = asyncio.create_task(waiter("second"))
+                await asyncio.sleep(0)
+                first.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await first
+            await asyncio.sleep(0)
+            assert not entered
+        await second
+    assert entered == ["second"]
 
 
 @pytest.mark.anyio
