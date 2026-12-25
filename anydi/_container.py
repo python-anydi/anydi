@@ -41,6 +41,7 @@ from ._types import (
     NOT_SET,
     Event,
     Scope,
+    is_event_type,
     is_iterator_type,
     is_none_type,
     to_list,
@@ -68,6 +69,8 @@ class Container:
         }
 
         self._resources: dict[str, list[Any]] = defaultdict(list)
+        # Only events run eagerly when entering a non-singleton scope.
+        self._scope_events: dict[str, list[Any]] = defaultdict(list)
         self._aliases: dict[Any, Any] = {}  # alias_type → canonical_type
         self._aliases_by_canonical: dict[Any, set[Any]] = defaultdict(set)
         self._singleton_context = InstanceContext()
@@ -220,20 +223,17 @@ class Container:
 
     def _get_scoped_context_var(self, scope: str) -> ContextVar[InstanceContext]:
         """Get the context variable for the specified scope."""
-        # Validate that scope is registered and not reserved
+        var = self._scoped_context.get(scope)
+        if var is not None:
+            return var
         if scope in ("transient", "singleton"):
             raise ValueError(
                 f"Cannot get context variable for reserved scope `{scope}`."
             )
-        if scope not in self._scopes:
-            raise ValueError(
-                f"Cannot get context variable for not registered scope `{scope}`. "
-                f"Please register the scope first using register_scope()."
-            )
-
-        if scope not in self._scoped_context:
-            self._scoped_context[scope] = ContextVar(f"{scope}_context")
-        return self._scoped_context[scope]
+        raise ValueError(
+            f"Cannot get context variable for not registered scope `{scope}`. "
+            f"Please register the scope first using register_scope()."
+        )
 
     def _get_instance_context(self, scope: Scope) -> InstanceContext:
         """Get the instance context for the specified scope."""
@@ -265,6 +265,7 @@ class Container:
 
         # Register the scope
         self._scopes[scope] = tuple({scope, "singleton"} | set(parents))
+        self._scoped_context[scope] = ContextVar(f"{scope}_context")
 
     def has_scope(self, scope: str) -> bool:
         """Check if a scope is registered."""
@@ -809,16 +810,31 @@ class Container:
 
     def _set_provider(self, provider: Provider) -> None:
         """Set a provider by dependency type."""
-        self._providers[provider.dependency_type] = provider
+        key = provider.dependency_type
+        previous = self._providers.get(key)
+        self._providers[key] = provider
+        if previous is not None and previous.is_resource:
+            if provider.is_resource and previous.scope == provider.scope:
+                # Keep the original startup order when replacing a resource.
+                return
+            self._remove_resource(previous)
         if provider.is_resource:
-            self._resources[provider.scope].append(provider.dependency_type)
+            self._resources[provider.scope].append(key)
+            if provider.scope != "singleton" and is_event_type(key):
+                self._scope_events[provider.scope].append(key)
+
+    def _remove_resource(self, provider: Provider) -> None:
+        key = provider.dependency_type
+        self._resources[provider.scope].remove(key)
+        if provider.scope != "singleton" and is_event_type(key):
+            self._scope_events[provider.scope].remove(key)
 
     def _delete_provider(self, provider: Provider) -> None:
         """Delete a provider."""
         if provider.dependency_type in self._providers:
             del self._providers[provider.dependency_type]
         if provider.is_resource:
-            self._resources[provider.scope].remove(provider.dependency_type)
+            self._remove_resource(provider)
         # Remove aliases pointing to this provider
         for alias in self._aliases_by_canonical.pop(provider.dependency_type, set()):
             self._aliases.pop(alias, None)

@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import contextlib
 import threading
-from collections.abc import Iterator
 from contextvars import Token
 from types import TracebackType
 from typing import TYPE_CHECKING, Any, Self
@@ -10,7 +9,7 @@ from typing import TYPE_CHECKING, Any, Self
 import anyio.to_thread
 
 from ._async_lock import AsyncRLock
-from ._types import NOT_SET, is_event_type
+from ._types import NOT_SET
 
 if TYPE_CHECKING:
     from ._container import Container
@@ -61,8 +60,8 @@ class InstanceContext:
         self._async_stack: contextlib.AsyncExitStack | None = None
         self._lock: threading.RLock | None = None
         self._async_lock: AsyncRLock | None = None
-        self._closers: dict[Any, _CloseOnce] = {}
-        self._aclosers: dict[Any, _ACloseOnce] = {}
+        self._closers: dict[Any, _CloseOnce] | None = None
+        self._aclosers: dict[Any, _ACloseOnce] | None = None
 
     def get(self, key: Any, default: Any = NOT_SET) -> Any:
         """Get an instance from the context."""
@@ -82,6 +81,8 @@ class InstanceContext:
         closer = _CloseOnce(cm.__exit__)
         self._stack.push(closer)
         if key is not NOT_SET:
+            if self._closers is None:
+                self._closers = {}
             self._closers[key] = closer
         return instance
 
@@ -95,18 +96,20 @@ class InstanceContext:
         closer = _ACloseOnce(cm.__aexit__)
         self._async_stack.push_async_exit(closer)
         if key is not NOT_SET:
+            if self._aclosers is None:
+                self._aclosers = {}
             self._aclosers[key] = closer
         return instance
 
     def release(self, key: Any) -> None:
         """Close the instance's resource, if it has one, and forget it."""
-        if key in self._aclosers:
+        if self._aclosers is not None and key in self._aclosers:
             raise RuntimeError(
                 f"The instance of {key} holds an asynchronous resource, which "
                 "only an asynchronous close can release. Close the context "
                 "with `aclose()` instead."
             )
-        closer = self._closers.pop(key, None)
+        closer = self._closers.pop(key, None) if self._closers is not None else None
         # Dropped first: a finaliser that raises must not leave the instance
         # behind, or the next resolution hands out a closed one.
         self._items.pop(key, None)
@@ -136,34 +139,22 @@ class InstanceContext:
         exc_tb: TracebackType | None,
     ) -> Any:
         """Exit the context."""
-        self._reject_async_resources()
-        try:
-            return self._exit_stack(exc_type, exc_val, exc_tb)
-        finally:
-            self._forget_closed()
-
-    def _exit_stack(
-        self,
-        exc_type: type[BaseException] | None,
-        exc_val: BaseException | None,
-        exc_tb: TracebackType | None,
-    ) -> Any:
-        """Close the synchronous resources, whichever exit is running."""
-        if self._stack is None:
-            return False
-        return self._stack.__exit__(exc_type, exc_val, exc_tb)
-
-    def close(self) -> None:
-        """Close the scoped context."""
-        self.__exit__(None, None, None)
-
-    def _reject_async_resources(self) -> None:
         if self._async_stack is not None:
             raise RuntimeError(
                 "This context holds asynchronous resources. Close it with "
                 "`aclose()`, or exit it with `async with`, so that they are "
                 "closed too."
             )
+        if self._stack is None:
+            return False
+        try:
+            return self._stack.__exit__(exc_type, exc_val, exc_tb)
+        finally:
+            self._forget_closed()
+
+    def close(self) -> None:
+        """Close the scoped context."""
+        self.__exit__(None, None, None)
 
     async def __aenter__(self) -> Self:
         """Enter the context asynchronously."""
@@ -176,11 +167,13 @@ class InstanceContext:
         exc_tb: TracebackType | None,
     ) -> bool:
         """Exit the context asynchronously."""
+        if self._stack is None and self._async_stack is None:
+            return False
         sync_exit = False
         async_exit = False
         if self._stack is not None:
             sync_exit = await anyio.to_thread.run_sync(
-                self._exit_stack, exc_type, exc_val, exc_tb
+                self._stack.__exit__, exc_type, exc_val, exc_tb
             )
         if self._async_stack is not None:
             async_exit = await self._async_stack.__aexit__(exc_type, exc_val, exc_tb)
@@ -193,10 +186,14 @@ class InstanceContext:
 
     def _forget_closed(self) -> None:
         """Drop the instances whose resources this context closed."""
-        for key in (*self._closers, *self._aclosers):
-            self._items.pop(key, None)
-        self._closers.clear()
-        self._aclosers.clear()
+        if self._closers is not None:
+            for key in self._closers:
+                self._items.pop(key, None)
+            self._closers = None
+        if self._aclosers is not None:
+            for key in self._aclosers:
+                self._items.pop(key, None)
+            self._aclosers = None
         self._stack = None
         self._async_stack = None
 
@@ -228,25 +225,18 @@ class ScopedContext:
         self._context: InstanceContext | None = None
         self._token: Token[InstanceContext] | None = None
 
-    def _enter(self) -> tuple[InstanceContext, bool]:
-        """Return the context to use and whether this scope created it."""
+    def _enter(self) -> InstanceContext:
+        """Only the manager that creates the context owns its reset token."""
         if self._token is not None:
             raise RuntimeError(f"The {self._scope} context is already entered.")
-        context = self._var.get(None)
-        if context is not None and not self._isolated:
-            # Reuse existing context, don't create a new one
-            self._context = context
-            return context, False
+        if not self._isolated:
+            context = self._var.get(None)
+            if context is not None:
+                return context
         context = InstanceContext()
         self._token = self._var.set(context)
         self._context = context
-        return context, True
-
-    def _events(self) -> Iterator[Any]:
-        """Iterate over the event resources of the scope."""
-        for dependency_type in self._container._resources.get(self._scope, ()):
-            if is_event_type(dependency_type):
-                yield dependency_type
+        return context
 
     def _exit(self) -> tuple[InstanceContext, Token[InstanceContext]] | None:
         """Return the context to close and its token, or None when not owned."""
@@ -256,13 +246,14 @@ class ScopedContext:
             # The context was owned by an outer scope
             return None
         self._token = None
+        self._context = None
         return context, token
 
     def __enter__(self) -> InstanceContext:
-        context, created = self._enter()
-        if created:
+        context = self._enter()
+        if self._token is not None:
             try:
-                for dependency_type in self._events():
+                for dependency_type in self._container._scope_events[self._scope]:
                     self._container.resolve(dependency_type)
             except BaseException as exc:
                 # Python skips `__exit__` when `__enter__` raises.
@@ -286,10 +277,10 @@ class ScopedContext:
             self._var.reset(token)
 
     async def __aenter__(self) -> InstanceContext:
-        context, created = self._enter()
-        if created:
+        context = self._enter()
+        if self._token is not None:
             try:
-                for dependency_type in self._events():
+                for dependency_type in self._container._scope_events[self._scope]:
                     await self._container.aresolve(dependency_type)
             except BaseException as exc:
                 # Python skips `__aexit__` when `__aenter__` raises.

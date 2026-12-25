@@ -1,7 +1,44 @@
+from collections.abc import AsyncIterator, Iterator
+from contextlib import asynccontextmanager, contextmanager
+
 from anydi._context import InstanceContext
 
 
 class TestInstanceContext:
+    def test_close_unkeyed_resource_preserves_plain_instances(self) -> None:
+        closed = []
+
+        @contextmanager
+        def resource() -> Iterator[None]:
+            yield
+            closed.append("closed")
+
+        context = InstanceContext()
+        context.set(int, 42)
+        context.enter(resource())
+        context.close()
+        context.close()
+
+        assert closed == ["closed"]
+        assert context.get(int) == 42
+
+    async def test_close_unkeyed_async_resource_preserves_plain_instances(self) -> None:
+        closed = []
+
+        @asynccontextmanager
+        async def resource() -> AsyncIterator[None]:
+            yield
+            closed.append("closed")
+
+        context = InstanceContext()
+        context.set(int, 42)
+        await context.aenter(resource())
+        await context.aclose()
+        await context.aclose()
+
+        assert closed == ["closed"]
+        assert context.get(int) == 42
+
     def test_setitem_and_getitem(self) -> None:
         context = InstanceContext()
 

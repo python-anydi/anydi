@@ -278,6 +278,26 @@ def test_benchmark_transient_scope(
     assert result == "hello world"
 
 
+@pytest.mark.parametrize("resource_count", [0, 25])
+def test_benchmark_request_context(
+    benchmark: BenchmarkFixture, resource_count: int
+) -> None:
+    """Measure scope entry and exit without resolving any lazy resources."""
+    container = Container()
+
+    def resource() -> Iterator[object]:
+        yield object()
+
+    for idx in range(resource_count):
+        container.register(type(f"Resource{idx}", (), {}), resource, scope="request")
+
+    def enter_and_exit() -> None:
+        with container.request_context():
+            pass
+
+    benchmark(enter_and_exit)
+
+
 def test_benchmark_request_scope(
     benchmark: BenchmarkFixture, container_request: Container
 ) -> None:
