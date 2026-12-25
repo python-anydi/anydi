@@ -238,17 +238,6 @@ class ScopedContext:
         self._context = context
         return context
 
-    def _exit(self) -> tuple[InstanceContext, Token[InstanceContext]] | None:
-        """Return the context to close and its token, or None when not owned."""
-        token = self._token
-        context = self._context
-        if token is None or context is None:
-            # The context was owned by an outer scope
-            return None
-        self._token = None
-        self._context = None
-        return context, token
-
     def __enter__(self) -> InstanceContext:
         context = self._enter()
         if self._token is not None:
@@ -267,10 +256,12 @@ class ScopedContext:
         exc_val: BaseException | None,
         exc_tb: TracebackType | None,
     ) -> Any:
-        owned = self._exit()
-        if owned is None:
+        token = self._token
+        context = self._context
+        if token is None or context is None:
             return None
-        context, token = owned
+        self._token = None
+        self._context = None
         try:
             return context.__exit__(exc_type, exc_val, exc_tb)
         finally:
@@ -294,10 +285,12 @@ class ScopedContext:
         exc_val: BaseException | None,
         exc_tb: TracebackType | None,
     ) -> Any:
-        owned = self._exit()
-        if owned is None:
+        token = self._token
+        context = self._context
+        if token is None or context is None:
             return None
-        context, token = owned
+        self._token = None
+        self._context = None
         try:
             return await context.__aexit__(exc_type, exc_val, exc_tb)
         finally:
