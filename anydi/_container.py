@@ -10,7 +10,7 @@ import types
 import uuid
 import warnings
 from collections import defaultdict
-from collections.abc import Callable, Iterable, Iterator, Sequence
+from collections.abc import Callable, Generator, Iterable, Sequence
 from contextvars import ContextVar
 from typing import (
     Any,
@@ -1283,7 +1283,7 @@ class Container:
         self._resolver.refresh_mode()
 
     @contextlib.contextmanager
-    def test_mode(self) -> Iterator[None]:
+    def test_mode(self) -> Generator[None, None, None]:
         if self._test_mode:
             yield
             return
@@ -1300,7 +1300,7 @@ class Container:
         dependency_type: Any,
         /,
         instance: Any,
-    ) -> Iterator[None]:
+    ) -> Generator[None, None, None]:
         """Override a dependency with a specific instance for testing."""
         if not self._test_mode:
             warnings.warn(

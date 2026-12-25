@@ -1,4 +1,4 @@
-from collections.abc import AsyncIterator, Iterator
+from collections.abc import AsyncGenerator, Generator
 from contextlib import asynccontextmanager, contextmanager
 
 from anydi._context import InstanceContext
@@ -9,7 +9,7 @@ class TestInstanceContext:
         closed = []
 
         @contextmanager
-        def resource() -> Iterator[None]:
+        def resource() -> Generator[None, None, None]:
             yield
             closed.append("closed")
 
@@ -26,7 +26,7 @@ class TestInstanceContext:
         closed = []
 
         @asynccontextmanager
-        async def resource() -> AsyncIterator[None]:
+        async def resource() -> AsyncGenerator[None, None]:
             yield
             closed.append("closed")
 

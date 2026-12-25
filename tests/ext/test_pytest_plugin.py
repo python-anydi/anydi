@@ -15,8 +15,8 @@ from anydi import (
 from anydi.ext import pytest_plugin
 
 if "-p" not in sys.argv or "anydi" not in sys.argv:
-    pytest.skip(
-        "Plugin tests are skipped by default; run with -p anydi.",  # ty: ignore[too-many-positional-arguments]
+    raise pytest.skip.Exception(
+        "Plugin tests are skipped by default; run with -p anydi.",
         allow_module_level=True,
     )
 

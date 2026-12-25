@@ -1,14 +1,14 @@
 import contextlib
 import sys
-from collections.abc import Iterator
+from collections.abc import Generator, Iterator
 
 import anyio
 import pytest
 from pytest_codspeed import BenchmarkFixture
 
 if "--codspeed" not in sys.argv:
-    pytest.skip(
-        "Benchmark tests are skipped by default; run with --codspeed.",  # ty: ignore[too-many-positional-arguments]
+    raise pytest.skip.Exception(
+        "Benchmark tests are skipped by default; run with --codspeed.",
         allow_module_level=True,
     )
 
@@ -101,7 +101,7 @@ class Application:
 
 
 @contextlib.contextmanager
-def _global_container(container: Container) -> Iterator[Container]:
+def _global_container(container: Container) -> Generator[Container, None, None]:
     """Make the container global for the duration of a benchmark."""
     reset_global_container()
     set_global_container(container)
