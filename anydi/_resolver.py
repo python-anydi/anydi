@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import contextlib
-from typing import TYPE_CHECKING, Any, NamedTuple, cast
+import inspect
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any, cast
 
 import anyio.to_thread
 import wrapt
@@ -13,7 +15,23 @@ from ._provider import Provider
 from ._types import NOT_SET, is_async_context_manager, is_context_manager
 
 if TYPE_CHECKING:
+    from contextvars import ContextVar
+
     from ._container import Container
+    from ._context import InstanceContext
+
+
+def _can_call_positionally(provider: Provider) -> bool:
+    cls = provider.factory
+    if type(cls) is not type or cls.__new__ is not object.__new__:
+        return False
+    init = vars(cls).get("__init__")
+    if not inspect.isfunction(init):
+        return False
+    code = init.__code__
+    return code.co_varnames[1 : code.co_argcount] == tuple(
+        param.name for param in provider.parameters
+    )
 
 
 class InstanceProxy(wrapt.ObjectProxy):
@@ -31,11 +49,138 @@ class InstanceProxy(wrapt.ObjectProxy):
         return self.__wrapped__(*args, **kwargs)
 
 
-class CompiledResolver(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class CompiledResolver:
     resolve: Any
     create: Any
     # Singleton instance store, set only when overrides cannot interfere
-    store: Any = None
+    store: dict[Any, Any] | None = None
+    create_locked: Any = None
+    singleton_key: Any = None
+
+
+def _factory_call(provider: Provider, name: str, args: list[str]) -> str:
+    if not (provider.is_class and _can_call_positionally(provider)):
+        args = [
+            f"{param.name}={arg}"
+            for param, arg in zip(provider.parameters, args, strict=True)
+        ]
+    return f"{name}({', '.join(args)})"
+
+
+_MAX_INLINE_NODES = 24
+
+
+class _InlineCall:
+    def __init__(
+        self,
+        container: Container,
+        provider: Provider,
+        index: int,
+        budget: int,
+        *,
+        is_async: bool,
+    ) -> None:
+        self.container = container
+        self.provider = provider
+        self.index = index
+        self.remaining = budget
+        self.is_async = is_async
+        self.keys: list[Any] = []
+        self.lines: list[str] = []
+        self.names: dict[str, Any] = {}
+        self.external: dict[str, Provider] = {}
+        self.tail: Provider | None = None
+        self.result = self._emit(provider, "")
+
+    def _emit_external(self, node: Provider, indent: str) -> str:
+        tag = f"{self.index}_{len(self.external)}"
+        name = f"_external_{tag}"
+        self.external[name] = node
+        await_ = "await " if self.is_async else ""
+        call = f"{await_}{name}(container)"
+        if self.provider.scope == "transient":
+            return call
+        value = f"external_{tag}"
+        self.lines.append(f"{indent}{value} = {call}")
+        return value
+
+    def _emit_arguments(self, node: Provider, indent: str) -> list[str] | None:
+        scoped = node.scope != "transient"
+        args = []
+        for param in node.parameters:
+            child = self.container.providers.get(param.dependency_type)
+            if (
+                child is None
+                or param.dependency_type in self.container.aliases
+                or (scoped and node.scope == child.scope and not param.shared_scope)
+            ):
+                return None
+            arg = self._emit(child, indent)
+            if arg is None:
+                return None
+            args.append(arg)
+        return args
+
+    def _emit(self, node: Provider, indent: str) -> str | None:
+        if not self.remaining:
+            return None
+        self.remaining -= 1
+        if node.scope != self.provider.scope:
+            return self._emit_external(node, indent)
+        if (
+            node.from_context
+            or node.is_resource
+            or (node.is_async and not self.is_async)
+            or (
+                node.is_class
+                and (
+                    is_context_manager(node.factory)
+                    or is_async_context_manager(node.factory)
+                )
+            )
+        ):
+            return None
+
+        tag = f"{self.index}_{len(self.keys)}"
+        self.keys.append(node.dependency_type)
+        scoped = node.scope != "transient"
+        key = f"_key_{tag}"
+        value = f"value_{tag}"
+        if scoped:
+            self.names[key] = node.dependency_type
+            if node is not self.provider:
+                self.lines.append(
+                    f"{indent}if not items or "
+                    f"({value} := items.get({key}, _NOT_SET)) is _NOT_SET:"
+                )
+                indent += "    "
+
+        if not self.remaining and node.parameters:
+            self.tail = node
+            await_ = "await " if self.is_async else ""
+            if not scoped:
+                return f"{await_}_tail_{self.index}(container)"
+            self.lines.append(
+                f"{indent}{value} = {await_}_tail_{self.index}"
+                "(container, context, True)"
+            )
+            return value
+
+        args = self._emit_arguments(node, indent)
+        if args is None:
+            return None
+        factory = f"_factory_{tag}"
+        self.names[factory] = node.factory
+        call = _factory_call(node, factory, args)
+        call = f"await {call}" if node.is_coroutine else call
+        if not scoped:
+            return call
+        self.lines.append(f"{indent}{value} = items[{key}] = {call}")
+        return value
+
+
+CompiledDependencies = dict[int, tuple[Provider, CompiledResolver | _InlineCall]]
 
 
 class Resolver:
@@ -47,6 +192,7 @@ class Resolver:
         # Override caches (with override support)
         self._override_cache: dict[Any, CompiledResolver] = {}
         self._async_override_cache: dict[Any, CompiledResolver] = {}
+        self._inline_contexts: dict[Any, ContextVar[InstanceContext]] = {}
         # Override instances storage
         self._overrides: dict[Any, Any] = {}
         # Mode state, kept as plain attributes to keep resolution cheap
@@ -90,6 +236,15 @@ class Resolver:
         self._async_cache.clear()
         self._override_cache.clear()
         self._async_override_cache.clear()
+        self._inline_contexts.clear()
+
+    def get_inlined(self, key: Any) -> Any:
+        var = self._inline_contexts.get(key)
+        if var is not None and not self.override_mode:
+            context = var.get(None)
+            if context is not None:
+                return context._items.get(key, NOT_SET)
+        return NOT_SET
 
     def get_cached(
         self, dependency_type: Any, *, is_async: bool
@@ -104,30 +259,50 @@ class Resolver:
         cache = self.async_cache if is_async else self.sync_cache
 
         # Check if already compiled in cache
-        if provider.dependency_type in cache:
-            return cache[provider.dependency_type]
+        cached = cache.get(provider.dependency_type)
+        if cached is not None:
+            return cached
 
-        # Recursively compile dependencies first
-        for param in provider.parameters:
-            # Look up the current provider to handle overrides
-            # Resolve alias to canonical type if needed
-            canonical_type = self._container.aliases.get(
-                param.dependency_type, param.dependency_type
-            )
-            current_provider = self._container.providers.get(canonical_type)
-            if current_provider is not None:
-                self.compile(current_provider, is_async=is_async)
-
-        # Compile the resolver and creator functions
-        compiled = self._compile_resolver(
-            provider, is_async=is_async, with_override=self.override_mode
+        dependencies: CompiledDependencies = {}
+        budget = (
+            0
+            if self.override_mode or provider.scope == "singleton"
+            else _MAX_INLINE_NODES
         )
+        for idx, param in enumerate(provider.parameters):
+            key = param.dependency_type
+            canonical = self._container.aliases.get(key, key)
+            dependency = self._container.providers.get(canonical)
+            if dependency is None:
+                continue
+            if (
+                budget
+                and canonical is key
+                and dependency.scope == provider.scope
+                and (param.shared_scope or provider.scope == "transient")
+            ):
+                call = _InlineCall(
+                    self._container, dependency, idx, budget, is_async=is_async
+                )
+                if call.result is not None:
+                    if call.tail is not None:
+                        tail = self.compile(call.tail, is_async=is_async)
+                        call.names[f"_tail_{idx}"] = (
+                            tail.resolve
+                            if provider.scope == "transient"
+                            else tail.create_locked
+                        )
+                    for name, child in call.external.items():
+                        compiled = self.compile(child, is_async=is_async)
+                        call.names[name] = compiled.resolve
+                    budget = call.remaining
+                    dependencies[idx] = dependency, call
+                    continue
+            dependencies[idx] = dependency, self.compile(dependency, is_async=is_async)
 
-        # Let resolution read a cached singleton without calling the resolver
-        if not self.override_mode and provider.scope == "singleton":
-            compiled = compiled._replace(
-                store=self._container._singleton_context._items
-            )
+        compiled = self._compile_resolver(
+            provider, dependencies, is_async=is_async, with_override=self.override_mode
+        )
 
         # Store the compiled functions in the cache
         cache[provider.dependency_type] = compiled
@@ -177,8 +352,96 @@ class Resolver:
                 f"container, {context_arg}, {store_arg}, {defaults}, {override_arg})"
             )
 
+    def _add_parameters(
+        self,
+        lines: list[str],
+        ns: dict[str, Any],
+        provider: Provider,
+        dependencies: CompiledDependencies,
+        *,
+        is_async: bool,
+        with_override: bool,
+    ) -> None:
+        await_ = "await " if is_async else ""
+        for idx, param in enumerate(provider.parameters):
+            key = param.dependency_type
+            dependency, compiled = dependencies.get(idx, (None, None))
+            shared = param.shared_scope and (
+                dependency is None or dependency.scope == provider.scope
+            )
+            arg = f"arg_{idx}"
+            lines.append(f"    if defaults is not None and '{param.name}' in defaults:")
+            lines.append(f"        {arg} = defaults['{param.name}']")
+            lines.append("    else:")
+            indent = "        "
+            if shared or with_override:
+                ns[f"_type_{idx}"] = key
+            if shared:
+                lines.append(
+                    f"        if not items or "
+                    f"({arg} := items.get(_type_{idx}, _NOT_SET)) is _NOT_SET:"
+                )
+                indent += "    "
+
+            if compiled is None or dependency is None:
+                if param.has_default:
+                    ns[f"_default_{idx}"] = param.default
+                    lines.append(f"{indent}{arg} = _default_{idx}")
+                else:
+                    ns[f"_error_{idx}"] = (
+                        f"You are attempting to get the parameter `{param.name}` with "
+                        f"the annotation `{type_repr(key)}` as a dependency into "
+                        f"`{provider}` which is not registered or set in the "
+                        f"scoped context."
+                    )
+                    lines.append(f"{indent}raise LookupError(_error_{idx})")
+            elif isinstance(compiled, _InlineCall):
+                ns.update(compiled.names)
+                if shared:
+                    var = self._container._get_scoped_context_var(provider.scope)
+                    self._inline_contexts.update(dict.fromkeys(compiled.keys, var))
+                    resolve = "aresolve" if is_async else "resolve"
+                    lines.append(f"{indent}if not store:")
+                    lines.append(
+                        f"{indent}    {arg} = {await_}container.{resolve}(_type_{idx})"
+                    )
+                    lines.append(f"{indent}else:")
+                    indent += "    "
+                lines.extend(indent + line for line in compiled.lines)
+                lines.append(f"{indent}{arg} = {compiled.result}")
+            else:
+                ns[f"_resolve_{idx}"] = compiled.resolve
+                if (
+                    shared
+                    and key not in self._container.aliases
+                    and compiled.create_locked is not None
+                ):
+                    ns[f"_create_locked_{idx}"] = compiled.create_locked
+                    lines.append(f"{indent}if store:")
+                    lines.append(
+                        f"{indent}    {arg} = {await_}_create_locked_{idx}("
+                        "container, context, True)"
+                    )
+                    lines.append(f"{indent}else:")
+                    indent += "    "
+                context = "context" if shared else "None"
+                lines.append(
+                    f"{indent}{arg} = {await_}_resolve_{idx}(container, {context})"
+                )
+
+            if with_override:
+                lines.append("    if override_mode:")
+                lines.append(
+                    f"        {arg} = resolver._wrap_for_override(_type_{idx}, {arg})"
+                )
+
     def _compile_resolver(  # noqa: C901
-        self, provider: Provider, *, is_async: bool, with_override: bool = False
+        self,
+        provider: Provider,
+        dependencies: CompiledDependencies,
+        *,
+        is_async: bool,
+        with_override: bool = False,
     ) -> CompiledResolver:
         """Compile optimized resolver functions for the given provider."""
         # Handle from_context providers with simplified code generation
@@ -187,70 +450,18 @@ class Resolver:
                 provider, is_async=is_async, with_override=with_override
             )
 
-        num_params = len(provider.parameters)
-        param_resolvers: list[Any] = [None] * num_params
-        param_types: list[Any] = [None] * num_params
-        param_defaults: list[Any] = [None] * num_params
-        param_has_default: list[bool] = [False] * num_params
-        param_names: list[str] = [""] * num_params
-        param_shared_scopes: list[bool] = [False] * num_params
-        # Track unresolved messages for params with provider=None
-        unresolved_messages: dict[int, str] = {}
-
-        cache = (
-            (self._async_override_cache if is_async else self._override_cache)
-            if with_override
-            else (self._async_cache if is_async else self._cache)
-        )
-
-        for idx, param in enumerate(provider.parameters):
-            param_types[idx] = param.dependency_type
-            param_defaults[idx] = param.default
-            param_has_default[idx] = param.has_default
-            param_names[idx] = param.name
-            param_shared_scopes[idx] = param.shared_scope
-
-            # Look up the current provider from the container to handle overrides
-            # Resolve alias to canonical type if needed
-            canonical_type = self._container.aliases.get(
-                param.dependency_type, param.dependency_type
-            )
-            current_provider = self._container.providers.get(canonical_type)
-
-            if current_provider is not None:
-                compiled = cache.get(current_provider.dependency_type)
-                if compiled is None:
-                    compiled = self.compile(current_provider, is_async=is_async)
-                param_resolvers[idx] = compiled.resolve
-            else:
-                # Generate unresolved message for params without a provider
-                unresolved_messages[idx] = (
-                    f"You are attempting to get the parameter `{param.name}` with the "
-                    f"annotation `{type_repr(param.dependency_type)}` as a dependency "
-                    f"into `{provider}` which is not registered or set in the "
-                    f"scoped context."
-                )
-
+        ns: dict[str, Any] = {}
         scope = provider.scope
-        is_generator = provider.is_generator
-        is_async_generator = provider.is_async_generator if is_async else False
-        is_coroutine = provider.is_coroutine if is_async else False
-        no_params = len(param_names) == 0
 
-        create_lines: list[str] = []
-        if is_async:
-            create_lines.append(
-                "async def _create_instance("
-                "container, context, store, defaults, override_mode):"
-            )
-        else:
-            create_lines.append(
-                "def _create_instance("
-                "container, context, store, defaults, override_mode):"
-            )
+        async_def = "async " if is_async else ""
+        create_lines = [
+            f"{async_def}def _create_instance("
+            "container, context=None, store=False, defaults=None, override_mode=False):"
+        ]
 
         # An async provider can never be created synchronously
         if not is_async and provider.is_async:
+            ns["_dependency_repr"] = type_repr(provider.dependency_type)
             create_lines.append(
                 "    raise TypeError("
                 'f"The instance for the provider `{_dependency_repr}` '
@@ -258,195 +469,66 @@ class Resolver:
                 ")"
             )
 
-        if not no_params:
-            # Need NOT_SET for parameter resolution
-            create_lines.append("    NOT_SET_ = _NOT_SET")
+        if scope != "transient":
+            create_lines.append("    items = context._items")
+        self._add_parameters(
+            create_lines,
+            ns,
+            provider,
+            dependencies,
+            is_async=is_async,
+            with_override=with_override,
+        )
 
-        if not no_params:
-            # Only generate parameter resolution logic if there are parameters
-            for idx, name in enumerate(param_names):
-                is_from_context = idx in unresolved_messages
-
-                create_lines.append(f"    # resolve param `{name}`")
-                create_lines.append(
-                    f"    if defaults is not None and '{name}' in defaults:"
-                )
-                create_lines.append(f"        arg_{idx} = defaults['{name}']")
-                create_lines.append("    else:")
-                # Direct dict access for shared scope params (avoids method call)
-                shared_scope = param_shared_scopes[idx]
-                if shared_scope:
-                    create_lines.append(
-                        f"        cached = (context._items.get("
-                        f"_param_types[{idx}], NOT_SET_) "
-                        f"if context is not None else NOT_SET_)"
-                    )
-                    create_lines.append("        if cached is NOT_SET_:")
-                    indent = "    "
-                else:
-                    # Nothing to look up, the dependency is always resolved below
-                    indent = ""
-
-                if is_from_context:
-                    # Unresolved param without provider
-                    if param_has_default[idx]:
-                        # Has default, use it
-                        create_lines.append(
-                            f"        {indent}arg_{idx} = _param_defaults[{idx}]"
-                        )
-                    else:
-                        # No default, raise
-                        create_lines.append(
-                            f"        {indent}raise LookupError("
-                            f"_unresolved_messages[{idx}])"
-                        )
-                else:
-                    # Has a pre-compiled resolver, use it directly
-                    create_lines.append(
-                        f"        {indent}_dep_resolver = _param_resolvers[{idx}]"
-                    )
-                    context_arg = "context" if shared_scope else "None"
-                    await_ = "await " if is_async else ""
-                    create_lines.append(
-                        f"        {indent}arg_{idx} = {await_}_dep_resolver("
-                        f"container, {context_arg})"
-                    )
-
-                if shared_scope:
-                    create_lines.append("        else:")
-                    create_lines.append(f"            arg_{idx} = cached")
-                # Wrap dependencies if in override mode (only for override version)
-                if with_override:
-                    create_lines.append("    if override_mode:")
-                    create_lines.append(
-                        f"        arg_{idx} = resolver._wrap_for_override("
-                        f"_param_types[{idx}], arg_{idx})"
-                    )
-
-        # Handle different provider types
-        if is_async and is_coroutine:
-            # Async function - call with await
-            if param_names:
-                call_args = ", ".join(
-                    f"{name}=arg_{idx}" for idx, name in enumerate(param_names)
-                )
-                create_lines.append("    if defaults is not None:")
-                create_lines.append("        call_kwargs = {")
-                for idx, name in enumerate(param_names):
-                    create_lines.append(f"            '{name}': arg_{idx},")
-                create_lines.append("        }")
-                create_lines.append("        call_kwargs.update(defaults)")
-                create_lines.append(
-                    "        inst = await _provider_factory(**call_kwargs)"
-                )
-                create_lines.append("    else:")
-                create_lines.append(
-                    f"        inst = await _provider_factory({call_args})"
-                )
-            else:
-                create_lines.append("    if defaults is not None:")
-                create_lines.append(
-                    "        inst = await _provider_factory(**defaults)"
-                )
-                create_lines.append("    else:")
-                create_lines.append("        inst = await _provider_factory()")
-        elif is_async and is_async_generator:
-            # Async generator - use async context manager
+        factory = provider.factory
+        if is_async and provider.is_async_generator:
+            factory = contextlib.asynccontextmanager(factory)
             create_lines.append("    if context is None:")
             create_lines.append(
                 "        raise ValueError("
                 '"The async stack is required for async generator providers.")'
             )
-            if param_names:
-                call_args = ", ".join(
-                    f"{name}=arg_{idx}" for idx, name in enumerate(param_names)
-                )
-                create_lines.append("    if defaults is not None:")
-                create_lines.append("        call_kwargs = {")
-                for idx, name in enumerate(param_names):
-                    create_lines.append(f"            '{name}': arg_{idx},")
-                create_lines.append("        }")
-                create_lines.append("        call_kwargs.update(defaults)")
-                create_lines.append(
-                    "        cm = "
-                    "_asynccontextmanager(_provider_factory)(**call_kwargs)"
-                )
-                create_lines.append("    else:")
-                create_lines.append(
-                    f"        cm = _asynccontextmanager(_provider_factory)({call_args})"
-                )
-            else:
-                create_lines.append("    if defaults is not None:")
-                create_lines.append(
-                    "        cm = _asynccontextmanager(_provider_factory)(**defaults)"
-                )
-                create_lines.append("    else:")
-                create_lines.append(
-                    "        cm = _asynccontextmanager(_provider_factory)()"
-                )
-            create_lines.append("    inst = await context.aenter(cm, _dependency_type)")
-        elif is_generator:
-            # Sync generator - use sync context manager
+        elif provider.is_generator:
+            factory = contextlib.contextmanager(factory)
             create_lines.append("    if context is None:")
             create_lines.append(
                 "        raise ValueError("
                 '"The context is required for generator providers.")'
             )
-            if param_names:
-                call_args = ", ".join(
-                    f"{name}=arg_{idx}" for idx, name in enumerate(param_names)
-                )
-                create_lines.append("    if defaults is not None:")
-                create_lines.append("        call_kwargs = {")
-                for idx, name in enumerate(param_names):
-                    create_lines.append(f"            '{name}': arg_{idx},")
-                create_lines.append("        }")
-                create_lines.append("        call_kwargs.update(defaults)")
-                create_lines.append(
-                    "        cm = _contextmanager(_provider_factory)(**call_kwargs)"
-                )
-                create_lines.append("    else:")
-                create_lines.append(
-                    f"        cm = _contextmanager(_provider_factory)({call_args})"
-                )
-            else:
-                create_lines.append("    if defaults is not None:")
-                create_lines.append(
-                    "        cm = _contextmanager(_provider_factory)(**defaults)"
-                )
-                create_lines.append("    else:")
-                create_lines.append("        cm = _contextmanager(_provider_factory)()")
-            if is_async:
-                # In async mode, run sync context manager enter in thread
-                create_lines.append(
-                    "    inst = await _run_sync(context.enter, cm, _dependency_type)"
-                )
-            else:
-                create_lines.append("    inst = context.enter(cm, _dependency_type)")
-        else:
-            if param_names:
-                call_args = ", ".join(
-                    f"{name}=arg_{idx}" for idx, name in enumerate(param_names)
-                )
-                create_lines.append("    if defaults is not None:")
-                create_lines.append("        call_kwargs = {")
-                for idx, name in enumerate(param_names):
-                    create_lines.append(f"            '{name}': arg_{idx},")
-                create_lines.append("        }")
-                create_lines.append("        call_kwargs.update(defaults)")
-                create_lines.append("        inst = _provider_factory(**call_kwargs)")
-                create_lines.append("    else:")
-                create_lines.append(f"        inst = _provider_factory({call_args})")
-            else:
-                create_lines.append("    if defaults is not None:")
-                create_lines.append("        inst = _provider_factory(**defaults)")
-                create_lines.append("    else:")
-                create_lines.append("        inst = _provider_factory()")
+        ns["_provider_factory"] = factory
+        await_ = "await " if is_async and provider.is_coroutine else ""
+        call = _factory_call(
+            provider,
+            "_provider_factory",
+            [f"arg_{idx}" for idx in range(len(provider.parameters))],
+        )
+        kwargs = "defaults"
+        if provider.parameters:
+            entries = ", ".join(
+                f"'{param.name}': arg_{idx}"
+                for idx, param in enumerate(provider.parameters)
+            )
+            kwargs = f"{{{entries}, **defaults}}"
+        create_lines.append("    if defaults is None:")
+        create_lines.append(f"        inst = {await_}{call}")
+        create_lines.append("    else:")
+        create_lines.append(f"        inst = {await_}_provider_factory(**{kwargs})")
 
+        if is_async and provider.is_async_generator:
+            create_lines.append(
+                "    inst = await context.aenter(inst, _dependency_type)"
+            )
+        elif provider.is_generator:
+            if is_async:
+                create_lines.append(
+                    "    inst = await _run_sync(context.enter, inst, _dependency_type)"
+                )
+            else:
+                create_lines.append("    inst = context.enter(inst, _dependency_type)")
+        elif provider.is_class:
             # Handle context managers, the protocol is known from the class itself
-            factory = provider.factory
-            is_cm = provider.is_class and is_context_manager(factory)
-            is_acm = provider.is_class and is_async_context_manager(factory)
+            is_cm = is_context_manager(factory)
+            is_acm = is_async_context_manager(factory)
             if is_async and is_acm:
                 create_lines.append("    if context is not None:")
                 create_lines.append(
@@ -461,8 +543,9 @@ class Resolver:
                 create_lines.append("    if context is not None:")
                 create_lines.append("        context.enter(inst, _dependency_type)")
 
-        create_lines.append("    if context is not None and store:")
-        create_lines.append("        context._items[_dependency_type] = inst")
+        if scope != "transient":
+            create_lines.append("    if store:")
+            create_lines.append("        items[_dependency_type] = inst")
 
         # Wrap instance if in override mode (only for override version)
         if with_override:
@@ -473,23 +556,14 @@ class Resolver:
             )
         create_lines.append("    return inst")
 
-        resolver_lines: list[str] = []
-        if is_async:
-            resolver_lines.append("async def _resolver(container, context=None):")
-        else:
-            resolver_lines.append("def _resolver(container, context=None):")
-
-        # Only define NOT_SET_ if we actually need it
-        needs_not_set = scope != "transient"
-        if needs_not_set:
+        resolver_lines = [f"{async_def}def _resolver(container, context=None):"]
+        if scope != "transient":
             resolver_lines.append("    NOT_SET_ = _NOT_SET")
 
         if scope == "singleton":
             resolver_lines.append("    if context is None:")
             resolver_lines.append("        context = container._singleton_context")
-        elif scope == "transient":
-            resolver_lines.append("    context = None")
-        else:
+        elif scope != "transient":
             # Custom scopes (including "request")
             # Inline context retrieval to avoid method call overhead
             resolver_lines.append("    if context is None:")
@@ -503,36 +577,10 @@ class Resolver:
                 f"before attempting to use it.')"
             )
 
-        if scope == "singleton":
-            if with_override:
-                self._add_override_check(resolver_lines)
-
-            # Fast path: check cached instance (inline dict access for speed)
-            resolver_lines.append(
-                "    inst = context._items.get(_dependency_type, NOT_SET_)"
-            )
-            resolver_lines.append("    if inst is not NOT_SET_:")
-            resolver_lines.append("        return inst")
-
-            if is_async:
-                resolver_lines.append("    async with context.alock():")
-            else:
-                resolver_lines.append("    with context.lock():")
-            resolver_lines.append("        inst = context.get(_dependency_type)")
-            resolver_lines.append("        if inst is not NOT_SET_:")
-            resolver_lines.append("            return inst")
-            self._add_create_call(
-                resolver_lines,
-                is_async=is_async,
-                with_override=with_override,
-                context="context",
-                store=True,
-                indent="        ",
-            )
+        if scope == "transient" and not with_override:
+            resolver_lines = ["_resolver = _create_instance"]
         elif scope == "transient":
-            # Transient scope
-            if with_override:
-                self._add_override_check(resolver_lines, include_not_set=True)
+            self._add_override_check(resolver_lines, include_not_set=True)
 
             self._add_create_call(
                 resolver_lines,
@@ -542,24 +590,27 @@ class Resolver:
                 store=False,
             )
         else:
-            # Custom scopes (including "request")
             if with_override:
                 self._add_override_check(resolver_lines)
 
-            # Fast path: check cached instance (inline dict access for speed)
-            resolver_lines.append(
-                "    inst = context._items.get(_dependency_type, NOT_SET_)"
+            resolver_lines.append("    items = context._items")
+            hit = (
+                "if items and (inst := items.get(_dependency_type, NOT_SET_)) "
+                "is not NOT_SET_:"
             )
-            resolver_lines.append("    if inst is not NOT_SET_:")
+            resolver_lines.append(f"    {hit}")
             resolver_lines.append("        return inst")
-
-            # Tasks share the scope's context, so create the instance once.
             if is_async:
-                resolver_lines.append("    async with context.alock():")
+                resolver_lines.extend(
+                    (
+                        "    lock = context.alock()",
+                        "    await lock.acquire()",
+                        "    try:",
+                    )
+                )
             else:
                 resolver_lines.append("    with context.lock():")
-            resolver_lines.append("        inst = context.get(_dependency_type)")
-            resolver_lines.append("        if inst is not NOT_SET_:")
+            resolver_lines.append(f"        {hit}")
             resolver_lines.append("            return inst")
             self._add_create_call(
                 resolver_lines,
@@ -569,21 +620,12 @@ class Resolver:
                 store=True,
                 indent="        ",
             )
+            if is_async:
+                resolver_lines.extend(("    finally:", "        lock.release()"))
 
-        create_resolver_lines: list[str] = []
-        if is_async:
-            create_resolver_lines.append(
-                "async def _resolver_create(container, defaults=None):"
-            )
-        else:
-            create_resolver_lines.append(
-                "def _resolver_create(container, defaults=None):"
-            )
-
-        if with_override:
-            # Cache override mode check
-            create_resolver_lines.append("    override_mode = resolver.override_mode")
-
+        create_resolver_lines = [
+            f"{async_def}def _resolver_create(container, defaults=None):"
+        ]
         if scope == "singleton":
             create_resolver_lines.append("    context = container._singleton_context")
         elif scope == "transient":
@@ -620,18 +662,11 @@ class Resolver:
 
         src = "\n".join(lines)
 
-        ns: dict[str, Any] = {
-            "_dependency_type": provider.dependency_type,
-            "_dependency_repr": type_repr(provider.dependency_type),
-            "_provider_factory": provider.factory,
-            "_param_types": param_types,
-            "_param_defaults": param_defaults,
-            "_param_resolvers": param_resolvers,
-            "_unresolved_messages": unresolved_messages,
-            "_NOT_SET": NOT_SET,
-            "_contextmanager": contextlib.contextmanager,
-            "resolver": self,
-        }
+        ns.update(
+            _dependency_type=provider.dependency_type,
+            _NOT_SET=NOT_SET,
+            resolver=self,
+        )
 
         # For custom scopes, cache the ContextVar to avoid dictionary lookups
         if scope not in ("singleton", "transient"):
@@ -641,14 +676,24 @@ class Resolver:
 
         # Add async-specific namespace entries
         if is_async:
-            ns["_asynccontextmanager"] = contextlib.asynccontextmanager
             ns["_run_sync"] = anyio.to_thread.run_sync
 
         exec(src, ns)
         resolver = ns["_resolver"]
         creator = ns["_resolver_create"]
 
-        return CompiledResolver(resolver, creator)
+        store = create_locked = None
+        if scope != "transient" and not with_override:
+            create_locked = ns["_create_instance"]
+            if scope == "singleton":
+                store = self._container._singleton_context._items
+        return CompiledResolver(
+            resolver,
+            creator,
+            store,
+            create_locked,
+            singleton_key=provider.dependency_type,
+        )
 
     def _compile_from_context_resolver(
         self, provider: Provider, *, is_async: bool, with_override: bool = False

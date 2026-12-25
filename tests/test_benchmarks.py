@@ -1,14 +1,14 @@
 import contextlib
 import sys
-from collections.abc import Iterator
+from collections.abc import Generator, Iterator
 
 import anyio
 import pytest
 from pytest_codspeed import BenchmarkFixture
 
 if "--codspeed" not in sys.argv:
-    pytest.skip(
-        "Benchmark tests are skipped by default; run with --codspeed.",  # ty: ignore[too-many-positional-arguments]
+    raise pytest.skip.Exception(
+        "Benchmark tests are skipped by default; run with --codspeed.",
         allow_module_level=True,
     )
 
@@ -101,7 +101,7 @@ class Application:
 
 
 @contextlib.contextmanager
-def _global_container(container: Container) -> Iterator[Container]:
+def _global_container(container: Container) -> Generator[Container, None, None]:
     """Make the container global for the duration of a benchmark."""
     reset_global_container()
     set_global_container(container)
@@ -266,6 +266,27 @@ def test_benchmark_singleton_scope(
     assert result == "hello world"
 
 
+def test_benchmark_singleton_cache_hit(
+    benchmark: BenchmarkFixture, container_singleton: Container
+) -> None:
+    instance = container_singleton.resolve(Application)
+    assert benchmark(container_singleton.resolve, Application) is instance
+
+
+def test_benchmark_singleton_cache_hit_async(
+    benchmark: BenchmarkFixture, container_singleton: Container
+) -> None:
+    instance = container_singleton.resolve(Application)
+
+    async def resolve_batch() -> Application:
+        result = instance
+        for _ in range(1000):
+            result = await container_singleton.aresolve(Application)
+        return result
+
+    assert benchmark(anyio.run, resolve_batch) is instance
+
+
 def test_benchmark_transient_scope(
     benchmark: BenchmarkFixture, container_transient: Container
 ) -> None:
@@ -276,6 +297,51 @@ def test_benchmark_transient_scope(
 
     result = benchmark(resolve)
     assert result == "hello world"
+
+
+@pytest.mark.parametrize("config_scope", ["transient", "singleton"])
+def test_benchmark_transient_classes(
+    benchmark: BenchmarkFixture, config_scope: str
+) -> None:
+    container = Container()
+    container.register(Config, scope=config_scope)
+    for cls in (
+        Repository,
+        Service,
+        UseCase,
+        Controller,
+        Handler,
+        Middleware,
+        Gateway,
+        Facade,
+        Application,
+    ):
+        container.register(cls, scope="transient")
+
+    def resolve() -> str:
+        return container.resolve(Application).start()
+
+    result = benchmark(resolve)
+    assert result == "hello world"
+
+
+@pytest.mark.parametrize("resource_count", [0, 25])
+def test_benchmark_request_context(
+    benchmark: BenchmarkFixture, resource_count: int
+) -> None:
+    container = Container()
+
+    def resource() -> Iterator[object]:
+        yield object()
+
+    for idx in range(resource_count):
+        container.register(type(f"Resource{idx}", (), {}), resource, scope="request")
+
+    def enter_and_exit() -> None:
+        with container.request_context():
+            pass
+
+    benchmark(enter_and_exit)
 
 
 def test_benchmark_request_scope(
@@ -325,6 +391,33 @@ def test_benchmark_request_scope_async(
             return (await container_request.aresolve(Application)).start()
 
     result = benchmark(lambda: anyio.run(resolve))
+    assert result == "hello world"
+
+
+def test_benchmark_transient_batch_async(
+    benchmark: BenchmarkFixture, container_transient: Container
+) -> None:
+
+    async def resolve_batch() -> str:
+        for _ in range(100):
+            result = (await container_transient.aresolve(Application)).start()
+        return result
+
+    result = benchmark(anyio.run, resolve_batch)
+    assert result == "hello world"
+
+
+def test_benchmark_request_batch_async(
+    benchmark: BenchmarkFixture, container_request: Container
+) -> None:
+
+    async def resolve_batch() -> str:
+        for _ in range(100):
+            async with container_request.arequest_context():
+                result = (await container_request.aresolve(Application)).start()
+        return result
+
+    result = benchmark(anyio.run, resolve_batch)
     assert result == "hello world"
 
 

@@ -2431,6 +2431,56 @@ class TestContainerCreate:
 class TestContainerContext:
     """Tests for container Context functionality."""
 
+    def test_scoped_events_follow_registration_changes(
+        self, container: Container
+    ) -> None:
+        class Startup(Event): ...
+
+        calls: list[str] = []
+        scope = container.request_context()
+
+        @container.provider(scope="request")
+        def startup() -> Iterator[Startup]:
+            calls.append("original")
+            yield Startup()
+
+        @container.provider(scope="request")
+        def other() -> Iterator[None]:
+            calls.append("other")
+            yield
+
+        @container.provider(scope="request", override=True)
+        def replacement() -> Iterator[Startup]:
+            calls.append("replacement")
+            yield Startup()
+
+        with scope, container.request_context():
+            assert calls == ["replacement", "other"]
+
+        container.unregister(Startup)
+        with scope:
+            assert calls == ["replacement", "other", "other"]
+
+    async def test_event_moved_to_another_scope(self, container: Container) -> None:
+        class Startup(Event): ...
+
+        calls: list[str] = []
+        container.register_scope("task")
+
+        async def startup() -> AsyncIterator[Startup]:
+            calls.append("open")
+            yield Startup()
+            calls.append("close")
+
+        container.register(Startup, startup, scope="request")
+        container.register(Startup, startup, scope="task", override=True)
+
+        async with container.arequest_context():
+            assert not calls
+            async with container.ascoped_context("task"):
+                assert calls == ["open"]
+            assert calls == ["open", "close"]
+
     async def test_close_refuses_async_resources(self, container: Container) -> None:
         closed = []
 

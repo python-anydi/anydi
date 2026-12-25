@@ -184,12 +184,11 @@ def _ainject(request: pytest.FixtureRequest) -> None:
         return
 
     if "anyio_backend" not in request.fixturenames:
-        # ty mis-resolves pytest's `_with_exception`-decorated `fail` signature.
-        pytest.fail(
-            "To run async test functions with `anyio`, "  # ty: ignore[invalid-argument-type]
+        raise pytest.fail.Exception(
+            "To run async test functions with `anyio`, "
             "please configure the `anyio` pytest plugin.\n"
             "See: https://anyio.readthedocs.io/en/stable/testing.html",
-            pytrace=False,  # ty: ignore[parameter-already-assigned]
+            pytrace=False,
         )
 
     container = cast(Container, request.getfixturevalue("container"))
@@ -210,13 +209,13 @@ def _ainject(request: pytest.FixtureRequest) -> None:
     try:
         from anyio.pytest_plugin import extract_backend_and_options, get_runner
     except ImportError:  # pragma: no cover - a version that moved them
-        pytest.fail(
-            "Injecting dependencies into async tests needs "  # ty: ignore[invalid-argument-type]
+        raise pytest.fail.Exception(
+            "Injecting dependencies into async tests needs "
             "`extract_backend_and_options` and `get_runner` from "
             "`anyio.pytest_plugin`, which this version of `anyio` does not "
             "have. Resolve the dependency in the test instead, or report it.",
-            pytrace=False,  # ty: ignore[parameter-already-assigned]
-        )
+            pytrace=False,
+        ) from None
 
     anyio_backend = request.getfixturevalue("anyio_backend")
     backend_name, backend_options = extract_backend_and_options(anyio_backend)

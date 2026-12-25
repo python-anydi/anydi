@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Any
 from typing_extensions import type_repr
 
 # Pure-Python `ObjectProxy`: the C one ignores a `__wrapped__` property override
-from wrapt.wrappers import ObjectProxy  # ty: ignore[unresolved-import]
+from wrapt.wrappers import ObjectProxy  # ty: ignore[import-not-found]
 
 from ._types import NOT_SET
 

@@ -53,8 +53,8 @@ anydi = "anydi.ext.pytest_plugin"
 
 [dependency-groups]
 dev = [
-    "ty>=0.0.64",
-    "ruff>=0.16.0",
+    "ty>=1.5.0",
+    "ruff>=0.17.8",
     "pytest>=8.4.0,<9",
     "pytest-cov>=7.0.0",
     "pytest-mock>=3.14.1",
