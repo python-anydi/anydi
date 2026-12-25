@@ -13,6 +13,58 @@ from anydi._types import NOT_SET as ANYDI_NOT_SET
 
 
 class TestResolver:
+    async def test_singleton_alias_after_release_and_reset(self) -> None:
+        class Base:
+            pass
+
+        class Service(Base):
+            pass
+
+        container = Container()
+        container.register(Service, scope="singleton", alias=Base)
+        first = container.resolve(Base)
+        assert await container.aresolve(Base) is first
+        assert container.resolve(Service) is first
+        assert await container.aresolve(Service) is first
+
+        container.release(Service)
+        second = await container.aresolve(Base)
+        assert second is not first
+        assert container.resolve(Base) is second
+        with container.test_mode(), container.override(Service, first):
+            assert container.resolve(Base) is first
+            assert await container.aresolve(Base) is first
+        assert await container.aresolve(Base) is second
+
+        container.reset()
+        third = container.resolve(Base)
+        assert third is not second
+        assert await container.aresolve(Service) is third
+
+    @pytest.mark.parametrize("scope", ["request", "singleton"])
+    async def test_waiter_retries_after_factory_cancellation(self, scope: str) -> None:
+        container = Container()
+        started = asyncio.Event()
+
+        @container.provider(scope=scope)
+        async def service() -> int:
+            if not started.is_set():
+                started.set()
+                await asyncio.Event().wait()
+            return 42
+
+        async with asyncio.timeout(2), container.arequest_context():
+            owner = asyncio.create_task(container.aresolve(int))
+            await started.wait()
+            waiter = asyncio.create_task(container.aresolve(int))
+            await asyncio.sleep(0)
+            assert not waiter.done()
+            owner.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await owner
+            assert await waiter == 42
+            assert await container.aresolve(int) == 42
+
     @pytest.mark.parametrize("scope", ["request", "transient"])
     @pytest.mark.parametrize("limit", [2, 4])
     async def test_mixed_scope_factory_order_and_release(

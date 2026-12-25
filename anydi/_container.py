@@ -845,7 +845,10 @@ class Container:
         if cached is not None:
             store = cached.store
             if store is not None:
-                instance = store.get(dependency_type, NOT_SET)
+                try:
+                    instance = store[cached.singleton_key]
+                except KeyError:
+                    instance = NOT_SET
                 if instance is not NOT_SET:
                     return instance
             return cached.resolve(self)
@@ -863,7 +866,10 @@ class Container:
         if cached is not None:
             store = cached.store
             if store is not None:
-                instance = store.get(dependency_type, NOT_SET)
+                try:
+                    instance = store[cached.singleton_key]
+                except KeyError:
+                    instance = NOT_SET
                 if instance is not NOT_SET:
                     return instance
             return await cached.resolve(self)

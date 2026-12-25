@@ -291,6 +291,8 @@ class ScopedContext:
         self._token = None
         self._context = None
         try:
+            if context._async_stack is None and context._stack is None:
+                return False
             return await context.__aexit__(exc_type, exc_val, exc_tb)
         finally:
             self._var.reset(token)

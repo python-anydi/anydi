@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import contextlib
 import inspect
-from typing import TYPE_CHECKING, Any, NamedTuple, cast
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any, cast
 
 import anyio.to_thread
 import wrapt
@@ -48,12 +49,14 @@ class InstanceProxy(wrapt.ObjectProxy):
         return self.__wrapped__(*args, **kwargs)
 
 
-class CompiledResolver(NamedTuple):
+@dataclass(frozen=True, slots=True)
+class CompiledResolver:
     resolve: Any
     create: Any
     # Singleton instance store, set only when overrides cannot interfere
-    store: Any = None
+    store: dict[Any, Any] | None = None
     create_locked: Any = None
+    singleton_key: Any = None
 
 
 def _factory_call(provider: Provider, name: str, args: list[str]) -> str:
@@ -598,7 +601,13 @@ class Resolver:
             resolver_lines.append(f"    {hit}")
             resolver_lines.append("        return inst")
             if is_async:
-                resolver_lines.append("    async with context.alock():")
+                resolver_lines.extend(
+                    (
+                        "    lock = context.alock()",
+                        "    await lock.acquire()",
+                        "    try:",
+                    )
+                )
             else:
                 resolver_lines.append("    with context.lock():")
             resolver_lines.append(f"        {hit}")
@@ -611,6 +620,8 @@ class Resolver:
                 store=True,
                 indent="        ",
             )
+            if is_async:
+                resolver_lines.extend(("    finally:", "        lock.release()"))
 
         create_resolver_lines = [
             f"{async_def}def _resolver_create(container, defaults=None):"
@@ -676,7 +687,13 @@ class Resolver:
             create_locked = ns["_create_instance"]
             if scope == "singleton":
                 store = self._container._singleton_context._items
-        return CompiledResolver(resolver, creator, store, create_locked)
+        return CompiledResolver(
+            resolver,
+            creator,
+            store,
+            create_locked,
+            singleton_key=provider.dependency_type,
+        )
 
     def _compile_from_context_resolver(
         self, provider: Provider, *, is_async: bool, with_override: bool = False

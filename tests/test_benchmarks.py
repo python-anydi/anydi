@@ -266,6 +266,27 @@ def test_benchmark_singleton_scope(
     assert result == "hello world"
 
 
+def test_benchmark_singleton_cache_hit(
+    benchmark: BenchmarkFixture, container_singleton: Container
+) -> None:
+    instance = container_singleton.resolve(Application)
+    assert benchmark(container_singleton.resolve, Application) is instance
+
+
+def test_benchmark_singleton_cache_hit_async(
+    benchmark: BenchmarkFixture, container_singleton: Container
+) -> None:
+    instance = container_singleton.resolve(Application)
+
+    async def resolve_batch() -> Application:
+        result = instance
+        for _ in range(1000):
+            result = await container_singleton.aresolve(Application)
+        return result
+
+    assert benchmark(anyio.run, resolve_batch) is instance
+
+
 def test_benchmark_transient_scope(
     benchmark: BenchmarkFixture, container_transient: Container
 ) -> None:
