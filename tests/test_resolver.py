@@ -3,6 +3,7 @@ from collections.abc import AsyncIterator, Iterator
 from typing import Any
 
 import pytest
+from pytest_mock import MockerFixture
 
 import anydi._types
 from anydi import Container
@@ -12,6 +13,110 @@ from anydi._types import NOT_SET as ANYDI_NOT_SET
 
 
 class TestResolver:
+    async def test_nested_resolution_acquires_scope_lock_once(
+        self, mocker: MockerFixture
+    ) -> None:
+        container = Container()
+
+        @container.provider(scope="request")
+        async def number() -> int:
+            return 42
+
+        @container.provider(scope="request")
+        def message(value: int) -> str:
+            return str(value)
+
+        async with container.arequest_context() as context:
+            acquire = mocker.spy(context.alock(), "acquire")
+            assert await container.aresolve(str) == "42"
+            assert await container.aresolve(int) == 42
+            acquire.assert_called_once()
+
+    async def test_concurrent_create_and_resolve_share_dependency(self) -> None:
+        class Session:
+            pass
+
+        class Service:
+            def __init__(self, session: Session) -> None:
+                self.session = session
+
+        container = Container()
+        closed: list[Session] = []
+
+        @container.provider(scope="request")
+        async def session() -> AsyncIterator[Session]:
+            await asyncio.sleep(0)
+            instance = Session()
+            yield instance
+            closed.append(instance)
+
+        container.register(Service, scope="request")
+        async with container.arequest_context():
+            first, second, cached = await asyncio.gather(
+                container.acreate(Service),
+                container.acreate(Service),
+                container.aresolve(Service),
+            )
+            assert first is not second
+            assert first.session is second.session is cached.session
+            assert not closed
+        assert closed == [cached.session]
+
+    async def test_async_resolution_enters_nested_sync_context_manager(self) -> None:
+        class Resource:
+            active = False
+
+            def __enter__(self) -> None:
+                self.active = True
+
+            def __exit__(self, *exc_info: Any) -> None:
+                self.active = False
+
+        container = Container()
+        container.register(Resource, scope="request")
+
+        @container.provider(scope="request")
+        async def is_active(resource: Resource) -> bool:
+            return resource.active
+
+        async with container.arequest_context():
+            assert await container.aresolve(bool)
+            instance = await container.aresolve(Resource)
+            assert instance.active
+        assert not instance.active
+
+    def test_scoped_resource_shared_by_alias_and_canonical_type(self) -> None:
+        class Base:
+            pass
+
+        class Resource(Base):
+            pass
+
+        class Service:
+            def __init__(self, resource: Resource, alias: Base) -> None:
+                self.resource = resource
+                self.alias = alias
+
+        container = Container()
+        closed: list[Resource] = []
+
+        @container.provider(scope="request")
+        def resource() -> Iterator[Resource]:
+            instance = Resource()
+            yield instance
+            closed.append(instance)
+
+        container.alias(Base, Resource)
+        container.register(Service, scope="request")
+        with container.request_context():
+            first = container.resolve(Service)
+            assert first.resource is first.alias
+        with container.request_context():
+            second = container.resolve(Service)
+            assert second.resource is second.alias
+            assert first.resource is not second.resource
+        assert closed == [first.resource, second.resource]
+
     def test_compile_with_removed_provider(self) -> None:
         class Dependency:
             pass

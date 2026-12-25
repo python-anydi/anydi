@@ -328,6 +328,35 @@ def test_benchmark_request_scope_async(
     assert result == "hello world"
 
 
+def test_benchmark_transient_batch_async(
+    benchmark: BenchmarkFixture, container_transient: Container
+) -> None:
+    """Amortize event loop startup over 100 transient graphs."""
+
+    async def resolve_batch() -> str:
+        for _ in range(100):
+            result = (await container_transient.aresolve(Application)).start()
+        return result
+
+    result = benchmark(anyio.run, resolve_batch)
+    assert result == "hello world"
+
+
+def test_benchmark_request_batch_async(
+    benchmark: BenchmarkFixture, container_request: Container
+) -> None:
+    """Resolve 100 fresh request graphs on the same event loop."""
+
+    async def resolve_batch() -> str:
+        for _ in range(100):
+            async with container_request.arequest_context():
+                result = (await container_request.aresolve(Application)).start()
+        return result
+
+    result = benchmark(anyio.run, resolve_batch)
+    assert result == "hello world"
+
+
 def test_benchmark_inject_singleton(
     benchmark: BenchmarkFixture, container_singleton: Container
 ) -> None:
