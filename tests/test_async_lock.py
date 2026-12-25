@@ -7,6 +7,52 @@ from anydi._async_lock import AsyncRLock
 
 
 @pytest.mark.anyio
+async def test_cancelled_handoff_preserves_waiter_order() -> None:
+    lock = AsyncRLock()
+    entered = []
+
+    async def waiter(name: str) -> None:
+        async with lock:
+            entered.append(name)
+
+    async with asyncio.timeout(2):
+        async with lock:
+            async with lock:
+                assert lock._lock is None
+                first = asyncio.create_task(waiter("first"))
+                await asyncio.sleep(0)
+                second = asyncio.create_task(waiter("second"))
+                await asyncio.sleep(0)
+            assert lock._lock is not None
+            assert not entered
+
+        first.cancel()
+        await waiter("owner")
+        with pytest.raises(asyncio.CancelledError):
+            await first
+        await second
+        assert entered == ["second", "owner"]
+
+
+@pytest.mark.anyio
+async def test_reused_lock_observes_current_cancel_scope() -> None:
+    lock = AsyncRLock()
+    async with lock:
+        pass
+
+    with anyio.CancelScope() as scope:
+        scope.cancel()
+        with anyio.CancelScope(shield=True):
+            async with lock:
+                pass
+        async with lock:
+            raise AssertionError("Acquired a lock after leaving the shield")
+
+    async with lock:
+        pass
+
+
+@pytest.mark.anyio
 async def test_cancelled_scope_does_not_acquire_free_lock() -> None:
     lock = AsyncRLock()
     with anyio.CancelScope() as scope:
