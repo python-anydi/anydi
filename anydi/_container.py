@@ -852,6 +852,9 @@ class Container:
                     return instance
             return cached.resolve(self)
 
+        instance = self._resolver.get_inlined(dependency_type)
+        if instance is not NOT_SET:
+            return instance
         provider = self._get_or_register_provider(dependency_type)
         compiled = self._resolver.compile(provider, is_async=False)
         return compiled.resolve(self)
@@ -867,6 +870,9 @@ class Container:
                     return instance
             return await cached.resolve(self)
 
+        instance = self._resolver.get_inlined(dependency_type)
+        if instance is not NOT_SET:
+            return instance
         provider = self._get_or_register_provider(dependency_type)
         compiled = self._resolver.compile(provider, is_async=True)
         return await compiled.resolve(self)

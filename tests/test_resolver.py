@@ -13,6 +13,139 @@ from anydi._types import NOT_SET as ANYDI_NOT_SET
 
 
 class TestResolver:
+    def test_graph_with_context_and_singleton_dependencies(self) -> None:
+        container = Container()
+        container.register(int, scope="request", from_context=True)
+        container.register(str, lambda: "item", scope="singleton")
+
+        @container.provider(scope="request")
+        def quantity(value: int) -> float:
+            return float(value)
+
+        @container.provider(scope="request")
+        def label(name: str) -> bytes:
+            return name.encode()
+
+        @container.provider(scope="request")
+        def result(count: float, key: bytes) -> tuple[float, bytes]:
+            return count, key
+
+        for value in (1, 2):
+            with container.request_context() as context:
+                context.set(int, value)
+                assert container.resolve(tuple[float, bytes]) == (value, b"item")
+
+    @pytest.mark.parametrize("scope", ["request", "transient"])
+    async def test_graph_split_at_inline_limit(
+        self, scope: str, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr("anydi._resolver._MAX_INLINE_NODES", 2)
+        container = Container()
+        container.register(int, lambda: 5, scope=scope)
+
+        @container.provider(scope=scope)
+        async def double(value: int) -> float:
+            return value * 2.0
+
+        @container.provider(scope=scope)
+        def message(value: float) -> str:
+            return str(value)
+
+        @container.provider(scope=scope)
+        def encode(value: str) -> bytes:
+            return value.encode()
+
+        async with container.arequest_context():
+            assert await container.aresolve(bytes) == b"10.0"
+            assert container.is_resolved(float) == (scope == "request")
+
+        async with container.arequest_context() as context:
+            context.set(float, 7.0)
+            expected = b"7.0" if scope == "request" else b"10.0"
+            assert await container.aresolve(bytes) == expected
+
+    async def test_shared_child_in_partially_cached_graph(self) -> None:
+        class Session:
+            pass
+
+        class Left:
+            def __init__(self, session: Session) -> None:
+                self.session = session
+
+        class Right:
+            def __init__(self, *, session: Session) -> None:
+                self.session = session
+
+        class Both:
+            def __init__(self, left: Left, right: Right) -> None:
+                self.left = left
+                self.right = right
+
+        container = Container()
+        created = []
+
+        @container.provider(scope="request")
+        async def session() -> Session:
+            await asyncio.sleep(0)
+            instance = Session()
+            created.append(instance)
+            return instance
+
+        for cls in (Left, Right, Both):
+            container.register(cls, scope="request")
+
+        async with container.arequest_context():
+            first = await container.aresolve(Both)
+            assert first.left.session is first.right.session
+            assert await container.aresolve(Session) is first.left.session
+            assert container.resolve(Left) is first.left
+            assert created == [first.left.session]
+
+        async with container.arequest_context() as context:
+            left = Left(Session())
+            context.set(Left, left)
+            second = await container.aresolve(Both)
+            assert second.left is left
+            assert created == [first.left.session, second.right.session]
+
+    async def test_repeated_transient_arguments_are_independent(self) -> None:
+        class Item:
+            pass
+
+        class Pair:
+            def __init__(self, a: Item, b: Item) -> None:
+                self.a = a
+                self.b = b
+
+        container = Container()
+        container.register(Item, scope="transient")
+        container.register(Pair, scope="transient")
+        first = container.resolve(Pair)
+        assert first.a is not first.b
+        second = await container.acreate(Pair, a=first.a)
+        assert second.a is first.a
+        assert second.b is not first.b
+
+    def test_scoped_child_after_release_override_and_replacement(self) -> None:
+        container = Container()
+        container.register(int, lambda: 1, scope="request")
+
+        @container.provider(scope="request")
+        def message(value: int) -> str:
+            return str(value)
+
+        with container.request_context():
+            assert container.resolve(str) == "1"
+            with container.test_mode(), container.override(int, 2):
+                assert container.resolve(int) == 2
+            assert container.resolve(int) == 1
+            container.release(int)
+            assert container.resolve(int) == 1
+
+        container.register(int, lambda: 3, scope="request", override=True)
+        with container.request_context():
+            assert container.resolve(str) == "3"
+
     @pytest.mark.parametrize("build", [True, False])
     async def test_mixed_constructor_parameters(self, build: bool) -> None:
         class Service:
