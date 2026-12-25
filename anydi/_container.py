@@ -69,7 +69,6 @@ class Container:
         }
 
         self._resources: dict[str, list[Any]] = defaultdict(list)
-        # Only events run eagerly when entering a non-singleton scope.
         self._scope_events: dict[str, list[Any]] = defaultdict(list)
         self._aliases: dict[Any, Any] = {}  # alias_type → canonical_type
         self._aliases_by_canonical: dict[Any, set[Any]] = defaultdict(set)
@@ -815,7 +814,6 @@ class Container:
         self._providers[key] = provider
         if previous is not None and previous.is_resource:
             if provider.is_resource and previous.scope == provider.scope:
-                # Keep the original startup order when replacing a resource.
                 return
             self._remove_resource(previous)
         if provider.is_resource:

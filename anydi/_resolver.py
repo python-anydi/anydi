@@ -21,15 +21,12 @@ if TYPE_CHECKING:
 
 
 def _can_call_positionally(provider: Provider) -> bool:
-    """Only use positional arguments for plain Python constructors."""
     cls = provider.factory
     if type(cls) is not type or cls.__new__ is not object.__new__:
         return False
     init = vars(cls).get("__init__")
     if not inspect.isfunction(init):
         return False
-    # Match the actual positional parameters after self. A public signature
-    # may include keyword-only arguments or hide a wrapper accepting **kwargs.
     code = init.__code__
     return code.co_varnames[1 : code.co_argcount] == tuple(
         param.name for param in provider.parameters
@@ -56,7 +53,6 @@ class CompiledResolver(NamedTuple):
     create: Any
     # Singleton instance store, set only when overrides cannot interfere
     store: Any = None
-    # Used only after a cache miss while holding this scope's lock.
     create_locked: Any = None
 
 
@@ -69,13 +65,10 @@ def _factory_call(provider: Provider, name: str, args: list[str]) -> str:
     return f"{name}({', '.join(args)})"
 
 
-# Bound the generated source even when many paths share the same nodes.
 _MAX_INLINE_NODES = 24
 
 
 class _InlineCall:
-    """A same-scope subtree emitted in its parent's creation function."""
-
     def __init__(
         self,
         container: Container,
@@ -88,20 +81,52 @@ class _InlineCall:
         self.container = container
         self.provider = provider
         self.index = index
-        self.budget = budget
+        self.remaining = budget
         self.is_async = is_async
         self.keys: list[Any] = []
         self.lines: list[str] = []
         self.names: dict[str, Any] = {}
+        self.external: dict[str, Provider] = {}
         self.tail: Provider | None = None
         self.result = self._emit(provider, "")
 
+    def _emit_external(self, node: Provider, indent: str) -> str:
+        tag = f"{self.index}_{len(self.external)}"
+        name = f"_external_{tag}"
+        self.external[name] = node
+        await_ = "await " if self.is_async else ""
+        call = f"{await_}{name}(container)"
+        if self.provider.scope == "transient":
+            return call
+        value = f"external_{tag}"
+        self.lines.append(f"{indent}{value} = {call}")
+        return value
+
+    def _emit_arguments(self, node: Provider, indent: str) -> list[str] | None:
+        scoped = node.scope != "transient"
+        args = []
+        for param in node.parameters:
+            child = self.container.providers.get(param.dependency_type)
+            if (
+                child is None
+                or param.dependency_type in self.container.aliases
+                or (scoped and node.scope == child.scope and not param.shared_scope)
+            ):
+                return None
+            arg = self._emit(child, indent)
+            if arg is None:
+                return None
+            args.append(arg)
+        return args
+
     def _emit(self, node: Provider, indent: str) -> str | None:
-        # Return None to discard the whole attempt and compile normally.
+        if not self.remaining:
+            return None
+        self.remaining -= 1
+        if node.scope != self.provider.scope:
+            return self._emit_external(node, indent)
         if (
-            len(self.keys) >= self.budget
-            or node.scope != self.provider.scope
-            or node.from_context
+            node.from_context
             or node.is_resource
             or (node.is_async and not self.is_async)
             or (
@@ -121,8 +146,6 @@ class _InlineCall:
         value = f"value_{tag}"
         if scoped:
             self.names[key] = node.dependency_type
-            # The parent has already checked the first node. A sibling may
-            # have populated the cache by the time we reach a shared child.
             if node is not self.provider:
                 self.lines.append(
                     f"{indent}if not items or "
@@ -130,9 +153,7 @@ class _InlineCall:
                 )
                 indent += "    "
 
-        # Compile the rest of a deep chain separately once this walk unwinds.
-        # The scoped tail shares the parent's lock and has already checked its key.
-        if len(self.keys) == self.budget and node.parameters:
+        if not self.remaining and node.parameters:
             self.tail = node
             await_ = "await " if self.is_async else ""
             if not scoped:
@@ -143,20 +164,9 @@ class _InlineCall:
             )
             return value
 
-        args = []
-        for param in node.parameters:
-            child = self.container.providers.get(param.dependency_type)
-            if (
-                child is None
-                or param.dependency_type in self.container.aliases
-                or (scoped and not param.shared_scope)
-            ):
-                return None
-            arg = self._emit(child, indent)
-            if arg is None:
-                return None
-            args.append(arg)
-
+        args = self._emit_arguments(node, indent)
+        if args is None:
+            return None
         factory = f"_factory_{tag}"
         self.names[factory] = node.factory
         call = _factory_call(node, factory, args)
@@ -179,8 +189,6 @@ class Resolver:
         # Override caches (with override support)
         self._override_cache: dict[Any, CompiledResolver] = {}
         self._async_override_cache: dict[Any, CompiledResolver] = {}
-        # A child created inline may be requested directly before it has
-        # its own compiled resolver.
         self._inline_contexts: dict[Any, ContextVar[InstanceContext]] = {}
         # Override instances storage
         self._overrides: dict[Any, Any] = {}
@@ -228,7 +236,6 @@ class Resolver:
         self._inline_contexts.clear()
 
     def get_inlined(self, key: Any) -> Any:
-        """Read a scoped child without compiling its graph for a cache hit."""
         var = self._inline_contexts.get(key)
         if var is not None and not self.override_mode:
             context = var.get(None)
@@ -253,8 +260,6 @@ class Resolver:
         if cached is not None:
             return cached
 
-        # Recurse here so code generation doesn't add stack frames per level.
-        # Registration may have changed since the graph was built.
         dependencies: CompiledDependencies = {}
         budget = (
             0
@@ -269,7 +274,7 @@ class Resolver:
                 continue
             if (
                 budget
-                and key is dependency.dependency_type
+                and canonical is key
                 and dependency.scope == provider.scope
                 and (param.shared_scope or provider.scope == "transient")
             ):
@@ -284,7 +289,10 @@ class Resolver:
                             if provider.scope == "transient"
                             else tail.create_locked
                         )
-                    budget -= len(call.keys)
+                    for name, child in call.external.items():
+                        compiled = self.compile(child, is_async=is_async)
+                        call.names[name] = compiled.resolve
+                    budget = call.remaining
                     dependencies[idx] = dependency, call
                     continue
             dependencies[idx] = dependency, self.compile(dependency, is_async=is_async)
@@ -351,7 +359,6 @@ class Resolver:
         is_async: bool,
         with_override: bool,
     ) -> None:
-        """Bind each dependency and emit its lookup in the creation function."""
         await_ = "await " if is_async else ""
         for idx, param in enumerate(provider.parameters):
             key = param.dependency_type
@@ -390,7 +397,6 @@ class Resolver:
                 if shared:
                     var = self._container._get_scoped_context_var(provider.scope)
                     self._inline_contexts.update(dict.fromkeys(compiled.keys, var))
-                    # create() doesn't own the lock. Resolve its dependencies normally.
                     resolve = "aresolve" if is_async else "resolve"
                     lines.append(f"{indent}if not store:")
                     lines.append(
@@ -402,11 +408,9 @@ class Resolver:
                 lines.append(f"{indent}{arg} = {compiled.result}")
             else:
                 ns[f"_resolve_{idx}"] = compiled.resolve
-                # Only a storing parent holds the scope lock. create() needs
-                # normal locking, and an alias miss needs a canonical lookup.
                 if (
                     shared
-                    and key is dependency.dependency_type
+                    and key not in self._container.aliases
                     and compiled.create_locked is not None
                 ):
                     ns[f"_create_locked_{idx}"] = compiled.create_locked
@@ -473,7 +477,6 @@ class Resolver:
             with_override=with_override,
         )
 
-        # Decorate generator factories once, not on every resource acquisition.
         factory = provider.factory
         if is_async and provider.is_async_generator:
             factory = contextlib.asynccontextmanager(factory)
@@ -572,7 +575,6 @@ class Resolver:
             )
 
         if scope == "transient" and not with_override:
-            # No cache, lock or override checks between resolve and creation.
             resolver_lines = ["_resolver = _create_instance"]
         elif scope == "transient":
             self._add_override_check(resolver_lines, include_not_set=True)
@@ -585,12 +587,9 @@ class Resolver:
                 store=False,
             )
         else:
-            # Singleton and custom scopes share the same locking protocol.
             if with_override:
                 self._add_override_check(resolver_lines)
 
-            # A fresh request has no items. Recheck after acquiring the
-            # lock in case another task created the instance while we waited.
             resolver_lines.append("    items = context._items")
             hit = (
                 "if items and (inst := items.get(_dependency_type, NOT_SET_)) "

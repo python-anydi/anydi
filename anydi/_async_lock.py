@@ -7,8 +7,8 @@ from anyio.lowlevel import checkpoint_if_cancelled
 
 try:
     from sniffio import current_async_library
-except ImportError:  # pragma: no cover
-    # Without sniffio AnyIO only supports asyncio.
+except ImportError:
+
     def current_async_library() -> str:
         return "asyncio"
 
@@ -20,7 +20,6 @@ class AsyncRLock:
         self._count = 0
 
     async def acquire(self) -> None:
-        # Bind on first use so the lock can be constructed outside an event loop.
         if self._lock is None:
             if current_async_library() == "asyncio":
                 self._lock = asyncio.Lock()
@@ -35,8 +34,6 @@ class AsyncRLock:
                 self._count += 1
                 return
 
-            # asyncio.Lock takes an uncontended lock without yielding. Honour
-            # pending Task.cancel() and AnyIO cancel scopes before taking it.
             if task.cancelling():
                 await asyncio.sleep(0)
             await checkpoint_if_cancelled()

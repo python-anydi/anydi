@@ -226,7 +226,6 @@ class ScopedContext:
         self._token: Token[InstanceContext] | None = None
 
     def _enter(self) -> InstanceContext:
-        """Only the manager that creates the context owns its reset token."""
         if self._token is not None:
             raise RuntimeError(f"The {self._scope} context is already entered.")
         if not self._isolated:

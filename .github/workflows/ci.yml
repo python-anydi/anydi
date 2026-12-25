@@ -109,7 +109,6 @@ jobs:
 
   benchmarks:
     name: Run benchmarks
-    # CodSpeed 4.5.1 simulation does not support Ubuntu 26.04.
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout

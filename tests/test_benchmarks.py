@@ -278,11 +278,13 @@ def test_benchmark_transient_scope(
     assert result == "hello world"
 
 
-def test_benchmark_transient_classes(benchmark: BenchmarkFixture) -> None:
-    """Resolve the same transient graph with classes as providers."""
+@pytest.mark.parametrize("config_scope", ["transient", "singleton"])
+def test_benchmark_transient_classes(
+    benchmark: BenchmarkFixture, config_scope: str
+) -> None:
     container = Container()
+    container.register(Config, scope=config_scope)
     for cls in (
-        Config,
         Repository,
         Service,
         UseCase,
@@ -306,7 +308,6 @@ def test_benchmark_transient_classes(benchmark: BenchmarkFixture) -> None:
 def test_benchmark_request_context(
     benchmark: BenchmarkFixture, resource_count: int
 ) -> None:
-    """Measure scope entry and exit without resolving any lazy resources."""
     container = Container()
 
     def resource() -> Iterator[object]:
@@ -375,7 +376,6 @@ def test_benchmark_request_scope_async(
 def test_benchmark_transient_batch_async(
     benchmark: BenchmarkFixture, container_transient: Container
 ) -> None:
-    """Amortize event loop startup over 100 transient graphs."""
 
     async def resolve_batch() -> str:
         for _ in range(100):
@@ -389,7 +389,6 @@ def test_benchmark_transient_batch_async(
 def test_benchmark_request_batch_async(
     benchmark: BenchmarkFixture, container_request: Container
 ) -> None:
-    """Resolve 100 fresh request graphs on the same event loop."""
 
     async def resolve_batch() -> str:
         for _ in range(100):

@@ -13,6 +13,63 @@ from anydi._types import NOT_SET as ANYDI_NOT_SET
 
 
 class TestResolver:
+    @pytest.mark.parametrize("scope", ["request", "transient"])
+    @pytest.mark.parametrize("limit", [2, 4])
+    async def test_mixed_scope_factory_order_and_release(
+        self, scope: str, limit: int, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr("anydi._resolver._MAX_INLINE_NODES", limit)
+        container = Container()
+        calls = []
+
+        @container.provider(scope="singleton")
+        def prefix() -> str:
+            calls.append("prefix")
+            return "item"
+
+        @container.provider(scope=scope)
+        def number() -> int:
+            calls.append("number")
+            return 7
+
+        @container.provider(scope="singleton")
+        def suffix() -> bytes:
+            calls.append("suffix")
+            return b"!"
+
+        @container.provider(scope=scope)
+        def label(name: str, value: int, end: bytes) -> tuple[str, int, bytes]:
+            return name, value, end
+
+        @container.provider(scope=scope)
+        def render(parts: tuple[str, int, bytes]) -> list[str]:
+            return [parts[0], str(parts[1]), parts[2].decode()]
+
+        for _ in range(2):
+            async with container.arequest_context():
+                assert await container.aresolve(list[str]) == ["item", "7", "!"]
+        assert calls == ["prefix", "number", "suffix", "number"]
+        cached = tuple[str, int, bytes] in container._resolver.async_cache
+        assert cached == (limit < 4)
+
+        container.release(str)
+        with container.request_context():
+            assert container.resolve(list[str]) == ["item", "7", "!"]
+        assert calls[4:] == ["prefix", "number"]
+
+    def test_nested_provider_with_unregistered_default(self) -> None:
+        container = Container()
+
+        @container.provider(scope="transient")
+        def message(value: int = 7) -> str:
+            return str(value)
+
+        @container.provider(scope="transient")
+        def encode(value: str) -> bytes:
+            return value.encode()
+
+        assert container.resolve(bytes) == b"7"
+
     def test_graph_with_context_and_singleton_dependencies(self) -> None:
         container = Container()
         container.register(int, scope="request", from_context=True)
