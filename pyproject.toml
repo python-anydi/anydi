@@ -52,6 +52,18 @@ anydi = "anydi._cli:main"
 anydi = "anydi.ext.pytest_plugin"
 
 [dependency-groups]
+benchmarks = [
+    "dependency-injector>=4.49.1",
+    "dishka>=1.10.1",
+    "fast-depends>=3.0.8",
+    "inject>=5.6.0",
+    "injector>=0.24.0",
+    "jinja2>=3.1.6",
+    "kink>=0.9.0",
+    "lagom>=2.7.7",
+    "pytest-benchmark>=5.3.1",
+    "rodi>=2.1.0",
+]
 dev = [
     "ty>=1.5.0",
     "ruff>=0.17.8",
@@ -85,6 +97,7 @@ module-root = "."
 [tool.ty.src]
 include = [
     "anydi/**/*.py",
+    "benchmarks/**/*.py",
     "tests/**/*.py",
 ]
 
@@ -103,6 +116,7 @@ line-length = 88
 target-version = "py311"
 include = [
     "anydi/**/*.py",
+    "benchmarks/**/*.py",
     "tests/**/*.py",
 ]
 
@@ -139,6 +153,7 @@ convention = "google"
 [tool.pyright]
 include = [
     "anydi/**/*.py",
+    "benchmarks/**/*.py",
     "tests/**/*.py",
 ]
 strict = [

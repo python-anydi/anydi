@@ -7,7 +7,7 @@ the service without asking for it.
 ## Install
 
 ```console
-$ pip install anydi
+$ uv add anydi
 ```
 
 ## Define the classes

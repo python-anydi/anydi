@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="{{ height }}" viewBox="0 0 940 {{ height }}" role="img" aria-labelledby="title description">
+  <title id="title">Dependency resolution by framework</title>
+  <desc id="description">Estimated time per {{ batch }} operations on CPython {{ python }}. Each group shows singleton, transient and scoped times in that order. Shorter is faster. The logarithmic axis uses milliseconds.</desc>
+  <style>
+    text { font: 15px system-ui, sans-serif; fill: #22354c; font-variant-numeric: tabular-nums }
+    .heading { font-size: 24px; font-weight: 720; fill: #14283b }
+    .note { font-size: 14px; fill: #52657b }
+    .name { font-weight: 620; font-size: 16px }
+    .best { font-weight: 750 }
+    .value { font-size: 14px }
+  </style>
+  <rect width="940" height="{{ height }}" rx="14" fill="#f8fafc"/>
+  <text class="heading" x="24" y="37">Dependency resolution by framework</text>
+  <text class="note" x="916" y="35" text-anchor="end">CPython {{ python }} · {{ system }}</text>
+  <text x="24" y="66">Time per {{ batch }} operations · Estimated from the median time per operation · Shorter is faster</text>
+  {% for label, color in legend %}
+  <rect x="{{ 24 + loop.index0 * 153 }}" y="89" width="22" height="11" rx="2" fill="{{ color }}"/>
+  <text x="{{ 54 + loop.index0 * 153 }}" y="100">{{ label }}</text>
+  {% endfor %}
+  <text class="note" x="916" y="100" text-anchor="end">Scoped includes two lookups per request</text>
+  {% for name, version, bars in groups %}
+  {% set y = 150 + loop.index0 * 72 %}
+  {% if loop.index is even %}
+  <rect x="10" y="{{ y }}" width="920" height="72" rx="6" fill="#eef2f7"/>
+  {% endif %}
+  {% endfor %}
+  <text class="note" x="24" y="136">Log scale (ms)</text>
+  {% for label, x in ticks %}
+  <line x1="{{ x }}" y1="148" x2="{{ x }}" y2="{{ height - 49 }}" stroke="#cfd9e4" stroke-dasharray="3 4"/>
+  <text class="note" x="{{ x }}" y="136" text-anchor="middle">{{ label }}</text>
+  {% endfor %}
+  {% for name, version, bars in groups %}
+  <g transform="translate(0 {{ 150 + loop.index0 * 72 }})">
+    <text class="name" x="24" y="32">{{ name }}</text>
+    <text class="note" x="24" y="52">v{{ version }}</text>
+    {% for bar in bars %}
+    <g transform="translate(212 {{ 10 + loop.index0 * 20 }})">
+      <title>{{ name }} · {{ bar.label }} · {{ bar.time }}</title>
+      <rect width="{{ bar.width }}" height="12" rx="2" fill="{{ bar.color }}"/>
+      <text class="value {{ 'best' if bar.best else 'normal' }}" x="{{ bar.width + 9 }}" y="11">{{ bar.time }}</text>
+    </g>
+    {% endfor %}
+  </g>
+  {% endfor %}
+  <text class="note" x="24" y="{{ height - 19 }}">Bold values show the lowest median in each scenario. Timings include any extra caching and scope management.</text>
+</svg>

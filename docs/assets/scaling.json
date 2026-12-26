@@ -1,0 +1,3292 @@
+{
+  "python": "3.13.8",
+  "platform": "macOS-14.2.1-arm64-arm-64bit-Mach-O",
+  "versions": {
+    "anydi": "0.83.0",
+    "dishka": "1.10.1",
+    "kink": "0.9.0",
+    "inject": "5.6.0",
+    "rodi": "2.1.0"
+  },
+  "batch": 100000,
+  "warmup": 2000,
+  "processes_per_series": 9,
+  "samples": [
+    [
+      {
+        "depth": 1,
+        "name": "manual",
+        "ns": 7988583
+      },
+      {
+        "depth": 6,
+        "name": "anydi",
+        "ns": 41049791
+      },
+      {
+        "depth": 4,
+        "name": "dishka",
+        "ns": 54693583
+      },
+      {
+        "depth": 6,
+        "name": "kink",
+        "ns": 84479875
+      },
+      {
+        "depth": 6,
+        "name": "inject",
+        "ns": 86782125
+      },
+      {
+        "depth": 4,
+        "name": "rodi",
+        "ns": 92832791
+      },
+      {
+        "depth": 10,
+        "name": "kink",
+        "ns": 143977542
+      },
+      {
+        "depth": 10,
+        "name": "manual",
+        "ns": 53278125
+      },
+      {
+        "depth": 2,
+        "name": "anydi",
+        "ns": 21302584
+      },
+      {
+        "depth": 1,
+        "name": "rodi",
+        "ns": 32411709
+      },
+      {
+        "depth": 2,
+        "name": "inject",
+        "ns": 24822416
+      },
+      {
+        "depth": 4,
+        "name": "anydi",
+        "ns": 30864541
+      },
+      {
+        "depth": 10,
+        "name": "rodi",
+        "ns": 196001750
+      },
+      {
+        "depth": 1,
+        "name": "anydi",
+        "ns": 15647000
+      },
+      {
+        "depth": 8,
+        "name": "inject",
+        "ns": 114153666
+      },
+      {
+        "depth": 6,
+        "name": "rodi",
+        "ns": 126203750
+      },
+      {
+        "depth": 2,
+        "name": "dishka",
+        "ns": 37895875
+      },
+      {
+        "depth": 1,
+        "name": "kink",
+        "ns": 14093042
+      },
+      {
+        "depth": 6,
+        "name": "dishka",
+        "ns": 68797125
+      },
+      {
+        "depth": 8,
+        "name": "kink",
+        "ns": 111572416
+      },
+      {
+        "depth": 1,
+        "name": "inject",
+        "ns": 13038542
+      },
+      {
+        "depth": 10,
+        "name": "dishka",
+        "ns": 96882959
+      },
+      {
+        "depth": 2,
+        "name": "manual",
+        "ns": 12555167
+      },
+      {
+        "depth": 6,
+        "name": "manual",
+        "ns": 32957584
+      },
+      {
+        "depth": 2,
+        "name": "rodi",
+        "ns": 52391167
+      },
+      {
+        "depth": 4,
+        "name": "kink",
+        "ns": 55988458
+      },
+      {
+        "depth": 2,
+        "name": "kink",
+        "ns": 25310208
+      },
+      {
+        "depth": 10,
+        "name": "inject",
+        "ns": 141804458
+      },
+      {
+        "depth": 8,
+        "name": "anydi",
+        "ns": 50594542
+      },
+      {
+        "depth": 8,
+        "name": "rodi",
+        "ns": 161147917
+      },
+      {
+        "depth": 4,
+        "name": "manual",
+        "ns": 22435333
+      },
+      {
+        "depth": 10,
+        "name": "anydi",
+        "ns": 60492500
+      },
+      {
+        "depth": 4,
+        "name": "inject",
+        "ns": 57438334
+      },
+      {
+        "depth": 1,
+        "name": "dishka",
+        "ns": 29979875
+      },
+      {
+        "depth": 8,
+        "name": "dishka",
+        "ns": 82799792
+      },
+      {
+        "depth": 8,
+        "name": "manual",
+        "ns": 42289833
+      }
+    ],
+    [
+      {
+        "depth": 10,
+        "name": "inject",
+        "ns": 147155542
+      },
+      {
+        "depth": 6,
+        "name": "inject",
+        "ns": 87400084
+      },
+      {
+        "depth": 1,
+        "name": "dishka",
+        "ns": 31264792
+      },
+      {
+        "depth": 10,
+        "name": "manual",
+        "ns": 59203625
+      },
+      {
+        "depth": 6,
+        "name": "anydi",
+        "ns": 42209208
+      },
+      {
+        "depth": 8,
+        "name": "kink",
+        "ns": 114495375
+      },
+      {
+        "depth": 6,
+        "name": "rodi",
+        "ns": 127531625
+      },
+      {
+        "depth": 4,
+        "name": "rodi",
+        "ns": 89882458
+      },
+      {
+        "depth": 10,
+        "name": "kink",
+        "ns": 140374250
+      },
+      {
+        "depth": 2,
+        "name": "inject",
+        "ns": 24986584
+      },
+      {
+        "depth": 2,
+        "name": "rodi",
+        "ns": 52476708
+      },
+      {
+        "depth": 6,
+        "name": "manual",
+        "ns": 32664416
+      },
+      {
+        "depth": 1,
+        "name": "rodi",
+        "ns": 32334208
+      },
+      {
+        "depth": 1,
+        "name": "anydi",
+        "ns": 15650958
+      },
+      {
+        "depth": 2,
+        "name": "kink",
+        "ns": 25540750
+      },
+      {
+        "depth": 10,
+        "name": "dishka",
+        "ns": 97232208
+      },
+      {
+        "depth": 10,
+        "name": "rodi",
+        "ns": 197643375
+      },
+      {
+        "depth": 8,
+        "name": "rodi",
+        "ns": 162496791
+      },
+      {
+        "depth": 6,
+        "name": "kink",
+        "ns": 85735375
+      },
+      {
+        "depth": 4,
+        "name": "anydi",
+        "ns": 31948542
+      },
+      {
+        "depth": 8,
+        "name": "dishka",
+        "ns": 85304166
+      },
+      {
+        "depth": 1,
+        "name": "manual",
+        "ns": 8012417
+      },
+      {
+        "depth": 8,
+        "name": "inject",
+        "ns": 116670250
+      },
+      {
+        "depth": 1,
+        "name": "kink",
+        "ns": 14291375
+      },
+      {
+        "depth": 2,
+        "name": "manual",
+        "ns": 12819209
+      },
+      {
+        "depth": 8,
+        "name": "anydi",
+        "ns": 50301334
+      },
+      {
+        "depth": 4,
+        "name": "manual",
+        "ns": 23188500
+      },
+      {
+        "depth": 6,
+        "name": "dishka",
+        "ns": 68734334
+      },
+      {
+        "depth": 4,
+        "name": "kink",
+        "ns": 56507083
+      },
+      {
+        "depth": 4,
+        "name": "dishka",
+        "ns": 55719167
+      },
+      {
+        "depth": 8,
+        "name": "manual",
+        "ns": 43649500
+      },
+      {
+        "depth": 10,
+        "name": "anydi",
+        "ns": 61947125
+      },
+      {
+        "depth": 2,
+        "name": "anydi",
+        "ns": 21932042
+      },
+      {
+        "depth": 4,
+        "name": "inject",
+        "ns": 59373209
+      },
+      {
+        "depth": 1,
+        "name": "inject",
+        "ns": 13365417
+      },
+      {
+        "depth": 2,
+        "name": "dishka",
+        "ns": 39424291
+      }
+    ],
+    [
+      {
+        "depth": 4,
+        "name": "kink",
+        "ns": 55406458
+      },
+      {
+        "depth": 8,
+        "name": "dishka",
+        "ns": 83722000
+      },
+      {
+        "depth": 10,
+        "name": "manual",
+        "ns": 52983667
+      },
+      {
+        "depth": 8,
+        "name": "inject",
+        "ns": 118428708
+      },
+      {
+        "depth": 4,
+        "name": "rodi",
+        "ns": 91785250
+      },
+      {
+        "depth": 10,
+        "name": "rodi",
+        "ns": 195950959
+      },
+      {
+        "depth": 1,
+        "name": "dishka",
+        "ns": 29990250
+      },
+      {
+        "depth": 6,
+        "name": "dishka",
+        "ns": 69930583
+      },
+      {
+        "depth": 6,
+        "name": "inject",
+        "ns": 88761709
+      },
+      {
+        "depth": 10,
+        "name": "anydi",
+        "ns": 60241500
+      },
+      {
+        "depth": 1,
+        "name": "manual",
+        "ns": 7799666
+      },
+      {
+        "depth": 1,
+        "name": "inject",
+        "ns": 13054625
+      },
+      {
+        "depth": 4,
+        "name": "dishka",
+        "ns": 53975833
+      },
+      {
+        "depth": 2,
+        "name": "anydi",
+        "ns": 21748875
+      },
+      {
+        "depth": 8,
+        "name": "rodi",
+        "ns": 161210334
+      },
+      {
+        "depth": 2,
+        "name": "rodi",
+        "ns": 52864666
+      },
+      {
+        "depth": 4,
+        "name": "inject",
+        "ns": 56037542
+      },
+      {
+        "depth": 4,
+        "name": "manual",
+        "ns": 22640417
+      },
+      {
+        "depth": 4,
+        "name": "anydi",
+        "ns": 31004083
+      },
+      {
+        "depth": 10,
+        "name": "kink",
+        "ns": 147052708
+      },
+      {
+        "depth": 6,
+        "name": "manual",
+        "ns": 33053084
+      },
+      {
+        "depth": 1,
+        "name": "anydi",
+        "ns": 15617584
+      },
+      {
+        "depth": 8,
+        "name": "manual",
+        "ns": 42590625
+      },
+      {
+        "depth": 2,
+        "name": "manual",
+        "ns": 12623833
+      },
+      {
+        "depth": 6,
+        "name": "anydi",
+        "ns": 41662708
+      },
+      {
+        "depth": 2,
+        "name": "dishka",
+        "ns": 38773459
+      },
+      {
+        "depth": 2,
+        "name": "kink",
+        "ns": 26123625
+      },
+      {
+        "depth": 8,
+        "name": "kink",
+        "ns": 114475083
+      },
+      {
+        "depth": 6,
+        "name": "kink",
+        "ns": 86707542
+      },
+      {
+        "depth": 8,
+        "name": "anydi",
+        "ns": 50980750
+      },
+      {
+        "depth": 10,
+        "name": "dishka",
+        "ns": 97213542
+      },
+      {
+        "depth": 2,
+        "name": "inject",
+        "ns": 25281541
+      },
+      {
+        "depth": 6,
+        "name": "rodi",
+        "ns": 125704125
+      },
+      {
+        "depth": 10,
+        "name": "inject",
+        "ns": 146553334
+      },
+      {
+        "depth": 1,
+        "name": "rodi",
+        "ns": 32382209
+      },
+      {
+        "depth": 1,
+        "name": "kink",
+        "ns": 13944750
+      }
+    ],
+    [
+      {
+        "depth": 4,
+        "name": "dishka",
+        "ns": 54025958
+      },
+      {
+        "depth": 2,
+        "name": "rodi",
+        "ns": 52794750
+      },
+      {
+        "depth": 1,
+        "name": "rodi",
+        "ns": 32619458
+      },
+      {
+        "depth": 6,
+        "name": "inject",
+        "ns": 85635083
+      },
+      {
+        "depth": 2,
+        "name": "kink",
+        "ns": 25987833
+      },
+      {
+        "depth": 8,
+        "name": "rodi",
+        "ns": 160351084
+      },
+      {
+        "depth": 4,
+        "name": "anydi",
+        "ns": 32564084
+      },
+      {
+        "depth": 4,
+        "name": "inject",
+        "ns": 60048917
+      },
+      {
+        "depth": 1,
+        "name": "anydi",
+        "ns": 15849667
+      },
+      {
+        "depth": 8,
+        "name": "dishka",
+        "ns": 83859125
+      },
+      {
+        "depth": 6,
+        "name": "kink",
+        "ns": 86222292
+      },
+      {
+        "depth": 8,
+        "name": "manual",
+        "ns": 43319542
+      },
+      {
+        "depth": 8,
+        "name": "inject",
+        "ns": 117721417
+      },
+      {
+        "depth": 2,
+        "name": "inject",
+        "ns": 25366708
+      },
+      {
+        "depth": 1,
+        "name": "kink",
+        "ns": 14093916
+      },
+      {
+        "depth": 1,
+        "name": "inject",
+        "ns": 13203291
+      },
+      {
+        "depth": 4,
+        "name": "manual",
+        "ns": 23667084
+      },
+      {
+        "depth": 10,
+        "name": "anydi",
+        "ns": 59940583
+      },
+      {
+        "depth": 8,
+        "name": "kink",
+        "ns": 112952333
+      },
+      {
+        "depth": 10,
+        "name": "dishka",
+        "ns": 97035709
+      },
+      {
+        "depth": 8,
+        "name": "anydi",
+        "ns": 50651334
+      },
+      {
+        "depth": 2,
+        "name": "manual",
+        "ns": 12797250
+      },
+      {
+        "depth": 2,
+        "name": "anydi",
+        "ns": 21671125
+      },
+      {
+        "depth": 4,
+        "name": "rodi",
+        "ns": 90058500
+      },
+      {
+        "depth": 10,
+        "name": "kink",
+        "ns": 140226667
+      },
+      {
+        "depth": 10,
+        "name": "rodi",
+        "ns": 195382459
+      },
+      {
+        "depth": 1,
+        "name": "manual",
+        "ns": 7769167
+      },
+      {
+        "depth": 6,
+        "name": "anydi",
+        "ns": 41256750
+      },
+      {
+        "depth": 1,
+        "name": "dishka",
+        "ns": 29990917
+      },
+      {
+        "depth": 6,
+        "name": "manual",
+        "ns": 32806333
+      },
+      {
+        "depth": 6,
+        "name": "dishka",
+        "ns": 70223417
+      },
+      {
+        "depth": 10,
+        "name": "manual",
+        "ns": 52879917
+      },
+      {
+        "depth": 6,
+        "name": "rodi",
+        "ns": 126079000
+      },
+      {
+        "depth": 2,
+        "name": "dishka",
+        "ns": 38789833
+      },
+      {
+        "depth": 10,
+        "name": "inject",
+        "ns": 143222792
+      },
+      {
+        "depth": 4,
+        "name": "kink",
+        "ns": 57050792
+      }
+    ],
+    [
+      {
+        "depth": 8,
+        "name": "manual",
+        "ns": 41821875
+      },
+      {
+        "depth": 6,
+        "name": "rodi",
+        "ns": 124711042
+      },
+      {
+        "depth": 6,
+        "name": "inject",
+        "ns": 85690083
+      },
+      {
+        "depth": 4,
+        "name": "anydi",
+        "ns": 30872375
+      },
+      {
+        "depth": 10,
+        "name": "kink",
+        "ns": 140216584
+      },
+      {
+        "depth": 6,
+        "name": "dishka",
+        "ns": 68873666
+      },
+      {
+        "depth": 10,
+        "name": "rodi",
+        "ns": 196625834
+      },
+      {
+        "depth": 8,
+        "name": "dishka",
+        "ns": 83199917
+      },
+      {
+        "depth": 8,
+        "name": "inject",
+        "ns": 117953334
+      },
+      {
+        "depth": 4,
+        "name": "dishka",
+        "ns": 53219417
+      },
+      {
+        "depth": 10,
+        "name": "inject",
+        "ns": 146396459
+      },
+      {
+        "depth": 10,
+        "name": "anydi",
+        "ns": 62174583
+      },
+      {
+        "depth": 2,
+        "name": "inject",
+        "ns": 25247083
+      },
+      {
+        "depth": 8,
+        "name": "kink",
+        "ns": 113907292
+      },
+      {
+        "depth": 6,
+        "name": "kink",
+        "ns": 85298333
+      },
+      {
+        "depth": 6,
+        "name": "manual",
+        "ns": 34364166
+      },
+      {
+        "depth": 1,
+        "name": "kink",
+        "ns": 14262791
+      },
+      {
+        "depth": 1,
+        "name": "rodi",
+        "ns": 32793417
+      },
+      {
+        "depth": 2,
+        "name": "dishka",
+        "ns": 38625958
+      },
+      {
+        "depth": 2,
+        "name": "rodi",
+        "ns": 52625208
+      },
+      {
+        "depth": 10,
+        "name": "dishka",
+        "ns": 97280500
+      },
+      {
+        "depth": 4,
+        "name": "inject",
+        "ns": 58872417
+      },
+      {
+        "depth": 2,
+        "name": "anydi",
+        "ns": 21531125
+      },
+      {
+        "depth": 1,
+        "name": "anydi",
+        "ns": 15571750
+      },
+      {
+        "depth": 2,
+        "name": "kink",
+        "ns": 25728959
+      },
+      {
+        "depth": 4,
+        "name": "rodi",
+        "ns": 91247208
+      },
+      {
+        "depth": 4,
+        "name": "manual",
+        "ns": 22572250
+      },
+      {
+        "depth": 1,
+        "name": "manual",
+        "ns": 7876500
+      },
+      {
+        "depth": 8,
+        "name": "rodi",
+        "ns": 161232125
+      },
+      {
+        "depth": 1,
+        "name": "dishka",
+        "ns": 30087375
+      },
+      {
+        "depth": 1,
+        "name": "inject",
+        "ns": 13081708
+      },
+      {
+        "depth": 10,
+        "name": "manual",
+        "ns": 52861208
+      },
+      {
+        "depth": 8,
+        "name": "anydi",
+        "ns": 50672375
+      },
+      {
+        "depth": 2,
+        "name": "manual",
+        "ns": 12641291
+      },
+      {
+        "depth": 6,
+        "name": "anydi",
+        "ns": 42721166
+      },
+      {
+        "depth": 4,
+        "name": "kink",
+        "ns": 57634000
+      }
+    ],
+    [
+      {
+        "depth": 8,
+        "name": "dishka",
+        "ns": 83249542
+      },
+      {
+        "depth": 2,
+        "name": "dishka",
+        "ns": 38663666
+      },
+      {
+        "depth": 6,
+        "name": "anydi",
+        "ns": 41847834
+      },
+      {
+        "depth": 4,
+        "name": "anydi",
+        "ns": 30802500
+      },
+      {
+        "depth": 10,
+        "name": "rodi",
+        "ns": 196333958
+      },
+      {
+        "depth": 10,
+        "name": "manual",
+        "ns": 52918416
+      },
+      {
+        "depth": 2,
+        "name": "kink",
+        "ns": 25714875
+      },
+      {
+        "depth": 8,
+        "name": "inject",
+        "ns": 116211167
+      },
+      {
+        "depth": 2,
+        "name": "inject",
+        "ns": 25227166
+      },
+      {
+        "depth": 8,
+        "name": "kink",
+        "ns": 114446000
+      },
+      {
+        "depth": 6,
+        "name": "kink",
+        "ns": 85934583
+      },
+      {
+        "depth": 4,
+        "name": "dishka",
+        "ns": 54354375
+      },
+      {
+        "depth": 1,
+        "name": "dishka",
+        "ns": 30044584
+      },
+      {
+        "depth": 1,
+        "name": "inject",
+        "ns": 13354292
+      },
+      {
+        "depth": 6,
+        "name": "rodi",
+        "ns": 127068625
+      },
+      {
+        "depth": 2,
+        "name": "manual",
+        "ns": 12849833
+      },
+      {
+        "depth": 1,
+        "name": "manual",
+        "ns": 8045500
+      },
+      {
+        "depth": 10,
+        "name": "inject",
+        "ns": 144626166
+      },
+      {
+        "depth": 6,
+        "name": "manual",
+        "ns": 34580833
+      },
+      {
+        "depth": 8,
+        "name": "anydi",
+        "ns": 52005541
+      },
+      {
+        "depth": 4,
+        "name": "rodi",
+        "ns": 90976750
+      },
+      {
+        "depth": 4,
+        "name": "manual",
+        "ns": 22417792
+      },
+      {
+        "depth": 10,
+        "name": "anydi",
+        "ns": 62110208
+      },
+      {
+        "depth": 4,
+        "name": "kink",
+        "ns": 57333750
+      },
+      {
+        "depth": 2,
+        "name": "rodi",
+        "ns": 52697125
+      },
+      {
+        "depth": 1,
+        "name": "kink",
+        "ns": 14164167
+      },
+      {
+        "depth": 1,
+        "name": "rodi",
+        "ns": 32636667
+      },
+      {
+        "depth": 10,
+        "name": "dishka",
+        "ns": 97016292
+      },
+      {
+        "depth": 6,
+        "name": "dishka",
+        "ns": 69073667
+      },
+      {
+        "depth": 2,
+        "name": "anydi",
+        "ns": 21449917
+      },
+      {
+        "depth": 8,
+        "name": "manual",
+        "ns": 42156833
+      },
+      {
+        "depth": 8,
+        "name": "rodi",
+        "ns": 161083417
+      },
+      {
+        "depth": 1,
+        "name": "anydi",
+        "ns": 15667250
+      },
+      {
+        "depth": 10,
+        "name": "kink",
+        "ns": 142667458
+      },
+      {
+        "depth": 6,
+        "name": "inject",
+        "ns": 91208167
+      },
+      {
+        "depth": 4,
+        "name": "inject",
+        "ns": 59668958
+      }
+    ],
+    [
+      {
+        "depth": 10,
+        "name": "rodi",
+        "ns": 195130208
+      },
+      {
+        "depth": 8,
+        "name": "anydi",
+        "ns": 50844250
+      },
+      {
+        "depth": 8,
+        "name": "inject",
+        "ns": 113298750
+      },
+      {
+        "depth": 10,
+        "name": "kink",
+        "ns": 138988250
+      },
+      {
+        "depth": 2,
+        "name": "anydi",
+        "ns": 21480041
+      },
+      {
+        "depth": 6,
+        "name": "inject",
+        "ns": 85227500
+      },
+      {
+        "depth": 10,
+        "name": "dishka",
+        "ns": 97584958
+      },
+      {
+        "depth": 6,
+        "name": "dishka",
+        "ns": 68926458
+      },
+      {
+        "depth": 1,
+        "name": "anydi",
+        "ns": 15700917
+      },
+      {
+        "depth": 4,
+        "name": "dishka",
+        "ns": 53886125
+      },
+      {
+        "depth": 10,
+        "name": "manual",
+        "ns": 52812625
+      },
+      {
+        "depth": 4,
+        "name": "manual",
+        "ns": 22485291
+      },
+      {
+        "depth": 8,
+        "name": "dishka",
+        "ns": 83045459
+      },
+      {
+        "depth": 8,
+        "name": "rodi",
+        "ns": 160982500
+      },
+      {
+        "depth": 2,
+        "name": "kink",
+        "ns": 25517666
+      },
+      {
+        "depth": 6,
+        "name": "anydi",
+        "ns": 41818000
+      },
+      {
+        "depth": 1,
+        "name": "kink",
+        "ns": 14044959
+      },
+      {
+        "depth": 4,
+        "name": "rodi",
+        "ns": 90673791
+      },
+      {
+        "depth": 4,
+        "name": "anydi",
+        "ns": 30775666
+      },
+      {
+        "depth": 2,
+        "name": "manual",
+        "ns": 12655666
+      },
+      {
+        "depth": 8,
+        "name": "kink",
+        "ns": 111560417
+      },
+      {
+        "depth": 2,
+        "name": "dishka",
+        "ns": 38665209
+      },
+      {
+        "depth": 10,
+        "name": "inject",
+        "ns": 142163542
+      },
+      {
+        "depth": 2,
+        "name": "inject",
+        "ns": 24823042
+      },
+      {
+        "depth": 2,
+        "name": "rodi",
+        "ns": 52607208
+      },
+      {
+        "depth": 6,
+        "name": "rodi",
+        "ns": 126692583
+      },
+      {
+        "depth": 8,
+        "name": "manual",
+        "ns": 42008458
+      },
+      {
+        "depth": 4,
+        "name": "kink",
+        "ns": 56257250
+      },
+      {
+        "depth": 6,
+        "name": "manual",
+        "ns": 33012166
+      },
+      {
+        "depth": 6,
+        "name": "kink",
+        "ns": 84203791
+      },
+      {
+        "depth": 1,
+        "name": "inject",
+        "ns": 13001875
+      },
+      {
+        "depth": 1,
+        "name": "manual",
+        "ns": 7806667
+      },
+      {
+        "depth": 1,
+        "name": "dishka",
+        "ns": 30045042
+      },
+      {
+        "depth": 4,
+        "name": "inject",
+        "ns": 57813458
+      },
+      {
+        "depth": 10,
+        "name": "anydi",
+        "ns": 59863875
+      },
+      {
+        "depth": 1,
+        "name": "rodi",
+        "ns": 32489667
+      }
+    ],
+    [
+      {
+        "depth": 10,
+        "name": "anydi",
+        "ns": 60004125
+      },
+      {
+        "depth": 8,
+        "name": "manual",
+        "ns": 42185541
+      },
+      {
+        "depth": 2,
+        "name": "inject",
+        "ns": 25055125
+      },
+      {
+        "depth": 1,
+        "name": "rodi",
+        "ns": 32371875
+      },
+      {
+        "depth": 8,
+        "name": "rodi",
+        "ns": 159834583
+      },
+      {
+        "depth": 8,
+        "name": "kink",
+        "ns": 111403583
+      },
+      {
+        "depth": 2,
+        "name": "dishka",
+        "ns": 38821291
+      },
+      {
+        "depth": 6,
+        "name": "rodi",
+        "ns": 128741083
+      },
+      {
+        "depth": 4,
+        "name": "dishka",
+        "ns": 54883500
+      },
+      {
+        "depth": 4,
+        "name": "manual",
+        "ns": 23219333
+      },
+      {
+        "depth": 8,
+        "name": "inject",
+        "ns": 116236250
+      },
+      {
+        "depth": 6,
+        "name": "inject",
+        "ns": 87780500
+      },
+      {
+        "depth": 10,
+        "name": "inject",
+        "ns": 143656917
+      },
+      {
+        "depth": 4,
+        "name": "kink",
+        "ns": 57752250
+      },
+      {
+        "depth": 1,
+        "name": "manual",
+        "ns": 7995750
+      },
+      {
+        "depth": 6,
+        "name": "anydi",
+        "ns": 42948791
+      },
+      {
+        "depth": 10,
+        "name": "manual",
+        "ns": 54073250
+      },
+      {
+        "depth": 2,
+        "name": "anydi",
+        "ns": 21432084
+      },
+      {
+        "depth": 6,
+        "name": "kink",
+        "ns": 84652042
+      },
+      {
+        "depth": 10,
+        "name": "rodi",
+        "ns": 195903417
+      },
+      {
+        "depth": 4,
+        "name": "anydi",
+        "ns": 31104792
+      },
+      {
+        "depth": 1,
+        "name": "dishka",
+        "ns": 29952542
+      },
+      {
+        "depth": 10,
+        "name": "kink",
+        "ns": 140121917
+      },
+      {
+        "depth": 2,
+        "name": "manual",
+        "ns": 12657958
+      },
+      {
+        "depth": 4,
+        "name": "inject",
+        "ns": 57865417
+      },
+      {
+        "depth": 1,
+        "name": "anydi",
+        "ns": 15629791
+      },
+      {
+        "depth": 6,
+        "name": "manual",
+        "ns": 32745542
+      },
+      {
+        "depth": 2,
+        "name": "rodi",
+        "ns": 52603708
+      },
+      {
+        "depth": 10,
+        "name": "dishka",
+        "ns": 97498084
+      },
+      {
+        "depth": 4,
+        "name": "rodi",
+        "ns": 91022625
+      },
+      {
+        "depth": 8,
+        "name": "dishka",
+        "ns": 83278125
+      },
+      {
+        "depth": 1,
+        "name": "inject",
+        "ns": 12964750
+      },
+      {
+        "depth": 1,
+        "name": "kink",
+        "ns": 13958834
+      },
+      {
+        "depth": 8,
+        "name": "anydi",
+        "ns": 50634000
+      },
+      {
+        "depth": 2,
+        "name": "kink",
+        "ns": 25510667
+      },
+      {
+        "depth": 6,
+        "name": "dishka",
+        "ns": 69407125
+      }
+    ],
+    [
+      {
+        "depth": 2,
+        "name": "rodi",
+        "ns": 52763709
+      },
+      {
+        "depth": 10,
+        "name": "dishka",
+        "ns": 97554083
+      },
+      {
+        "depth": 8,
+        "name": "inject",
+        "ns": 116060750
+      },
+      {
+        "depth": 10,
+        "name": "kink",
+        "ns": 141233959
+      },
+      {
+        "depth": 1,
+        "name": "rodi",
+        "ns": 33444167
+      },
+      {
+        "depth": 4,
+        "name": "rodi",
+        "ns": 91233625
+      },
+      {
+        "depth": 2,
+        "name": "inject",
+        "ns": 25425000
+      },
+      {
+        "depth": 8,
+        "name": "kink",
+        "ns": 112073125
+      },
+      {
+        "depth": 6,
+        "name": "kink",
+        "ns": 84809500
+      },
+      {
+        "depth": 4,
+        "name": "anydi",
+        "ns": 34937292
+      },
+      {
+        "depth": 8,
+        "name": "dishka",
+        "ns": 82985125
+      },
+      {
+        "depth": 8,
+        "name": "rodi",
+        "ns": 161244125
+      },
+      {
+        "depth": 10,
+        "name": "inject",
+        "ns": 144909584
+      },
+      {
+        "depth": 1,
+        "name": "kink",
+        "ns": 14109708
+      },
+      {
+        "depth": 2,
+        "name": "kink",
+        "ns": 25606000
+      },
+      {
+        "depth": 6,
+        "name": "manual",
+        "ns": 33030958
+      },
+      {
+        "depth": 10,
+        "name": "manual",
+        "ns": 53026584
+      },
+      {
+        "depth": 6,
+        "name": "anydi",
+        "ns": 42150125
+      },
+      {
+        "depth": 4,
+        "name": "kink",
+        "ns": 56833667
+      },
+      {
+        "depth": 10,
+        "name": "rodi",
+        "ns": 195939500
+      },
+      {
+        "depth": 1,
+        "name": "manual",
+        "ns": 7991667
+      },
+      {
+        "depth": 6,
+        "name": "dishka",
+        "ns": 69097708
+      },
+      {
+        "depth": 10,
+        "name": "anydi",
+        "ns": 60363458
+      },
+      {
+        "depth": 2,
+        "name": "manual",
+        "ns": 12720333
+      },
+      {
+        "depth": 4,
+        "name": "inject",
+        "ns": 57823250
+      },
+      {
+        "depth": 8,
+        "name": "anydi",
+        "ns": 50669541
+      },
+      {
+        "depth": 2,
+        "name": "anydi",
+        "ns": 21374250
+      },
+      {
+        "depth": 1,
+        "name": "inject",
+        "ns": 13005000
+      },
+      {
+        "depth": 1,
+        "name": "dishka",
+        "ns": 30298250
+      },
+      {
+        "depth": 1,
+        "name": "anydi",
+        "ns": 15569625
+      },
+      {
+        "depth": 6,
+        "name": "inject",
+        "ns": 86558125
+      },
+      {
+        "depth": 4,
+        "name": "manual",
+        "ns": 22263750
+      },
+      {
+        "depth": 2,
+        "name": "dishka",
+        "ns": 38452917
+      },
+      {
+        "depth": 8,
+        "name": "manual",
+        "ns": 41893042
+      },
+      {
+        "depth": 6,
+        "name": "rodi",
+        "ns": 125908541
+      },
+      {
+        "depth": 4,
+        "name": "dishka",
+        "ns": 53652625
+      }
+    ],
+    [
+      {
+        "depth": 1,
+        "name": "manual",
+        "ns": 7883917
+      },
+      {
+        "depth": 6,
+        "name": "anydi",
+        "ns": 41190459
+      },
+      {
+        "depth": 4,
+        "name": "dishka",
+        "ns": 54024667
+      },
+      {
+        "depth": 6,
+        "name": "kink",
+        "ns": 84703167
+      },
+      {
+        "depth": 6,
+        "name": "inject",
+        "ns": 86738291
+      },
+      {
+        "depth": 4,
+        "name": "rodi",
+        "ns": 92687709
+      },
+      {
+        "depth": 10,
+        "name": "kink",
+        "ns": 140556458
+      },
+      {
+        "depth": 10,
+        "name": "manual",
+        "ns": 53102709
+      },
+      {
+        "depth": 2,
+        "name": "anydi",
+        "ns": 21541917
+      },
+      {
+        "depth": 1,
+        "name": "rodi",
+        "ns": 32438042
+      },
+      {
+        "depth": 2,
+        "name": "inject",
+        "ns": 25076709
+      },
+      {
+        "depth": 4,
+        "name": "anydi",
+        "ns": 30736750
+      },
+      {
+        "depth": 10,
+        "name": "rodi",
+        "ns": 196846625
+      },
+      {
+        "depth": 1,
+        "name": "anydi",
+        "ns": 16423083
+      },
+      {
+        "depth": 8,
+        "name": "inject",
+        "ns": 114996625
+      },
+      {
+        "depth": 6,
+        "name": "rodi",
+        "ns": 126868958
+      },
+      {
+        "depth": 2,
+        "name": "dishka",
+        "ns": 38158500
+      },
+      {
+        "depth": 1,
+        "name": "kink",
+        "ns": 14126458
+      },
+      {
+        "depth": 6,
+        "name": "dishka",
+        "ns": 69056541
+      },
+      {
+        "depth": 8,
+        "name": "kink",
+        "ns": 111872167
+      },
+      {
+        "depth": 1,
+        "name": "inject",
+        "ns": 13052500
+      },
+      {
+        "depth": 10,
+        "name": "dishka",
+        "ns": 97016834
+      },
+      {
+        "depth": 2,
+        "name": "manual",
+        "ns": 12630375
+      },
+      {
+        "depth": 6,
+        "name": "manual",
+        "ns": 32759625
+      },
+      {
+        "depth": 2,
+        "name": "rodi",
+        "ns": 52503042
+      },
+      {
+        "depth": 4,
+        "name": "kink",
+        "ns": 56258792
+      },
+      {
+        "depth": 2,
+        "name": "kink",
+        "ns": 25659875
+      },
+      {
+        "depth": 10,
+        "name": "inject",
+        "ns": 142003458
+      },
+      {
+        "depth": 8,
+        "name": "anydi",
+        "ns": 50682875
+      },
+      {
+        "depth": 8,
+        "name": "rodi",
+        "ns": 161684959
+      },
+      {
+        "depth": 4,
+        "name": "manual",
+        "ns": 22400875
+      },
+      {
+        "depth": 10,
+        "name": "anydi",
+        "ns": 59890958
+      },
+      {
+        "depth": 4,
+        "name": "inject",
+        "ns": 57531250
+      },
+      {
+        "depth": 1,
+        "name": "dishka",
+        "ns": 29954500
+      },
+      {
+        "depth": 8,
+        "name": "dishka",
+        "ns": 82762958
+      },
+      {
+        "depth": 8,
+        "name": "manual",
+        "ns": 42095708
+      }
+    ],
+    [
+      {
+        "depth": 10,
+        "name": "inject",
+        "ns": 146738834
+      },
+      {
+        "depth": 6,
+        "name": "inject",
+        "ns": 87375792
+      },
+      {
+        "depth": 1,
+        "name": "dishka",
+        "ns": 30096083
+      },
+      {
+        "depth": 10,
+        "name": "manual",
+        "ns": 52953375
+      },
+      {
+        "depth": 6,
+        "name": "anydi",
+        "ns": 41424916
+      },
+      {
+        "depth": 8,
+        "name": "kink",
+        "ns": 110842084
+      },
+      {
+        "depth": 6,
+        "name": "rodi",
+        "ns": 125684625
+      },
+      {
+        "depth": 4,
+        "name": "rodi",
+        "ns": 91269584
+      },
+      {
+        "depth": 10,
+        "name": "kink",
+        "ns": 141201209
+      },
+      {
+        "depth": 2,
+        "name": "inject",
+        "ns": 25298375
+      },
+      {
+        "depth": 2,
+        "name": "rodi",
+        "ns": 53189833
+      },
+      {
+        "depth": 6,
+        "name": "manual",
+        "ns": 32827833
+      },
+      {
+        "depth": 1,
+        "name": "rodi",
+        "ns": 32705250
+      },
+      {
+        "depth": 1,
+        "name": "anydi",
+        "ns": 15906375
+      },
+      {
+        "depth": 2,
+        "name": "kink",
+        "ns": 25869375
+      },
+      {
+        "depth": 10,
+        "name": "dishka",
+        "ns": 97809541
+      },
+      {
+        "depth": 10,
+        "name": "rodi",
+        "ns": 196307291
+      },
+      {
+        "depth": 8,
+        "name": "rodi",
+        "ns": 161736458
+      },
+      {
+        "depth": 6,
+        "name": "kink",
+        "ns": 85074541
+      },
+      {
+        "depth": 4,
+        "name": "anydi",
+        "ns": 31042667
+      },
+      {
+        "depth": 8,
+        "name": "dishka",
+        "ns": 83052417
+      },
+      {
+        "depth": 1,
+        "name": "manual",
+        "ns": 7805417
+      },
+      {
+        "depth": 8,
+        "name": "inject",
+        "ns": 113412333
+      },
+      {
+        "depth": 1,
+        "name": "kink",
+        "ns": 14026708
+      },
+      {
+        "depth": 2,
+        "name": "manual",
+        "ns": 12851000
+      },
+      {
+        "depth": 8,
+        "name": "anydi",
+        "ns": 51254042
+      },
+      {
+        "depth": 4,
+        "name": "manual",
+        "ns": 23679000
+      },
+      {
+        "depth": 6,
+        "name": "dishka",
+        "ns": 69067250
+      },
+      {
+        "depth": 4,
+        "name": "kink",
+        "ns": 56257209
+      },
+      {
+        "depth": 4,
+        "name": "dishka",
+        "ns": 54801000
+      },
+      {
+        "depth": 8,
+        "name": "manual",
+        "ns": 42045333
+      },
+      {
+        "depth": 10,
+        "name": "anydi",
+        "ns": 60555500
+      },
+      {
+        "depth": 2,
+        "name": "anydi",
+        "ns": 21505750
+      },
+      {
+        "depth": 4,
+        "name": "inject",
+        "ns": 57549333
+      },
+      {
+        "depth": 1,
+        "name": "inject",
+        "ns": 12989834
+      },
+      {
+        "depth": 2,
+        "name": "dishka",
+        "ns": 38758584
+      }
+    ],
+    [
+      {
+        "depth": 4,
+        "name": "kink",
+        "ns": 56550958
+      },
+      {
+        "depth": 8,
+        "name": "dishka",
+        "ns": 83169042
+      },
+      {
+        "depth": 10,
+        "name": "manual",
+        "ns": 52906250
+      },
+      {
+        "depth": 8,
+        "name": "inject",
+        "ns": 115752667
+      },
+      {
+        "depth": 4,
+        "name": "rodi",
+        "ns": 92908583
+      },
+      {
+        "depth": 10,
+        "name": "rodi",
+        "ns": 200875167
+      },
+      {
+        "depth": 1,
+        "name": "dishka",
+        "ns": 30517000
+      },
+      {
+        "depth": 6,
+        "name": "dishka",
+        "ns": 69345834
+      },
+      {
+        "depth": 6,
+        "name": "inject",
+        "ns": 88785875
+      },
+      {
+        "depth": 10,
+        "name": "anydi",
+        "ns": 60180375
+      },
+      {
+        "depth": 1,
+        "name": "manual",
+        "ns": 7993708
+      },
+      {
+        "depth": 1,
+        "name": "inject",
+        "ns": 13224834
+      },
+      {
+        "depth": 4,
+        "name": "dishka",
+        "ns": 53862250
+      },
+      {
+        "depth": 2,
+        "name": "anydi",
+        "ns": 21765542
+      },
+      {
+        "depth": 8,
+        "name": "rodi",
+        "ns": 161211667
+      },
+      {
+        "depth": 2,
+        "name": "rodi",
+        "ns": 52354166
+      },
+      {
+        "depth": 4,
+        "name": "inject",
+        "ns": 57612375
+      },
+      {
+        "depth": 4,
+        "name": "manual",
+        "ns": 22676000
+      },
+      {
+        "depth": 4,
+        "name": "anydi",
+        "ns": 31324791
+      },
+      {
+        "depth": 10,
+        "name": "kink",
+        "ns": 139719333
+      },
+      {
+        "depth": 6,
+        "name": "manual",
+        "ns": 32993625
+      },
+      {
+        "depth": 1,
+        "name": "anydi",
+        "ns": 15527167
+      },
+      {
+        "depth": 8,
+        "name": "manual",
+        "ns": 41984167
+      },
+      {
+        "depth": 2,
+        "name": "manual",
+        "ns": 12669291
+      },
+      {
+        "depth": 6,
+        "name": "anydi",
+        "ns": 41603209
+      },
+      {
+        "depth": 2,
+        "name": "dishka",
+        "ns": 38431000
+      },
+      {
+        "depth": 2,
+        "name": "kink",
+        "ns": 25561167
+      },
+      {
+        "depth": 8,
+        "name": "kink",
+        "ns": 111521666
+      },
+      {
+        "depth": 6,
+        "name": "kink",
+        "ns": 84389333
+      },
+      {
+        "depth": 8,
+        "name": "anydi",
+        "ns": 50690041
+      },
+      {
+        "depth": 10,
+        "name": "dishka",
+        "ns": 96585834
+      },
+      {
+        "depth": 2,
+        "name": "inject",
+        "ns": 24985000
+      },
+      {
+        "depth": 6,
+        "name": "rodi",
+        "ns": 125898500
+      },
+      {
+        "depth": 10,
+        "name": "inject",
+        "ns": 142236500
+      },
+      {
+        "depth": 1,
+        "name": "rodi",
+        "ns": 32270458
+      },
+      {
+        "depth": 1,
+        "name": "kink",
+        "ns": 14092250
+      }
+    ],
+    [
+      {
+        "depth": 4,
+        "name": "dishka",
+        "ns": 54513125
+      },
+      {
+        "depth": 2,
+        "name": "rodi",
+        "ns": 52819959
+      },
+      {
+        "depth": 1,
+        "name": "rodi",
+        "ns": 32627083
+      },
+      {
+        "depth": 6,
+        "name": "inject",
+        "ns": 87754417
+      },
+      {
+        "depth": 2,
+        "name": "kink",
+        "ns": 25642625
+      },
+      {
+        "depth": 8,
+        "name": "rodi",
+        "ns": 160839250
+      },
+      {
+        "depth": 4,
+        "name": "anydi",
+        "ns": 32733125
+      },
+      {
+        "depth": 4,
+        "name": "inject",
+        "ns": 59045875
+      },
+      {
+        "depth": 1,
+        "name": "anydi",
+        "ns": 15793792
+      },
+      {
+        "depth": 8,
+        "name": "dishka",
+        "ns": 83397625
+      },
+      {
+        "depth": 6,
+        "name": "kink",
+        "ns": 85119833
+      },
+      {
+        "depth": 8,
+        "name": "manual",
+        "ns": 43541041
+      },
+      {
+        "depth": 8,
+        "name": "inject",
+        "ns": 116611875
+      },
+      {
+        "depth": 2,
+        "name": "inject",
+        "ns": 25375833
+      },
+      {
+        "depth": 1,
+        "name": "kink",
+        "ns": 14218875
+      },
+      {
+        "depth": 1,
+        "name": "inject",
+        "ns": 13210167
+      },
+      {
+        "depth": 4,
+        "name": "manual",
+        "ns": 23386208
+      },
+      {
+        "depth": 10,
+        "name": "anydi",
+        "ns": 60334167
+      },
+      {
+        "depth": 8,
+        "name": "kink",
+        "ns": 112114750
+      },
+      {
+        "depth": 10,
+        "name": "dishka",
+        "ns": 97519792
+      },
+      {
+        "depth": 8,
+        "name": "anydi",
+        "ns": 50583834
+      },
+      {
+        "depth": 2,
+        "name": "manual",
+        "ns": 12929000
+      },
+      {
+        "depth": 2,
+        "name": "anydi",
+        "ns": 21632916
+      },
+      {
+        "depth": 4,
+        "name": "rodi",
+        "ns": 90541583
+      },
+      {
+        "depth": 10,
+        "name": "kink",
+        "ns": 139328500
+      },
+      {
+        "depth": 10,
+        "name": "rodi",
+        "ns": 195463583
+      },
+      {
+        "depth": 1,
+        "name": "manual",
+        "ns": 8503250
+      },
+      {
+        "depth": 6,
+        "name": "anydi",
+        "ns": 41306291
+      },
+      {
+        "depth": 1,
+        "name": "dishka",
+        "ns": 29864209
+      },
+      {
+        "depth": 6,
+        "name": "manual",
+        "ns": 32668791
+      },
+      {
+        "depth": 6,
+        "name": "dishka",
+        "ns": 68989250
+      },
+      {
+        "depth": 10,
+        "name": "manual",
+        "ns": 52651458
+      },
+      {
+        "depth": 6,
+        "name": "rodi",
+        "ns": 125008708
+      },
+      {
+        "depth": 2,
+        "name": "dishka",
+        "ns": 38771250
+      },
+      {
+        "depth": 10,
+        "name": "inject",
+        "ns": 143181875
+      },
+      {
+        "depth": 4,
+        "name": "kink",
+        "ns": 57444416
+      }
+    ],
+    [
+      {
+        "depth": 8,
+        "name": "manual",
+        "ns": 42093000
+      },
+      {
+        "depth": 6,
+        "name": "rodi",
+        "ns": 124922000
+      },
+      {
+        "depth": 6,
+        "name": "inject",
+        "ns": 85486667
+      },
+      {
+        "depth": 4,
+        "name": "anydi",
+        "ns": 30961917
+      },
+      {
+        "depth": 10,
+        "name": "kink",
+        "ns": 140690208
+      },
+      {
+        "depth": 6,
+        "name": "dishka",
+        "ns": 69267167
+      },
+      {
+        "depth": 10,
+        "name": "rodi",
+        "ns": 196828625
+      },
+      {
+        "depth": 8,
+        "name": "dishka",
+        "ns": 83449791
+      },
+      {
+        "depth": 8,
+        "name": "inject",
+        "ns": 114802834
+      },
+      {
+        "depth": 4,
+        "name": "dishka",
+        "ns": 53306833
+      },
+      {
+        "depth": 10,
+        "name": "inject",
+        "ns": 143457583
+      },
+      {
+        "depth": 10,
+        "name": "anydi",
+        "ns": 61736958
+      },
+      {
+        "depth": 2,
+        "name": "inject",
+        "ns": 24856333
+      },
+      {
+        "depth": 8,
+        "name": "kink",
+        "ns": 111724916
+      },
+      {
+        "depth": 6,
+        "name": "kink",
+        "ns": 85259125
+      },
+      {
+        "depth": 6,
+        "name": "manual",
+        "ns": 35748250
+      },
+      {
+        "depth": 1,
+        "name": "kink",
+        "ns": 14299667
+      },
+      {
+        "depth": 1,
+        "name": "rodi",
+        "ns": 32828292
+      },
+      {
+        "depth": 2,
+        "name": "dishka",
+        "ns": 38540625
+      },
+      {
+        "depth": 2,
+        "name": "rodi",
+        "ns": 53300041
+      },
+      {
+        "depth": 10,
+        "name": "dishka",
+        "ns": 98574958
+      },
+      {
+        "depth": 4,
+        "name": "inject",
+        "ns": 57781667
+      },
+      {
+        "depth": 2,
+        "name": "anydi",
+        "ns": 21472084
+      },
+      {
+        "depth": 1,
+        "name": "anydi",
+        "ns": 15746375
+      },
+      {
+        "depth": 2,
+        "name": "kink",
+        "ns": 25347708
+      },
+      {
+        "depth": 4,
+        "name": "rodi",
+        "ns": 91508916
+      },
+      {
+        "depth": 4,
+        "name": "manual",
+        "ns": 22586209
+      },
+      {
+        "depth": 1,
+        "name": "manual",
+        "ns": 7854583
+      },
+      {
+        "depth": 8,
+        "name": "rodi",
+        "ns": 162165833
+      },
+      {
+        "depth": 1,
+        "name": "dishka",
+        "ns": 29938167
+      },
+      {
+        "depth": 1,
+        "name": "inject",
+        "ns": 13164125
+      },
+      {
+        "depth": 10,
+        "name": "manual",
+        "ns": 52911291
+      },
+      {
+        "depth": 8,
+        "name": "anydi",
+        "ns": 50654375
+      },
+      {
+        "depth": 2,
+        "name": "manual",
+        "ns": 12833292
+      },
+      {
+        "depth": 6,
+        "name": "anydi",
+        "ns": 42832417
+      },
+      {
+        "depth": 4,
+        "name": "kink",
+        "ns": 56373667
+      }
+    ],
+    [
+      {
+        "depth": 8,
+        "name": "dishka",
+        "ns": 86088209
+      },
+      {
+        "depth": 2,
+        "name": "dishka",
+        "ns": 39494917
+      },
+      {
+        "depth": 6,
+        "name": "anydi",
+        "ns": 42227416
+      },
+      {
+        "depth": 4,
+        "name": "anydi",
+        "ns": 31610083
+      },
+      {
+        "depth": 10,
+        "name": "rodi",
+        "ns": 200557416
+      },
+      {
+        "depth": 10,
+        "name": "manual",
+        "ns": 52740250
+      },
+      {
+        "depth": 2,
+        "name": "kink",
+        "ns": 25577000
+      },
+      {
+        "depth": 8,
+        "name": "inject",
+        "ns": 115733625
+      },
+      {
+        "depth": 2,
+        "name": "inject",
+        "ns": 25007625
+      },
+      {
+        "depth": 8,
+        "name": "kink",
+        "ns": 112119125
+      },
+      {
+        "depth": 6,
+        "name": "kink",
+        "ns": 83910708
+      },
+      {
+        "depth": 4,
+        "name": "dishka",
+        "ns": 54235167
+      },
+      {
+        "depth": 1,
+        "name": "dishka",
+        "ns": 30362083
+      },
+      {
+        "depth": 1,
+        "name": "inject",
+        "ns": 14419584
+      },
+      {
+        "depth": 6,
+        "name": "rodi",
+        "ns": 126806167
+      },
+      {
+        "depth": 2,
+        "name": "manual",
+        "ns": 12606042
+      },
+      {
+        "depth": 1,
+        "name": "manual",
+        "ns": 7760667
+      },
+      {
+        "depth": 10,
+        "name": "inject",
+        "ns": 143228125
+      },
+      {
+        "depth": 6,
+        "name": "manual",
+        "ns": 34236708
+      },
+      {
+        "depth": 8,
+        "name": "anydi",
+        "ns": 52106292
+      },
+      {
+        "depth": 4,
+        "name": "rodi",
+        "ns": 91349833
+      },
+      {
+        "depth": 4,
+        "name": "manual",
+        "ns": 22252666
+      },
+      {
+        "depth": 10,
+        "name": "anydi",
+        "ns": 61505708
+      },
+      {
+        "depth": 4,
+        "name": "kink",
+        "ns": 56482542
+      },
+      {
+        "depth": 2,
+        "name": "rodi",
+        "ns": 52568833
+      },
+      {
+        "depth": 1,
+        "name": "kink",
+        "ns": 14063250
+      },
+      {
+        "depth": 1,
+        "name": "rodi",
+        "ns": 32361417
+      },
+      {
+        "depth": 10,
+        "name": "dishka",
+        "ns": 97654292
+      },
+      {
+        "depth": 6,
+        "name": "dishka",
+        "ns": 69414333
+      },
+      {
+        "depth": 2,
+        "name": "anydi",
+        "ns": 21516000
+      },
+      {
+        "depth": 8,
+        "name": "manual",
+        "ns": 41958417
+      },
+      {
+        "depth": 8,
+        "name": "rodi",
+        "ns": 161066250
+      },
+      {
+        "depth": 1,
+        "name": "anydi",
+        "ns": 15712375
+      },
+      {
+        "depth": 10,
+        "name": "kink",
+        "ns": 141639375
+      },
+      {
+        "depth": 6,
+        "name": "inject",
+        "ns": 86402000
+      },
+      {
+        "depth": 4,
+        "name": "inject",
+        "ns": 57734333
+      }
+    ],
+    [
+      {
+        "depth": 10,
+        "name": "rodi",
+        "ns": 194846667
+      },
+      {
+        "depth": 8,
+        "name": "anydi",
+        "ns": 50460584
+      },
+      {
+        "depth": 8,
+        "name": "inject",
+        "ns": 113948833
+      },
+      {
+        "depth": 10,
+        "name": "kink",
+        "ns": 138898584
+      },
+      {
+        "depth": 2,
+        "name": "anydi",
+        "ns": 21785667
+      },
+      {
+        "depth": 6,
+        "name": "inject",
+        "ns": 85835709
+      },
+      {
+        "depth": 10,
+        "name": "dishka",
+        "ns": 97317500
+      },
+      {
+        "depth": 6,
+        "name": "dishka",
+        "ns": 69055000
+      },
+      {
+        "depth": 1,
+        "name": "anydi",
+        "ns": 16085958
+      },
+      {
+        "depth": 4,
+        "name": "dishka",
+        "ns": 54127667
+      },
+      {
+        "depth": 10,
+        "name": "manual",
+        "ns": 52774833
+      },
+      {
+        "depth": 4,
+        "name": "manual",
+        "ns": 22514833
+      },
+      {
+        "depth": 8,
+        "name": "dishka",
+        "ns": 83064417
+      },
+      {
+        "depth": 8,
+        "name": "rodi",
+        "ns": 160756958
+      },
+      {
+        "depth": 2,
+        "name": "kink",
+        "ns": 25605042
+      },
+      {
+        "depth": 6,
+        "name": "anydi",
+        "ns": 41794166
+      },
+      {
+        "depth": 1,
+        "name": "kink",
+        "ns": 14122084
+      },
+      {
+        "depth": 4,
+        "name": "rodi",
+        "ns": 91213959
+      },
+      {
+        "depth": 4,
+        "name": "anydi",
+        "ns": 31232916
+      },
+      {
+        "depth": 2,
+        "name": "manual",
+        "ns": 12716542
+      },
+      {
+        "depth": 8,
+        "name": "kink",
+        "ns": 112049000
+      },
+      {
+        "depth": 2,
+        "name": "dishka",
+        "ns": 38658292
+      },
+      {
+        "depth": 10,
+        "name": "inject",
+        "ns": 142823125
+      },
+      {
+        "depth": 2,
+        "name": "inject",
+        "ns": 24947000
+      },
+      {
+        "depth": 2,
+        "name": "rodi",
+        "ns": 52630208
+      },
+      {
+        "depth": 6,
+        "name": "rodi",
+        "ns": 126011542
+      },
+      {
+        "depth": 8,
+        "name": "manual",
+        "ns": 41874416
+      },
+      {
+        "depth": 4,
+        "name": "kink",
+        "ns": 56331000
+      },
+      {
+        "depth": 6,
+        "name": "manual",
+        "ns": 32640417
+      },
+      {
+        "depth": 6,
+        "name": "kink",
+        "ns": 84368834
+      },
+      {
+        "depth": 1,
+        "name": "inject",
+        "ns": 12951250
+      },
+      {
+        "depth": 1,
+        "name": "manual",
+        "ns": 7780458
+      },
+      {
+        "depth": 1,
+        "name": "dishka",
+        "ns": 30937917
+      },
+      {
+        "depth": 4,
+        "name": "inject",
+        "ns": 57763209
+      },
+      {
+        "depth": 10,
+        "name": "anydi",
+        "ns": 60370375
+      },
+      {
+        "depth": 1,
+        "name": "rodi",
+        "ns": 32392959
+      }
+    ],
+    [
+      {
+        "depth": 10,
+        "name": "anydi",
+        "ns": 60557458
+      },
+      {
+        "depth": 8,
+        "name": "manual",
+        "ns": 41824417
+      },
+      {
+        "depth": 2,
+        "name": "inject",
+        "ns": 24931625
+      },
+      {
+        "depth": 1,
+        "name": "rodi",
+        "ns": 32453042
+      },
+      {
+        "depth": 8,
+        "name": "rodi",
+        "ns": 159597875
+      },
+      {
+        "depth": 8,
+        "name": "kink",
+        "ns": 114355166
+      },
+      {
+        "depth": 2,
+        "name": "dishka",
+        "ns": 38256625
+      },
+      {
+        "depth": 6,
+        "name": "rodi",
+        "ns": 126442416
+      },
+      {
+        "depth": 4,
+        "name": "dishka",
+        "ns": 54434875
+      },
+      {
+        "depth": 4,
+        "name": "manual",
+        "ns": 22341458
+      },
+      {
+        "depth": 8,
+        "name": "inject",
+        "ns": 119232083
+      },
+      {
+        "depth": 6,
+        "name": "inject",
+        "ns": 88335125
+      },
+      {
+        "depth": 10,
+        "name": "inject",
+        "ns": 146673125
+      },
+      {
+        "depth": 4,
+        "name": "kink",
+        "ns": 57000209
+      },
+      {
+        "depth": 1,
+        "name": "manual",
+        "ns": 7773375
+      },
+      {
+        "depth": 6,
+        "name": "anydi",
+        "ns": 42188750
+      },
+      {
+        "depth": 10,
+        "name": "manual",
+        "ns": 52810834
+      },
+      {
+        "depth": 2,
+        "name": "anydi",
+        "ns": 21736917
+      },
+      {
+        "depth": 6,
+        "name": "kink",
+        "ns": 86259458
+      },
+      {
+        "depth": 10,
+        "name": "rodi",
+        "ns": 195743666
+      },
+      {
+        "depth": 4,
+        "name": "anydi",
+        "ns": 31485916
+      },
+      {
+        "depth": 1,
+        "name": "dishka",
+        "ns": 30023875
+      },
+      {
+        "depth": 10,
+        "name": "kink",
+        "ns": 144836208
+      },
+      {
+        "depth": 2,
+        "name": "manual",
+        "ns": 12575666
+      },
+      {
+        "depth": 4,
+        "name": "inject",
+        "ns": 59275667
+      },
+      {
+        "depth": 1,
+        "name": "anydi",
+        "ns": 16096541
+      },
+      {
+        "depth": 6,
+        "name": "manual",
+        "ns": 32701833
+      },
+      {
+        "depth": 2,
+        "name": "rodi",
+        "ns": 52312791
+      },
+      {
+        "depth": 10,
+        "name": "dishka",
+        "ns": 97730333
+      },
+      {
+        "depth": 4,
+        "name": "rodi",
+        "ns": 91255791
+      },
+      {
+        "depth": 8,
+        "name": "dishka",
+        "ns": 83393000
+      },
+      {
+        "depth": 1,
+        "name": "inject",
+        "ns": 12952375
+      },
+      {
+        "depth": 1,
+        "name": "kink",
+        "ns": 14049791
+      },
+      {
+        "depth": 8,
+        "name": "anydi",
+        "ns": 51048000
+      },
+      {
+        "depth": 2,
+        "name": "kink",
+        "ns": 25898834
+      },
+      {
+        "depth": 6,
+        "name": "dishka",
+        "ns": 69559416
+      }
+    ],
+    [
+      {
+        "depth": 2,
+        "name": "rodi",
+        "ns": 52785459
+      },
+      {
+        "depth": 10,
+        "name": "dishka",
+        "ns": 98037458
+      },
+      {
+        "depth": 8,
+        "name": "inject",
+        "ns": 116760834
+      },
+      {
+        "depth": 10,
+        "name": "kink",
+        "ns": 141721000
+      },
+      {
+        "depth": 1,
+        "name": "rodi",
+        "ns": 33798958
+      },
+      {
+        "depth": 4,
+        "name": "rodi",
+        "ns": 92112375
+      },
+      {
+        "depth": 2,
+        "name": "inject",
+        "ns": 25253208
+      },
+      {
+        "depth": 8,
+        "name": "kink",
+        "ns": 113036125
+      },
+      {
+        "depth": 6,
+        "name": "kink",
+        "ns": 85218458
+      },
+      {
+        "depth": 4,
+        "name": "anydi",
+        "ns": 33816500
+      },
+      {
+        "depth": 8,
+        "name": "dishka",
+        "ns": 83005083
+      },
+      {
+        "depth": 8,
+        "name": "rodi",
+        "ns": 162225083
+      },
+      {
+        "depth": 10,
+        "name": "inject",
+        "ns": 144127833
+      },
+      {
+        "depth": 1,
+        "name": "kink",
+        "ns": 14690291
+      },
+      {
+        "depth": 2,
+        "name": "kink",
+        "ns": 26431709
+      },
+      {
+        "depth": 6,
+        "name": "manual",
+        "ns": 34366292
+      },
+      {
+        "depth": 10,
+        "name": "manual",
+        "ns": 54763417
+      },
+      {
+        "depth": 6,
+        "name": "anydi",
+        "ns": 43802458
+      },
+      {
+        "depth": 4,
+        "name": "kink",
+        "ns": 58847375
+      },
+      {
+        "depth": 10,
+        "name": "rodi",
+        "ns": 201815209
+      },
+      {
+        "depth": 1,
+        "name": "manual",
+        "ns": 7800042
+      },
+      {
+        "depth": 6,
+        "name": "dishka",
+        "ns": 69193333
+      },
+      {
+        "depth": 10,
+        "name": "anydi",
+        "ns": 60029459
+      },
+      {
+        "depth": 2,
+        "name": "manual",
+        "ns": 12666417
+      },
+      {
+        "depth": 4,
+        "name": "inject",
+        "ns": 57753000
+      },
+      {
+        "depth": 8,
+        "name": "anydi",
+        "ns": 51211708
+      },
+      {
+        "depth": 2,
+        "name": "anydi",
+        "ns": 21689000
+      },
+      {
+        "depth": 1,
+        "name": "inject",
+        "ns": 13126208
+      },
+      {
+        "depth": 1,
+        "name": "dishka",
+        "ns": 30047458
+      },
+      {
+        "depth": 1,
+        "name": "anydi",
+        "ns": 15840667
+      },
+      {
+        "depth": 6,
+        "name": "inject",
+        "ns": 86830458
+      },
+      {
+        "depth": 4,
+        "name": "manual",
+        "ns": 22308833
+      },
+      {
+        "depth": 2,
+        "name": "dishka",
+        "ns": 38553917
+      },
+      {
+        "depth": 8,
+        "name": "manual",
+        "ns": 42047625
+      },
+      {
+        "depth": 6,
+        "name": "rodi",
+        "ns": 126967375
+      },
+      {
+        "depth": 4,
+        "name": "dishka",
+        "ns": 54103167
+      }
+    ]
+  ]
+}

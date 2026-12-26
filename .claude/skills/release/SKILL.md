@@ -16,7 +16,7 @@ publishing. No token lives in the repository.
 The tag builds from whatever the working tree says, so leave it clean:
 
 ```console
-$ uv run ty check && uv run ruff check && uv run ruff format --check
+$ make lint
 $ uv run pytest tests
 $ uv run python tools/lint_docs.py
 $ uv run --group docs mkdocs build --strict

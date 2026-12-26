@@ -34,10 +34,25 @@ Main features:
 * **Framework integrations**: Extensions for popular frameworks.
 * **Testing**: Provider override mechanism for test isolation.
 
+## Performance
+
+We ran three synchronous benchmarks across **9 Python DI frameworks**.
+
+* **Singleton** retrieves the cached application once.
+* **Transient** builds a fresh chain of **10 objects**.
+* **Scoped** includes **2 lookups** per request, plus scope setup and cleanup.
+
+The chart estimates the time for **100,000 operations** from the median
+time per operation. Shorter bars are faster.
+
+![Singleton, transient and scoped resolution times for nine Python DI frameworks](docs/assets/frameworks.svg)
+
+[See the full results and methodology](docs/benchmarks.md)
+
 ## Installation
 
 ```shell
-pip install anydi
+uv add anydi
 ```
 
 ## Quick example
@@ -192,7 +207,7 @@ def test_api_greeting() -> None:
 Install the Django integration extras:
 
 ```sh
-pip install 'anydi-django[ninja]'
+uv add 'anydi-django[ninja]'
 ```
 
 Expose the container factory (`app/container.py`):

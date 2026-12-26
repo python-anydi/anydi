@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1030" height="478" viewBox="0 0 1030 478" role="img" aria-labelledby="title description">
+  <title id="title">DI Framework Overhead</title>
+  <desc id="description">For each chain length, subtract the median time for direct Python construction from the framework median. The vertical axis shows milliseconds per 100,000 resolutions. Lower is faster.</desc>
+  <style>
+    text { font: 16px system-ui, sans-serif; fill: #445268; font-variant-numeric: tabular-nums }
+    .title { font-size: 24px; font-weight: 720; fill: #14283b }
+    .caption { font-size: 14px; fill: #52657b }
+    .series { font-size: 17px; font-weight: 650; fill: currentColor }
+  </style>
+  <rect width="1030" height="478" rx="14" fill="#f8fafc"/>
+  <text class="title" x="30" y="39">DI Framework Overhead</text>
+  <text class="caption" x="1000" y="38" text-anchor="end">CPython 3.13.8</text>
+  <text x="30" y="68">Extra time per 100,000 resolutions vs. plain Python · Difference of medians over 9 runs · Log scale</text>
+  <line x1="106" y1="400.82" x2="636" y2="400.82" stroke="#dce4ec"/>
+  <text class="caption" x="90" y="405.82" text-anchor="end">5 ms</text>
+  <line x1="106" y1="373.79" x2="636" y2="373.79" stroke="#dce4ec"/>
+  <text class="caption" x="90" y="378.79" text-anchor="end">10 ms</text>
+  <line x1="106" y1="346.76" x2="636" y2="346.76" stroke="#dce4ec"/>
+  <text class="caption" x="90" y="351.76" text-anchor="end">20 ms</text>
+  <line x1="106" y1="311.03" x2="636" y2="311.03" stroke="#dce4ec"/>
+  <text class="caption" x="90" y="316.03" text-anchor="end">50 ms</text>
+  <line x1="106" y1="284.0" x2="636" y2="284.0" stroke="#dce4ec"/>
+  <text class="caption" x="90" y="289.0" text-anchor="end">100 ms</text>
+  <line x1="106" y1="256.97" x2="636" y2="256.97" stroke="#dce4ec"/>
+  <text class="caption" x="90" y="261.97" text-anchor="end">200 ms</text>
+  <line x1="106" y1="221.24" x2="636" y2="221.24" stroke="#dce4ec"/>
+  <text class="caption" x="90" y="226.24" text-anchor="end">500 ms</text>
+  <line x1="106" y1="194.21" x2="636" y2="194.21" stroke="#dce4ec"/>
+  <text class="caption" x="90" y="199.21" text-anchor="end">1,000 ms</text>
+  <line x1="106" y1="167.18" x2="636" y2="167.18" stroke="#dce4ec"/>
+  <text class="caption" x="90" y="172.18" text-anchor="end">2,000 ms</text>
+  <line x1="106" y1="131.45" x2="636" y2="131.45" stroke="#dce4ec"/>
+  <text class="caption" x="90" y="136.45" text-anchor="end">5,000 ms</text>
+  <line x1="106" y1="104.42" x2="636" y2="104.42" stroke="#dce4ec"/>
+  <text class="caption" x="90" y="109.42" text-anchor="end">10,000 ms</text>
+  <text x="106.0" y="430" text-anchor="middle">1</text>
+  <text x="164.89" y="430" text-anchor="middle">2</text>
+  <text x="282.67" y="430" text-anchor="middle">4</text>
+  <text x="400.44" y="430" text-anchor="middle">6</text>
+  <text x="518.22" y="430" text-anchor="middle">8</text>
+  <text x="636.0" y="430" text-anchor="middle">10</text>
+  <text x="371" y="459" text-anchor="middle">New objects per chain</text>
+  <g color="#00765f">
+    <title>AnyDI</title>
+    <polyline fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"  points="106.0,380.09 164.89,380.11 282.67,387.37 400.44,380.5 518.22,377.55 636.0,385.07"/>
+    <circle cx="106.0" cy="380.09" r="4" fill="currentColor"/>
+    <circle cx="164.89" cy="380.11" r="4" fill="currentColor"/>
+    <circle cx="282.67" cy="387.37" r="4" fill="currentColor"/>
+    <circle cx="400.44" cy="380.5" r="4" fill="currentColor"/>
+    <circle cx="518.22" cy="377.55" r="4" fill="currentColor"/>
+    <circle cx="636.0" cy="385.07" r="4" fill="currentColor"/>
+  </g>
+  <g color="#3b60bd">
+    <title>Dishka</title>
+    <polyline fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"  points="106.0,340.66 164.89,336.35 282.67,329.58 400.44,322.14 518.22,317.05 636.0,314.2"/>
+    <circle cx="106.0" cy="340.66" r="4" fill="currentColor"/>
+    <circle cx="164.89" cy="336.35" r="4" fill="currentColor"/>
+    <circle cx="282.67" cy="329.58" r="4" fill="currentColor"/>
+    <circle cx="400.44" cy="322.14" r="4" fill="currentColor"/>
+    <circle cx="518.22" cy="317.05" r="4" fill="currentColor"/>
+    <circle cx="636.0" cy="314.2" r="4" fill="currentColor"/>
+  </g>
+  <g color="#bb5813">
+    <title>Dependency Injector</title>
+    <polyline fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"  points="106.0,352.77 164.89,317.54 282.67,286.39 400.44,264.95 518.22,254.54 636.0,243.65"/>
+    <circle cx="106.0" cy="352.77" r="4" fill="currentColor"/>
+    <circle cx="164.89" cy="317.54" r="4" fill="currentColor"/>
+    <circle cx="282.67" cy="286.39" r="4" fill="currentColor"/>
+    <circle cx="400.44" cy="264.95" r="4" fill="currentColor"/>
+    <circle cx="518.22" cy="254.54" r="4" fill="currentColor"/>
+    <circle cx="636.0" cy="243.65" r="4" fill="currentColor"/>
+  </g>
+  <g color="#8645b1">
+    <title>Inject</title>
+    <polyline fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"  points="106.0,394.82 164.89,366.27 282.67,325.24 400.44,307.66 518.22,295.27 636.0,287.27"/>
+    <circle cx="106.0" cy="394.82" r="4" fill="currentColor"/>
+    <circle cx="164.89" cy="366.27" r="4" fill="currentColor"/>
+    <circle cx="282.67" cy="325.24" r="4" fill="currentColor"/>
+    <circle cx="400.44" cy="307.66" r="4" fill="currentColor"/>
+    <circle cx="518.22" cy="295.27" r="4" fill="currentColor"/>
+    <circle cx="636.0" cy="287.27" r="4" fill="currentColor"/>
+  </g>
+  <g color="#a8264b">
+    <title>Injector</title>
+    <polyline fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"  points="106.0,205.66 164.89,174.89 282.67,145.8 400.44,129.6 518.22,118.19 636.0,109.18"/>
+    <circle cx="106.0" cy="205.66" r="4" fill="currentColor"/>
+    <circle cx="164.89" cy="174.89" r="4" fill="currentColor"/>
+    <circle cx="282.67" cy="145.8" r="4" fill="currentColor"/>
+    <circle cx="400.44" cy="129.6" r="4" fill="currentColor"/>
+    <circle cx="518.22" cy="118.19" r="4" fill="currentColor"/>
+    <circle cx="636.0" cy="109.18" r="4" fill="currentColor"/>
+  </g>
+  <rect x="658" y="112" width="356" height="280" rx="10" fill="white" stroke="#dce4ec"/>
+  <text x="674" y="141" font-weight="600">Overhead at 10 objects</text>
+  <line x1="674" y1="155" x2="998" y2="155" stroke="#dce4ec"/>
+  <g color="#a8264b" transform="translate(674 178)">
+    <line x2="26" stroke="currentColor" stroke-width="3" />
+    <circle cx="13" r="4" fill="currentColor"/>
+    <text class="series" x="35" y="6">Injector</text>
+    <text class="series" x="324" y="6" text-anchor="end">+8.85 s</text>
+  </g>
+  <g color="#bb5813" transform="translate(674 216)">
+    <line x2="26" stroke="currentColor" stroke-width="3" />
+    <circle cx="13" r="4" fill="currentColor"/>
+    <text class="series" x="35" y="6">Dependency Injector</text>
+    <text class="series" x="324" y="6" text-anchor="end">+281.4 ms</text>
+  </g>
+  <g color="#8645b1" transform="translate(674 254)">
+    <line x2="26" stroke="currentColor" stroke-width="3" />
+    <circle cx="13" r="4" fill="currentColor"/>
+    <text class="series" x="35" y="6">Inject</text>
+    <text class="series" x="324" y="6" text-anchor="end">+91.9 ms</text>
+  </g>
+  <g color="#3b60bd" transform="translate(674 292)">
+    <line x2="26" stroke="currentColor" stroke-width="3" />
+    <circle cx="13" r="4" fill="currentColor"/>
+    <text class="series" x="35" y="6">Dishka</text>
+    <text class="series" x="324" y="6" text-anchor="end">+46.1 ms</text>
+  </g>
+  <g color="#00765f" transform="translate(674 330)">
+    <line x2="26" stroke="currentColor" stroke-width="3" />
+    <circle cx="13" r="4" fill="currentColor"/>
+    <text class="series" x="35" y="6">AnyDI</text>
+    <text class="series" x="324" y="6" text-anchor="end">+7.5 ms</text>
+  </g>
+  <line x1="674" y1="350" x2="998" y2="350" stroke="#dce4ec"/>
+  <text x="674" y="376">Plain Python baseline</text>
+  <text x="998" y="376" text-anchor="end">0 ms</text>
+</svg>

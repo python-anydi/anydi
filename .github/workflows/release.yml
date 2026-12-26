@@ -39,7 +39,7 @@ jobs:
         run: uv sync --all-extras --dev
       # A release runs them again: the tag may not be what CI last saw.
       - name: Lint
-        run: uv run ty check && uv run ruff check && uv run ruff format --check
+        run: make lint
       - name: Run tests
         run: uv run pytest tests
       - name: Build
