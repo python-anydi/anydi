@@ -75,6 +75,13 @@ def estimated_ms(seconds: float) -> float:
     return seconds * BATCH_SIZE * 1000
 
 
+def format_duration(ms: float, *, signed: bool = False) -> str:
+    sign = "+" if signed else ""
+    if round(abs(ms), 1) >= 1000:
+        return f"{ms / 1000:{sign},.2f} s"
+    return f"{ms:{sign},.1f} ms"
+
+
 def grouped_chart(run, *, anydi_label: str | None = None):
     """Use one common logarithmic time axis across all three workloads."""
     results = defaultdict(dict)
@@ -107,7 +114,7 @@ def grouped_chart(run, *, anydi_label: str | None = None):
                     "label": label,
                     "color": color,
                     "width": width(ms) if ms else 0,
-                    "time": f"{ms:,.1f} ms" if ms else "—",
+                    "time": format_duration(ms) if ms is not None else "—",
                     "best": row and row["rank"] == 1,
                 }
             )
@@ -215,9 +222,7 @@ def scaling_svg(data, mode: ScalingMode):
                 "color": color,
                 "manual": key == "manual",
                 "time": time,
-                "label": f"{time:+,.1f} ms"
-                if mode == "overhead"
-                else f"{time:,.1f} ms",
+                "label": format_duration(time, signed=mode == "overhead"),
                 "coords": coords,
                 "points": " ".join(f"{x},{y}" for x, y, _ in coords),
             }
@@ -266,6 +271,7 @@ def write_report(directory: Path, run: dict, *, anydi_label: str | None = None) 
             scenarios=SCENARIOS,
             batch=f"{BATCH_SIZE:,}",
             estimated_ms=estimated_ms,
+            format_duration=format_duration,
         )
     )
     (directory / "frameworks.html").write_text(html, encoding="utf-8")

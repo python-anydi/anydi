@@ -4,7 +4,7 @@
   {% set title = 'DI Framework Overhead' if overhead else 'Time to build ' ~ batch ~ ' dependency chains' %}
   <title id="title">{{ title }}</title>
   {% if overhead %}
-  <desc id="description">For each chain length, subtract the median time for direct Python construction from the framework median. Values in milliseconds per {{ batch }} resolutions. Lower is faster.</desc>
+  <desc id="description">For each chain length, subtract the median time for direct Python construction from the framework median. The vertical axis shows milliseconds per {{ batch }} resolutions. Lower is faster.</desc>
   {% else %}
   <desc id="description">Milliseconds by number of new objects per chain. Lines connect median times. {{ 'Dots show individual runs.' if mode == 'runs' else 'Vertical ranges show the middle half of all runs.' }} Lower is faster.</desc>
   {% endif %}

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1030" height="478" viewBox="0 0 1030 478" role="img" aria-labelledby="title description">
   <title id="title">DI Framework Overhead</title>
-  <desc id="description">For each chain length, subtract the median time for direct Python construction from the framework median. Values in milliseconds per 100,000 resolutions. Lower is faster.</desc>
+  <desc id="description">For each chain length, subtract the median time for direct Python construction from the framework median. The vertical axis shows milliseconds per 100,000 resolutions. Lower is faster.</desc>
   <style>
     text { font: 16px system-ui, sans-serif; fill: #445268; font-variant-numeric: tabular-nums }
     .title { font-size: 24px; font-weight: 720; fill: #14283b }
@@ -97,7 +97,7 @@
     <line x2="26" stroke="currentColor" stroke-width="3" />
     <circle cx="13" r="4" fill="currentColor"/>
     <text class="series" x="35" y="6">Injector</text>
-    <text class="series" x="324" y="6" text-anchor="end">+8,850.3 ms</text>
+    <text class="series" x="324" y="6" text-anchor="end">+8.85 s</text>
   </g>
   <g color="#bb5813" transform="translate(674 216)">
     <line x2="26" stroke="currentColor" stroke-width="3" />

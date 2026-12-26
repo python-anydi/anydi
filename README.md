@@ -42,8 +42,8 @@ We ran three synchronous benchmarks across **9 Python DI frameworks**.
 * **Transient** builds a fresh chain of **10 objects**.
 * **Scoped** includes **2 lookups** per request, plus scope setup and cleanup.
 
-The chart shows estimated **milliseconds per 100,000 operations**, based on
-the median time per operation. Shorter bars are faster.
+The chart estimates the time for **100,000 operations** from the median
+time per operation. Shorter bars are faster.
 
 ![Singleton, transient and scoped resolution times for nine Python DI frameworks](docs/assets/frameworks.svg)
 

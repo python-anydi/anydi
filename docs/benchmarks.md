@@ -8,11 +8,12 @@ Application code, I/O and async resource management are outside the timed work.
 
 ![Singleton, transient and scoped resolution times for nine Python DI frameworks](assets/frameworks.svg)
 
-The chart estimates **milliseconds per 100,000 operations** from the median time
+The chart estimates the time for **100,000 operations** from the median time
 per operation on CPython 3.13.8 (Apple M1 Pro, macOS arm64). Shorter bars
-are faster. The scale is logarithmic, so equal distances represent equal
-ratios. Each label gives the absolute time. Bold values mark the lowest
-median for each scenario. The chart lists libraries alphabetically.
+are faster. The axis uses milliseconds on a logarithmic scale, so equal
+distances represent equal ratios. Bar labels use seconds for values of
+1,000 ms or more. Bold values mark the lowest median for each scenario.
+The chart lists libraries alphabetically.
 
 The “next” label marks the [AnyDI development build](https://github.com/python-anydi/anydi/commit/b2957bacc5ee465b11e1cd6b8499a5090fef8265)
 used in all three experiments. The raw data records the version reported by each

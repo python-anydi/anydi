@@ -2,8 +2,8 @@
 
 Run `make benchmark-frameworks` from the repository root. This installs the
 `benchmarks` dependency group from `uv.lock` and reports the median time per
-operation, interquartile range and round count. The charts estimate milliseconds
-per 100,000 operations from the per-operation median. Each table ranks frameworks
+operation, interquartile range and round count. The charts estimate the time
+for 100,000 operations from the per-operation median. Each table ranks frameworks
 by median time, fastest first. The chart lists libraries alphabetically and
 marks the lowest median for each scenario in bold.
 
