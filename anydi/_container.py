@@ -851,14 +851,15 @@ class Container:
     def resolve(self, dependency_type: TypeForm[T], /) -> T:
         """Resolve an instance by dependency type using compiled sync resolver."""
         try:
-            cached = self._sync_cache[dependency_type]
+            slot = self._sync_cache[dependency_type]
         except KeyError:
-            cached = None
-        if cached is not None:
-            instance = cached.singleton.value
+            pass
+        else:
+            instance = slot.value
             if instance is not NOT_SET:
                 return instance
-            return cached.resolve(self)
+            if slot.resolve is not None:
+                return slot.resolve(self)
 
         instance = self._resolver.get_inlined(dependency_type)
         if instance is not NOT_SET:

@@ -13,6 +13,41 @@ from anydi._types import NOT_SET as ANYDI_NOT_SET
 
 
 class TestResolver:
+    async def test_rebuild_keeps_singleton_but_drops_compiled_factory(self) -> None:
+        class Service:
+            pass
+
+        container = Container()
+        container.register(Service, scope="singleton")
+        container.build()
+        shared = container.resolve(Service)
+        slot = container._singleton_context.slot(Service)
+        assert slot.compiled is not None
+        assert await container.aresolve(Service) is shared
+
+        container.rebuild()
+        assert slot.compiled is None
+        assert slot.resolve is None
+        assert await container.aresolve(Service) is shared
+        assert container.resolve(Service) is shared
+        assert container.create(Service) is not shared
+        assert container.resolve(Service) is shared
+
+    def test_override_does_not_replace_warm_singleton_factory(self) -> None:
+        class Service:
+            pass
+
+        container = Container()
+        container.register(Service, scope="singleton")
+        original = container.resolve(Service)
+        replacement = Service()
+        with container.test_mode(), container.override(Service, replacement):
+            assert container.resolve(Service) is replacement
+            assert container.create(Service) is replacement
+            assert container.resolve(Service) is replacement
+        assert container.resolve(Service) is original
+        assert container.create(Service) is not replacement
+
     async def test_warm_singleton_replaced_by_transient(self) -> None:
         class Service:
             pass

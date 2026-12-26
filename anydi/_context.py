@@ -13,6 +13,7 @@ from ._types import NOT_SET
 
 if TYPE_CHECKING:
     from ._container import Container
+    from ._resolver import CompiledResolver
 
 
 class _CloseOnce:
@@ -210,13 +211,20 @@ class InstanceContext:
         return self._async_lock
 
 
-class SingletonSlot:
-    """A stable reference shared by compiled resolvers for one singleton."""
+class ResolutionSlot:
+    """A sync cache entry. Singleton resolvers share its value across modes."""
 
-    __slots__ = ("value",)
+    __slots__ = ("compiled", "resolve", "value")
 
     def __init__(self) -> None:
         self.value: Any = NOT_SET
+        self.compiled: CompiledResolver | None = None
+        self.resolve: Any = None
+
+    def bind(self, compiled: CompiledResolver | None) -> None:
+        # Keep the callable directly accessible on transient and scoped lookups.
+        self.compiled = compiled
+        self.resolve = compiled.resolve if compiled is not None else None
 
 
 class SingletonContext(InstanceContext):
@@ -224,14 +232,20 @@ class SingletonContext(InstanceContext):
 
     __slots__ = ()
 
-    def slot(self, key: Any) -> SingletonSlot:
-        return self._items.setdefault(key, SingletonSlot())
+    def slot(self, key: Any) -> ResolutionSlot:
+        return self._items.setdefault(key, ResolutionSlot())
+
+    def clear_resolvers(self) -> None:
+        """Forget compiled factories while preserving live singleton instances."""
+        for slot in self._items.values():
+            slot.bind(None)
 
     def discard(self, key: Any) -> None:
         """Drop the slot when the provider and its resolvers are removed."""
         slot = self._items.pop(key, None)
         if slot is not None:
             slot.value = NOT_SET
+            slot.bind(None)
 
     def get(self, key: Any, default: Any = NOT_SET) -> Any:
         slot = self._items.get(key)

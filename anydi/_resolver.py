@@ -11,7 +11,7 @@ import anyio.to_thread
 import wrapt
 from typing_extensions import type_repr
 
-from ._context import SingletonSlot
+from ._context import ResolutionSlot
 from ._provider import Provider
 from ._types import NOT_SET, is_async_context_manager, is_context_manager
 
@@ -51,14 +51,14 @@ class InstanceProxy(wrapt.ObjectProxy):
 
 
 # Resolvers that must always call the factory or check overrides never write here.
-_EMPTY_SLOT = SingletonSlot()
+_EMPTY_SLOT = ResolutionSlot()
 
 
 @dataclass(frozen=True, slots=True)
 class CompiledResolver:
     resolve: Any
     create: Any
-    singleton: SingletonSlot = _EMPTY_SLOT
+    singleton: ResolutionSlot = _EMPTY_SLOT
     create_locked: Any = None
 
 
@@ -190,10 +190,10 @@ class Resolver:
     def __init__(self, container: Container) -> None:
         self._container = container
         # Normal caches (fast path, no override checks)
-        self._cache: dict[Any, CompiledResolver | None] = {}
+        self._cache: dict[Any, ResolutionSlot] = {}
         self._async_cache: dict[Any, CompiledResolver] = {}
         # Override caches (with override support)
-        self._override_cache: dict[Any, CompiledResolver] = {}
+        self._override_cache: dict[Any, ResolutionSlot] = {}
         self._async_override_cache: dict[Any, CompiledResolver] = {}
         self._inline_contexts: dict[Any, ContextVar[InstanceContext]] = {}
         # Override instances storage
@@ -237,6 +237,7 @@ class Resolver:
 
     def clear_caches(self) -> None:
         """Clear all cached resolvers."""
+        self._container._singleton_context.clear_resolvers()
         self._cache.clear()
         self._async_cache.clear()
         self._override_cache.clear()
@@ -255,16 +256,14 @@ class Resolver:
         self, dependency_type: Any, *, is_async: bool
     ) -> CompiledResolver | None:
         """Get cached resolver if it exists."""
-        cache = self.async_cache if is_async else self.sync_cache
-        return cache.get(dependency_type)
+        if is_async:
+            return self.async_cache.get(dependency_type)
+        slot = self.sync_cache.get(dependency_type)
+        return slot.compiled if slot is not None else None
 
     def compile(self, provider: Provider, *, is_async: bool) -> CompiledResolver:
         """Compile an optimized resolver function for the given provider."""
-        # Select the appropriate cache based on sync/async mode and override mode
-        cache = self.async_cache if is_async else self.sync_cache
-
-        # Check if already compiled in cache
-        cached = cache.get(provider.dependency_type)
+        cached = self.get_cached(provider.dependency_type, is_async=is_async)
         if cached is not None:
             return cached
 
@@ -309,14 +308,28 @@ class Resolver:
             provider, dependencies, is_async=is_async, with_override=self.override_mode
         )
 
-        # Store the compiled functions in the cache
-        cache[provider.dependency_type] = compiled
-
-        # Also store under aliases that point to this canonical type
-        for alias in self._container.get_aliases_for(provider.dependency_type):
-            cache[alias] = compiled
-
+        self._cache_compiled(provider.dependency_type, compiled, is_async=is_async)
         return compiled
+
+    def _cache_compiled(
+        self, key: Any, compiled: CompiledResolver, *, is_async: bool
+    ) -> None:
+        aliases = self._container.get_aliases_for(key)
+        if is_async:
+            self.async_cache[key] = compiled
+            for alias in aliases:
+                self.async_cache[alias] = compiled
+            return
+
+        # A normal singleton already has a slot in the context. Other providers
+        # and override mode must always dispatch to their own compiled resolver.
+        slot = compiled.singleton
+        if slot is _EMPTY_SLOT:
+            slot = ResolutionSlot()
+        slot.bind(compiled)
+        self.sync_cache[key] = slot
+        for alias in aliases:
+            self.sync_cache[alias] = slot
 
     def _add_override_check(
         self, lines: list[str], *, include_not_set: bool = False
@@ -363,7 +376,7 @@ class Resolver:
             self._inline_contexts[key] = var
             # Repeated sync lookups of inlined dependencies should not raise
             # KeyError or replace an existing standalone resolver.
-            self._cache.setdefault(key, None)
+            self._cache.setdefault(key, _EMPTY_SLOT)
 
     def _add_parameters(
         self,
