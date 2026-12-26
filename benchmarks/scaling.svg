@@ -1,6 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="920" height="478" viewBox="0 0 920 478" role="img" aria-labelledby="title description">
-  <title id="title">Time to build one million dependency chains</title>
-  <desc id="description">Seconds by number of new objects per chain. Lines connect median times. {{ 'Dots show individual runs.' if raw else 'Vertical ranges show the middle half of all runs.' }} Lower is faster.</desc>
+  {% set overhead = mode == 'overhead' %}
+  {% set title = 'DI Framework Overhead' if overhead else 'Time to build one million dependency chains' %}
+  <title id="title">{{ title }}</title>
+  {% if overhead %}
+  <desc id="description">For each chain length, subtract the median time for direct Python construction from the framework median. The dashed line marks zero. Lower is faster.</desc>
+  {% else %}
+  <desc id="description">Seconds by number of new objects per chain. Lines connect median times. {{ 'Dots show individual runs.' if mode == 'runs' else 'Vertical ranges show the middle half of all runs.' }} Lower is faster.</desc>
+  {% endif %}
   <style>
     text { font: 16px system-ui, sans-serif; fill: #445268; font-variant-numeric: tabular-nums }
     .title { font-size: 24px; font-weight: 720; fill: #14283b }
@@ -8,9 +14,13 @@
     .series { font-size: 17px; font-weight: 650; fill: currentColor }
   </style>
   <rect width="920" height="478" rx="14" fill="#f8fafc"/>
-  <text class="title" x="30" y="39">Time to build one million dependency chains</text>
+  <text class="title" x="30" y="39">{{ title }}</text>
   <text class="caption" x="890" y="38" text-anchor="end">CPython {{ python }}</text>
-  <text x="30" y="68">Lower is faster · Median of {{ count }} runs · {{ 'Dots show individual runs' if raw else 'Shading shows the middle half of runs' }}</text>
+  {% if overhead %}
+  <text x="30" y="68">Additional seconds per million resolutions vs. plain Python · Difference of medians over {{ count }} runs</text>
+  {% else %}
+  <text x="30" y="68">Lower is faster · Median of {{ count }} runs · {{ 'Dots show individual runs' if mode == 'runs' else 'Shading shows the middle half of runs' }}</text>
+  {% endif %}
   {% for label, y in ticks %}
   <line x1="84" y1="{{ y }}" x2="636" y2="{{ y }}" stroke="#dce4ec"/>
   <text class="caption" x="68" y="{{ y + 5 }}" text-anchor="end">{{ label }} s</text>
@@ -22,12 +32,12 @@
   {% for line in lines %}
   <g color="{{ line.color }}">
     <title>{{ line.name }}</title>
-    {% if not raw %}
+    {% if mode == 'median' %}
     <polygon fill="currentColor" opacity=".22" points="{% for x,y,times in line.coords %}{{ x }},{{ times[0] }} {% endfor %}{% for x,y,times in line.coords|reverse %}{{ x }},{{ times[1] }} {% endfor %}"/>
     {% endif %}
     <polyline fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" {% if line.manual %}stroke-dasharray="7 5"{% endif %} points="{{ line.points }}"/>
     {% for x, y, times in line.coords %}
-    {% if raw %}
+    {% if mode == 'runs' %}
     {% for sample in times %}
     <circle cx="{{ x }}" cy="{{ sample }}" r="2.6" fill="currentColor" opacity=".37"/>
     {% endfor %}
@@ -37,14 +47,14 @@
   </g>
   {% endfor %}
   <rect x="658" y="112" width="246" height="280" rx="10" fill="white" stroke="#dce4ec"/>
-  <text x="674" y="141" font-weight="600">Median at {{ xs|max }} objects</text>
+  <text x="674" y="141" font-weight="600">{{ 'Overhead' if overhead else 'Median' }} at {{ xs|max }} objects</text>
   <line x1="674" y1="155" x2="888" y2="155" stroke="#dce4ec"/>
   {% for line in lines|sort(attribute="time", reverse=true) %}
   <g color="{{ line.color }}" transform="translate(674 {{ 178 + 38 * loop.index0 }})">
     <line x2="26" stroke="currentColor" stroke-width="3" {% if line.manual %}stroke-dasharray="7 5"{% endif %}/>
     <circle cx="13" r="4" fill="currentColor"/>
     <text class="series" x="35" y="6">{{ line.name }}</text>
-    <text class="series" x="214" y="6" text-anchor="end">{{ '%.3f'|format(line.time) }} s</text>
+    <text class="series" x="214" y="6" text-anchor="end">{{ ('%+.3f' if overhead and not line.manual else '%.3f')|format(line.time) }} s</text>
   </g>
   {% endfor %}
 </svg>

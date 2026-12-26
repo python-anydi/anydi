@@ -158,7 +158,7 @@ def main():
         json.dump(worker(args.worker), sys.stdout)
         return
 
-    from benchmarks.report import write_scaling_chart
+    from benchmarks.report import write_scaling_charts
 
     directory = Path(".benchmarks")
     directory.mkdir(exist_ok=True)
@@ -169,8 +169,8 @@ def main():
         (directory / "scaling.json").write_text(
             json.dumps(data, indent=2) + "\n", encoding="utf-8"
         )
-    write_scaling_chart(data, directory / "scaling.svg")
-    sys.stderr.write("Chart saved to .benchmarks/scaling.svg\n")
+    write_scaling_charts(data, directory)
+    sys.stderr.write("Charts saved to .benchmarks/\n")
 
 
 if __name__ == "__main__":

@@ -75,23 +75,32 @@ The number of calls varies by framework. These results come from one process,
 so the quartiles show variation within that process. Repeat the run on your
 target system before drawing conclusions from small differences.
 
-## How does chain length affect transient resolution?
+## Framework overhead
+
+We measure how much extra time each framework takes to build **one million
+fresh chains**. For each chain length, we subtract the median time for direct
+Python constructor calls from the framework's median time. The dashed line
+marks zero overhead.
+
+![Additional seconds per million transient resolutions compared with direct Python construction](assets/scaling-overhead.svg)
+
+Across the six chain lengths, AnyDI added **0.080–0.091 s** per million
+resolutions in this run. For a chain of ten objects, AnyDI took **0.620 s**
+and direct construction took **0.536 s**, a difference of **0.084 s**.
+
+### Total construction time
 
 The [chain-length benchmark](https://github.com/python-anydi/anydi/blob/main/benchmarks/scaling.py)
-uses the five libraries with the lowest median times for building a fresh
-ten-object chain in the comparison above. The same five libraries run at
-every length. The dashed line shows the time to call the Python constructors
-directly.
-
-Each call builds a fresh chain of **1, 2, 4, 6, 8 or 10 objects**. Before timing,
-the benchmark checks that two calls produce separate instances of every class.
+uses the five libraries with the lowest median times for transient resolution
+in the comparison above. Each call builds a fresh chain of **1, 2, 4, 6, 8 or
+10 objects**. The dashed line below shows the time for direct construction.
+Shading spans the 25th to 75th percentiles.
 
 ![Time to build one million chains with AnyDI, Dishka, Kink, Inject, Rodi and direct constructors](assets/scaling.svg)
 
 Among the five libraries, Inject had the lowest median for a single object
 (**0.132 s** per million calls). AnyDI had the lowest median at the other
-five lengths tested. For ten objects, direct construction took **0.536 s**
-per million calls and AnyDI took **0.620 s**.
+five lengths tested.
 
 ### How the measurements were taken
 
@@ -99,12 +108,11 @@ Each measurement times **one million calls**. We ran two series of nine
 fresh Python processes, with the same nine shuffle seeds in each series.
 Each process ran all 36 combinations once, with 20,000 warmup calls before
 each timed batch. The timer includes the loop, function call, construction
-and disposal of the objects. Container setup and validation happen outside
-the timer.
+and disposal of the objects. Before timing, the benchmark sets up the container
+and checks that two calls produce separate instances of every class.
 
-At each chain length, the lines show the median across 18 processes.
-Shading spans the 25th to 75th percentiles. The chart below shows all
-**648 timed batches**, one dot per batch.
+The chart below shows all **648 timed batches**, one dot per batch.
+Lines connect the median times across 18 processes at each chain length.
 
 ![All 648 measurements across two series of nine processes](assets/scaling-runs.svg)
 

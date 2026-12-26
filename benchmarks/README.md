@@ -62,10 +62,12 @@ The runner selects the five lowest transient medians from
 Direct Python constructors provide the baseline. Update the comparison JSON
 first when refreshing both experiments.
 
-The output files in `.benchmarks/` are `scaling.json`, `scaling.svg` and
-`scaling-runs.svg`.
+The runner writes `scaling.json` and three charts to `.benchmarks/`.
+At each chain length, `scaling-overhead.svg` shows the framework median minus
+the direct Python median. `scaling.svg` shows total times and `scaling-runs.svg`
+shows every timed batch.
 
-To refresh the chain-length charts, copy all three files to `docs/assets/` and
+To refresh the chain-length charts, copy all four files to `docs/assets/` and
 check the numbers in `docs/benchmarks.md`. To render the committed measurements
 without timing the workloads again, run
 

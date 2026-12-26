@@ -7,6 +7,7 @@ from math import ceil, floor, log2, log10
 from operator import itemgetter
 from pathlib import Path
 from statistics import median, quantiles
+from typing import Literal
 
 NAMES = {
     "anydi": "AnyDI",
@@ -121,13 +122,15 @@ def grouped_chart(run, *, anydi_label: str | None = None):
     )
 
 
-def write_scaling_chart(data, path: Path) -> None:
-    """Show typical batch times on the main chart and every observation in detail."""
-    for raw, target in ((False, path), (True, path.with_stem(f"{path.stem}-runs"))):
-        target.write_text(scaling_svg(data, raw) + "\n", encoding="utf-8")
+def write_scaling_charts(data, directory: Path) -> None:
+    for mode in ("median", "runs", "overhead"):
+        filename = "scaling.svg" if mode == "median" else f"scaling-{mode}.svg"
+        (directory / filename).write_text(
+            scaling_svg(data, mode) + "\n", encoding="utf-8"
+        )
 
 
-def scaling_svg(data, raw: bool):
+def scaling_svg(data, mode: Literal["median", "runs", "overhead"]):
     names = {"manual": "Plain Python", **{k: NAMES[k] for k in data["versions"]}}
     colors = ("#52657b", "#00765f", "#3b60bd", "#bb5813", "#8645b1", "#a8264b")
     samples = defaultdict(list)
@@ -138,30 +141,42 @@ def scaling_svg(data, raw: bool):
     depths = sorted({depth for _, depth in samples})
     xs = {d: round(84 + 552 * (d - 1) / (depths[-1] - 1), 2) for d in depths}
 
-    def interval(times):
-        if raw:
-            return times
-        return quantiles(times, method="inclusive")[::2]
+    medians = {key: median(times) for key, times in samples.items()}
+    if mode == "overhead":
+        medians = {
+            (name, depth): value - medians["manual", depth]
+            for (name, depth), value in medians.items()
+        }
+        low, high = min(medians.values()), max(medians.values())
+    else:
+        if mode == "median":
+            samples = {
+                key: quantiles(times, method="inclusive")[::2]
+                for key, times in samples.items()
+            }
+        low, high = 0, max(map(max, samples.values()))
 
-    step = ceil(max(max(interval(t)) for t in samples.values()) * 4) / 20
+    # Keep zero on the scale even if a framework beats direct construction.
+    step = max(1, ceil((high - low) * 4)) / 20
+    start, end = floor(low / step), max(1, ceil(high / step))
 
     def position(seconds):
-        return round(402 - 300 * seconds / (5 * step), 2)
+        return round(402 - 300 * (seconds / step - start) / (end - start), 2)
 
     lines: list[dict] = []
     for color, (key, name) in zip(colors, names.items(), strict=False):
         coords = []
         for depth, x in xs.items():
-            times = samples[key, depth]
+            times = [] if mode == "overhead" else samples[key, depth]
             coords.append(
-                (x, position(median(times)), list(map(position, interval(times))))
+                (x, position(medians[key, depth]), list(map(position, times)))
             )
         lines.append(
             {
                 "name": name,
                 "color": color,
                 "manual": key == "manual",
-                "time": median(samples[key, depths[-1]]),
+                "time": medians[key, depths[-1]],
                 "coords": coords,
                 "points": " ".join(f"{x},{y}" for x, y, _ in coords),
             }
@@ -171,11 +186,13 @@ def scaling_svg(data, raw: bool):
         .get_template("scaling.svg")
         .render(
             lines=lines,
-            raw=raw,
+            mode=mode,
             xs=xs,
             python=data["python"],
             count=len(data["samples"]),
-            ticks=[(f"{i * step:g}", position(i * step)) for i in range(6)],
+            ticks=[
+                (f"{i * step:g}", position(i * step)) for i in range(start, end + 1)
+            ],
         )
     )
 
