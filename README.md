@@ -45,9 +45,9 @@ We ran three synchronous benchmarks across **9 Python DI frameworks**.
 The chart estimates the time for **100,000 operations** from the median
 time per operation. Shorter bars are faster.
 
-![Singleton, transient and scoped resolution times for nine Python DI frameworks](docs/assets/frameworks.svg)
+![Singleton, transient and scoped resolution times for nine Python DI frameworks](https://raw.githubusercontent.com/python-anydi/anydi/main/docs/assets/frameworks.svg)
 
-[See the full results and methodology](docs/benchmarks.md)
+[See the full results and methodology](https://github.com/python-anydi/anydi/blob/main/docs/benchmarks.md)
 
 ## Installation
 

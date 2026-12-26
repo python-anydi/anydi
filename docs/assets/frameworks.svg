@@ -43,7 +43,7 @@
   <text class="note" x="814.53" y="136" text-anchor="middle">30,000</text>
   <g transform="translate(0 150)">
     <text class="name" x="24" y="32">AnyDI</text>
-    <text class="note" x="24" y="52">v0.84.0 (next)</text>
+    <text class="note" x="24" y="52">v0.84.0</text>
     <g transform="translate(212 10)">
       <title>AnyDI · Singleton · 8.1 ms</title>
       <rect width="61.56" height="12" rx="2" fill="#4265bf"/>
