@@ -1,0 +1,234 @@
+{
+  "python": "3.13.8",
+  "system": "macOS arm64",
+  "date": "2026-12-26 10:37 EET",
+  "versions": {
+    "anydi": "0.83.0",
+    "dependency-injector": "4.49.1",
+    "dishka": "1.10.1",
+    "fast-depends": "3.0.8",
+    "inject": "5.6.0",
+    "injector": "0.24.0",
+    "kink": "0.9.0",
+    "lagom": "2.7.7",
+    "rodi": "2.1.0"
+  },
+  "rows": [
+    {
+      "name": "test_singleton[anydi]",
+      "param": "anydi",
+      "median": 1.0920899512711912e-07,
+      "q1": 1.0870899131987244e-07,
+      "q3": 1.1216699203941971e-07,
+      "rounds": 9597
+    },
+    {
+      "name": "test_singleton[dependency-injector]",
+      "param": "dependency-injector",
+      "median": 7.556815649821877e-08,
+      "q1": 7.551042445623141e-08,
+      "q3": 7.565508344662744e-08,
+      "rounds": 9918
+    },
+    {
+      "name": "test_singleton[dishka]",
+      "param": "dishka",
+      "median": 2.789999998640269e-07,
+      "q1": 2.785840042633936e-07,
+      "q3": 2.8133299201726914e-07,
+      "rounds": 3662
+    },
+    {
+      "name": "test_singleton[fast-depends]",
+      "param": "fast-depends",
+      "median": 2.750830026343465e-06,
+      "q1": 2.7404099819250406e-06,
+      "q3": 2.764590026345104e-06,
+      "rounds": 3685
+    },
+    {
+      "name": "test_singleton[inject]",
+      "param": "inject",
+      "median": 1.352909894194454e-07,
+      "q1": 1.350419915979728e-07,
+      "q3": 1.3670799671672285e-07,
+      "rounds": 7715
+    },
+    {
+      "name": "test_singleton[injector]",
+      "param": "injector",
+      "median": 1.0358299186918885e-06,
+      "q1": 1.0287499753758312e-06,
+      "q3": 1.04416991234757e-06,
+      "rounds": 9881
+    },
+    {
+      "name": "test_singleton[kink]",
+      "param": "kink",
+      "median": 1.836660085245967e-07,
+      "q1": 1.8324999837204813e-07,
+      "q3": 1.8412500503472984e-07,
+      "rounds": 5603
+    },
+    {
+      "name": "test_singleton[lagom]",
+      "param": "lagom",
+      "median": 1.4150000060908497e-07,
+      "q1": 1.4133300282992422e-07,
+      "q3": 1.4266700600273908e-07,
+      "rounds": 7347
+    },
+    {
+      "name": "test_singleton[rodi]",
+      "param": "rodi",
+      "median": 2.8762499277945606e-07,
+      "q1": 2.868750016205013e-07,
+      "q3": 2.9033399187028406e-07,
+      "rounds": 3570
+    },
+    {
+      "name": "test_transient[anydi]",
+      "param": "anydi",
+      "median": 6.00802397054291e-07,
+      "q1": 6.005508319089959e-07,
+      "q3": 6.015448932798055e-07,
+      "rounds": 9996
+    },
+    {
+      "name": "test_transient[dependency-injector]",
+      "param": "dependency-injector",
+      "median": 3.189999988535419e-06,
+      "q1": 3.1866700737737118e-06,
+      "q3": 3.215000033378601e-06,
+      "rounds": 3145
+    },
+    {
+      "name": "test_transient[dishka]",
+      "param": "dishka",
+      "median": 9.707595241847089e-07,
+      "q1": 9.691442615943602e-07,
+      "q3": 9.775577871970688e-07,
+      "rounds": 9976
+    },
+    {
+      "name": "test_transient[fast-depends]",
+      "param": "fast-depends",
+      "median": 1.3387500075623393e-05,
+      "q1": 1.3329199282452464e-05,
+      "q3": 1.349580052192323e-05,
+      "rounds": 7600
+    },
+    {
+      "name": "test_transient[inject]",
+      "param": "inject",
+      "median": 1.465419918531552e-06,
+      "q1": 1.4620801084674895e-06,
+      "q3": 1.4712499978486448e-06,
+      "rounds": 6879
+    },
+    {
+      "name": "test_transient[injector]",
+      "param": "injector",
+      "median": 0.00010654199286364019,
+      "q1": 0.00010583300900179893,
+      "q3": 0.00010750000365078449,
+      "rounds": 8936
+    },
+    {
+      "name": "test_transient[kink]",
+      "param": "kink",
+      "median": 1.42250006319955e-06,
+      "q1": 1.4204200124368072e-06,
+      "q3": 1.4487501175608487e-06,
+      "rounds": 7059
+    },
+    {
+      "name": "test_transient[lagom]",
+      "param": "lagom",
+      "median": 1.2679099745582789e-05,
+      "q1": 1.2629199773073196e-05,
+      "q3": 1.2749999586958439e-05,
+      "rounds": 7982
+    },
+    {
+      "name": "test_transient[rodi]",
+      "param": "rodi",
+      "median": 1.9383401377126575e-06,
+      "q1": 1.936250046128407e-06,
+      "q3": 1.9437499577179553e-06,
+      "rounds": 5185
+    },
+    {
+      "name": "test_request[anydi]",
+      "param": "anydi",
+      "median": 2.098749973811209e-06,
+      "q1": 2.092500071739778e-06,
+      "q3": 2.1081249724375083e-06,
+      "rounds": 4812
+    },
+    {
+      "name": "test_request[dependency-injector]",
+      "param": "dependency-injector",
+      "median": 2.0037499780301005e-05,
+      "q1": 1.9995799812022595e-05,
+      "q3": 2.0126025265199133e-05,
+      "rounds": 5049
+    },
+    {
+      "name": "test_request[dishka]",
+      "param": "dishka",
+      "median": 2.0808399131055923e-06,
+      "q1": 2.074579970212653e-06,
+      "q3": 2.0941600087098775e-06,
+      "rounds": 4852
+    },
+    {
+      "name": "test_request[fast-depends]",
+      "param": "fast-depends",
+      "median": 1.6045800293795764e-05,
+      "q1": 1.5983400226105003e-05,
+      "q3": 1.6137499187607318e-05,
+      "rounds": 6318
+    },
+    {
+      "name": "test_request[inject]",
+      "param": "inject",
+      "median": 2.9679099679924548e-06,
+      "q1": 2.9583300056401642e-06,
+      "q3": 2.9816699679940937e-06,
+      "rounds": 3395
+    },
+    {
+      "name": "test_request[injector]",
+      "param": "injector",
+      "median": 0.00010716699762269855,
+      "q1": 0.00010649999603629112,
+      "q3": 0.00010812500840984285,
+      "rounds": 9210
+    },
+    {
+      "name": "test_request[kink]",
+      "param": "kink",
+      "median": 3.4825000329874454e-06,
+      "q1": 3.423750022193417e-06,
+      "q3": 3.5316600406076757e-06,
+      "rounds": 2935
+    },
+    {
+      "name": "test_request[lagom]",
+      "param": "lagom",
+      "median": 2.235420106444508e-05,
+      "q1": 2.2149999858811496e-05,
+      "q3": 4.097500059287995e-05,
+      "rounds": 4569
+    },
+    {
+      "name": "test_request[rodi]",
+      "param": "rodi",
+      "median": 2.7820801187772303e-06,
+      "q1": 2.7729201246984302e-06,
+      "q3": 2.797499910229817e-06,
+      "rounds": 3631
+    }
+  ]
+}

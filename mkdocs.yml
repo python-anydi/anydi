@@ -47,6 +47,7 @@ nav:
   - Examples:
     - Basic application: examples/basic.md
     - Global container: examples/global_container.md
+  - Benchmarks: benchmarks.md
   - Reference: reference.md
 
 plugins:

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="478" viewBox="0 0 920 478" role="img" aria-labelledby="title description">
+  <title id="title">Time to build one million dependency chains</title>
+  <desc id="description">Seconds by number of new objects per chain. Lines connect median times. {{ 'Dots show individual runs.' if raw else 'Vertical ranges show the middle half of all runs.' }} Lower is faster.</desc>
+  <style>
+    text { font: 16px system-ui, sans-serif; fill: #445268; font-variant-numeric: tabular-nums }
+    .title { font-size: 24px; font-weight: 720; fill: #14283b }
+    .caption { font-size: 14px; fill: #52657b }
+    .series { font-size: 17px; font-weight: 650; fill: currentColor }
+    .focus { font-size: 18px; font-weight: 750 }
+  </style>
+  <rect width="920" height="478" rx="14" fill="#f8fafc"/>
+  <text class="title" x="30" y="39">Time to build one million dependency chains</text>
+  <text class="caption" x="890" y="38" text-anchor="end">CPython {{ python }}</text>
+  <text x="30" y="68">Lower is faster · Median of {{ count }} runs · {{ 'Dots show individual runs' if raw else 'Shading shows the middle half of runs' }}</text>
+  <text class="caption" x="888" y="93" text-anchor="end">At 10 objects</text>
+  {% for label, y in ticks %}
+  <line x1="84" y1="{{ y }}" x2="636" y2="{{ y }}" stroke="#dce4ec"/>
+  <text class="caption" x="68" y="{{ y + 5 }}" text-anchor="end">{{ label }} s</text>
+  {% endfor %}
+  {% for depth, x in xs.items() %}
+  <text x="{{ x }}" y="430" text-anchor="middle">{{ depth }}</text>
+  {% endfor %}
+  <text x="360" y="459" text-anchor="middle">New objects per chain</text>
+  {% for line in lines %}
+  <g color="{{ line.color }}">
+    <title>{{ line.name }}</title>
+    {% if not raw %}
+    <polygon fill="currentColor" opacity=".22" points="{% for x,y,times in line.coords %}{{ x }},{{ times[0] }} {% endfor %}{% for x,y,times in line.coords|reverse %}{{ x }},{{ times[1] }} {% endfor %}"/>
+    {% endif %}
+    <polyline fill="none" stroke="currentColor" stroke-width="{{ 4.5 if line.focus else 2.8 }}" stroke-linejoin="round" {% if line.manual %}stroke-dasharray="7 5"{% endif %} points="{{ line.points }}"/>
+    {% for x, y, times in line.coords %}
+    {% if raw %}
+    {% for sample in times %}
+    <circle cx="{{ x }}" cy="{{ sample }}" r="2.6" fill="currentColor" opacity=".37"/>
+    {% endfor %}
+    {% endif %}
+    <circle cx="{{ x }}" cy="{{ y }}" r="{{ 5 if line.focus else 3.8 }}" fill="currentColor"/>
+    {% endfor %}
+    <path d="M636 {{ line.coords[-1][1] }} L665 {{ line.label }} H678" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <text class="series {{ 'focus' if line.focus }}" x="687" y="{{ line.label + 6 }}">{{ line.name }}</text>
+    <text class="series {{ 'focus' if line.focus }}" x="890" y="{{ line.label + 6 }}" text-anchor="end">{{ '%.3f'|format(line.time) }} s</text>
+  </g>
+  {% endfor %}
+</svg>

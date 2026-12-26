@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="478" viewBox="0 0 920 478" role="img" aria-labelledby="title description">
+  <title id="title">Time to build one million dependency chains</title>
+  <desc id="description">Seconds by number of new objects per chain. Lines connect median times. Vertical ranges show the middle half of all runs. Lower is faster.</desc>
+  <style>
+    text { font: 16px system-ui, sans-serif; fill: #445268; font-variant-numeric: tabular-nums }
+    .title { font-size: 24px; font-weight: 720; fill: #14283b }
+    .caption { font-size: 14px; fill: #52657b }
+    .series { font-size: 17px; font-weight: 650; fill: currentColor }
+    .focus { font-size: 18px; font-weight: 750 }
+  </style>
+  <rect width="920" height="478" rx="14" fill="#f8fafc"/>
+  <text class="title" x="30" y="39">Time to build one million dependency chains</text>
+  <text class="caption" x="890" y="38" text-anchor="end">CPython 3.13.8</text>
+  <text x="30" y="68">Lower is faster · Median of 18 runs · Shading shows the middle half of runs</text>
+  <text class="caption" x="888" y="93" text-anchor="end">At 10 objects</text>
+  <line x1="84" y1="402.0" x2="636" y2="402.0" stroke="#dce4ec"/>
+  <text class="caption" x="68" y="407.0" text-anchor="end">0 s</text>
+  <line x1="84" y1="342.0" x2="636" y2="342.0" stroke="#dce4ec"/>
+  <text class="caption" x="68" y="347.0" text-anchor="end">0.25 s</text>
+  <line x1="84" y1="282.0" x2="636" y2="282.0" stroke="#dce4ec"/>
+  <text class="caption" x="68" y="287.0" text-anchor="end">0.5 s</text>
+  <line x1="84" y1="222.0" x2="636" y2="222.0" stroke="#dce4ec"/>
+  <text class="caption" x="68" y="227.0" text-anchor="end">0.75 s</text>
+  <line x1="84" y1="162.0" x2="636" y2="162.0" stroke="#dce4ec"/>
+  <text class="caption" x="68" y="167.0" text-anchor="end">1 s</text>
+  <line x1="84" y1="102.0" x2="636" y2="102.0" stroke="#dce4ec"/>
+  <text class="caption" x="68" y="107.0" text-anchor="end">1.25 s</text>
+  <text x="84.0" y="430" text-anchor="middle">1</text>
+  <text x="145.33" y="430" text-anchor="middle">2</text>
+  <text x="268.0" y="430" text-anchor="middle">4</text>
+  <text x="390.67" y="430" text-anchor="middle">6</text>
+  <text x="513.33" y="430" text-anchor="middle">8</text>
+  <text x="636.0" y="430" text-anchor="middle">10</text>
+  <text x="360" y="459" text-anchor="middle">New objects per chain</text>
+  <g color="#667086">
+    <title>Plain Python</title>
+    <polygon fill="currentColor" opacity=".22" points="84.0,383.28 145.33,371.44 268.0,345.91 390.67,323.91 513.33,301.41 636.0,275.75 636.0,270.74 513.33,297.62 390.67,317.95 268.0,344.44 145.33,370.65 84.0,382.86 "/>
+    <polyline fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" stroke-dasharray="7 5" points="84.0,383.18 145.33,371.15 268.0,345.2 390.67,323.03 513.33,300.02 636.0,274.47"/>
+    <circle cx="84.0" cy="383.18" r="3.8" fill="currentColor"/>
+    <circle cx="145.33" cy="371.15" r="3.8" fill="currentColor"/>
+    <circle cx="268.0" cy="345.2" r="3.8" fill="currentColor"/>
+    <circle cx="390.67" cy="323.03" r="3.8" fill="currentColor"/>
+    <circle cx="513.33" cy="300.02" r="3.8" fill="currentColor"/>
+    <circle cx="636.0" cy="274.47" r="3.8" fill="currentColor"/>
+    <path d="M636 274.47 L665 274.47 H678" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <text class="series " x="687" y="280.47">Plain Python</text>
+    <text class="series " x="890" y="280.47" text-anchor="end">0.531 s</text>
+  </g>
+  <g color="#496fac">
+    <title>Dishka</title>
+    <polygon fill="currentColor" opacity=".22" points="84.0,329.28 145.33,309.74 268.0,272.29 390.67,236.65 513.33,201.79 636.0,168.71 636.0,161.37 513.33,199.06 390.67,233.71 268.0,266.93 145.33,304.84 84.0,327.79 "/>
+    <polyline fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"  points="84.0,328.94 145.33,308.44 268.0,271.42 390.67,235.7 513.33,200.31 636.0,167.06"/>
+    <circle cx="84.0" cy="328.94" r="3.8" fill="currentColor"/>
+    <circle cx="145.33" cy="308.44" r="3.8" fill="currentColor"/>
+    <circle cx="268.0" cy="271.42" r="3.8" fill="currentColor"/>
+    <circle cx="390.67" cy="235.7" r="3.8" fill="currentColor"/>
+    <circle cx="513.33" cy="200.31" r="3.8" fill="currentColor"/>
+    <circle cx="636.0" cy="167.06" r="3.8" fill="currentColor"/>
+    <path d="M636 167.06 L665 167.06 H678" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <text class="series " x="687" y="173.06">Dishka</text>
+    <text class="series " x="890" y="173.06" text-anchor="end">0.979 s</text>
+  </g>
+  <g color="#00765f">
+    <title>AnyDI</title>
+    <polygon fill="currentColor" opacity=".22" points="84.0,365.7 145.33,351.81 268.0,329.39 390.67,304.37 513.33,281.3 636.0,258.54 636.0,254.0 513.33,276.81 390.67,302.84 268.0,328.0 145.33,350.64 84.0,364.55 "/>
+    <polyline fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"  points="84.0,365.27 145.33,351.45 268.0,329.2 390.67,304.0 513.33,280.4 636.0,257.91"/>
+    <circle cx="84.0" cy="365.27" r="5" fill="currentColor"/>
+    <circle cx="145.33" cy="351.45" r="5" fill="currentColor"/>
+    <circle cx="268.0" cy="329.2" r="5" fill="currentColor"/>
+    <circle cx="390.67" cy="304.0" r="5" fill="currentColor"/>
+    <circle cx="513.33" cy="280.4" r="5" fill="currentColor"/>
+    <circle cx="636.0" cy="257.91" r="5" fill="currentColor"/>
+    <path d="M636 257.91 L665 242.47000000000003 H678" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <text class="series focus" x="687" y="248.47000000000003">AnyDI</text>
+    <text class="series focus" x="890" y="248.47000000000003" text-anchor="end">0.600 s</text>
+  </g>
+</svg>

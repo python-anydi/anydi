@@ -31,6 +31,15 @@ Main features:
 
 ---
 
+## Performance
+
+The chart compares how quickly nine Python DI frameworks resolve singleton,
+transient, and scoped dependencies. Shorter bars indicate faster resolution.
+
+![Singleton, transient and scoped resolution times for nine Python DI frameworks](assets/frameworks.svg)
+
+[See the full results and methodology](benchmarks.md)
+
 ## Installation
 
 ```shell

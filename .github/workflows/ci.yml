@@ -29,7 +29,7 @@ jobs:
       - name: Install dependencies
         run: uv sync --all-extras --dev
       - name: Static type checking
-        run: uv run ty check
+        run: uv run --group benchmarks ty check
       - name: Code formatting
         run: uv run ruff check && uv run ruff format --check
       - name: Documentation
@@ -127,3 +127,7 @@ jobs:
         with:
           mode: simulation
           run: uv run pytest tests/test_benchmarks.py --codspeed
+      - name: Validate framework comparisons
+        run: >-
+          uv run --locked --group benchmarks pytest
+          benchmarks/frameworks.py benchmarks/scaling.py --benchmark-disable

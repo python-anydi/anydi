@@ -1,0 +1,225 @@
+"""Render the framework comparison and chain-length benchmarks."""
+
+import json
+import sys
+from collections import defaultdict
+from math import ceil, floor, log2, log10
+from operator import itemgetter
+from pathlib import Path
+from statistics import median, quantiles
+
+NAMES = {
+    "anydi": "AnyDI",
+    "dependency-injector": "Dependency Injector",
+    "dishka": "Dishka",
+    "fast-depends": "FastDepends",
+    "inject": "Inject",
+    "injector": "Injector",
+    "kink": "Kink",
+    "lagom": "Lagom",
+    "rodi": "Rodi",
+}
+REQUEST_NOTE = (
+    "Dependency Injector uses ContextLocalSingleton in a fresh "
+    "contextvars.Context per request. No manual reset()."
+)
+
+
+def rank_scenarios(benchmarks):
+    scenarios = defaultdict(list)
+    for row in benchmarks:
+        scenario = row["name"].partition("[")[0].removeprefix("test_")
+        scenarios[scenario].append(row.copy())
+
+    for scenario, rows in scenarios.items():
+        rows.sort(key=itemgetter("median"))
+        best = rows[0]["median"]
+        summary = ""
+        width = len(str(len(rows)))
+        # pytest-benchmark sorts by name and has no built-in median sort.
+        for index, row in enumerate(rows):
+            if index == 0 or row["median"] != rows[index - 1]["median"]:
+                rank = index + 1
+            name = NAMES[row["param"]]
+            if name == "AnyDI":
+                gap = "fastest" if rank == 1 else f"+{(row['median'] / best - 1):.1%}"
+                summary = f"AnyDI #{rank}/{len(rows)} ({gap})"
+            row["name"] = f"{rank:0{width}}. {name}"
+            row["rank"] = rank
+        yield scenario, summary, rows
+
+
+def chart_ticks(rows):
+    # A log axis keeps the fastest group legible across orders of magnitude.
+    best = rows[0]["median"]
+    end = max(1, ceil(log2(max(row["q3"] for row in rows) / best)))
+    start = min(-0.15, log2(min(row["q1"] for row in rows) / best))
+    for row in rows:
+        row["positions"] = {
+            key: round(100 * (log2(row[key] / best) - start) / (end - start), 4)
+            for key in ("q1", "median", "q3")
+        }
+    return {
+        2**i: round(100 * (i - start) / (end - start), 4)
+        for i in range(0, end + 1, max(1, ceil(end / 4)))
+    }
+
+
+SCENARIOS = {
+    "singleton": ("Singleton", "#4265bf"),
+    "transient": ("Transient", "#00836c"),
+    "request": ("Scoped", "#c37015"),
+}
+
+
+def grouped_chart(run):
+    """Use one common logarithmic time axis across all three workloads."""
+    results = defaultdict(dict)
+    for scenario, _, rows, _ in run["charts"]:
+        for row in rows:
+            results[row["param"]][scenario] = row
+
+    def order(key):
+        transient = results[key].get("transient")
+        return transient["median"] if transient else float("inf")
+
+    times = [r["median"] * 1e6 for r in run["rows"]]
+    low = floor(log10(min(times) / 1.5) * 2) / 2
+    high = ceil(log10(max(times)) * 2) / 2
+
+    def width(seconds):
+        return round(606 * (log10(seconds) - low) / (high - low), 2)
+
+    ticks = []
+    for power in range(floor(low), ceil(high) + 1):
+        for factor in (1, 5):
+            seconds = factor * 10**power
+            if low <= log10(seconds) <= high:
+                ticks.append((f"{seconds:g}", 212 + width(seconds)))
+
+    groups = []
+    for key in sorted(results, key=order):
+        bars = []
+        for scenario, (label, color) in SCENARIOS.items():
+            row = results[key].get(scenario)
+            seconds = row["median"] * 1e6 if row else None
+            bars.append(
+                {
+                    "label": label,
+                    "color": color,
+                    "width": width(seconds) if seconds else 0,
+                    "time": f"{seconds:.3f} s" if seconds else "—",
+                    "best": row and row["rank"] == 1,
+                }
+            )
+        groups.append((NAMES[key], run["versions"][key], bars))
+    return (
+        templates()
+        .get_template("comparison.svg")
+        .render(
+            groups=groups,
+            ticks=ticks,
+            legend=SCENARIOS.values(),
+            height=170 + 72 * len(groups),
+            python=run["python"],
+            system=run["system"],
+        )
+    )
+
+
+def write_scaling_chart(data, path: Path) -> None:
+    """Show typical batch times on the main chart and every observation in detail."""
+    for raw, target in ((False, path), (True, path.with_stem(f"{path.stem}-runs"))):
+        target.write_text(scaling_svg(data, raw) + "\n", encoding="utf-8")
+
+
+def scaling_svg(data, raw: bool):
+    names = {"manual": "Plain Python", "dishka": "Dishka", "anydi": "AnyDI"}
+    colors = {"manual": "#667086", "dishka": "#496fac", "anydi": "#00765f"}
+    samples = defaultdict(list)
+    for process in data["samples"]:
+        for row in process:
+            samples[row["name"], row["depth"]].append(row["ns"] / 1e9)
+
+    depths = sorted({depth for _, depth in samples})
+    xs = {d: round(84 + 552 * (d - 1) / (depths[-1] - 1), 2) for d in depths}
+
+    def interval(times):
+        if raw:
+            return times
+        return quantiles(times, method="inclusive")[::2]
+
+    step = ceil(max(max(interval(t)) for t in samples.values()) * 4) / 20
+
+    def position(seconds):
+        return round(402 - 300 * seconds / (5 * step), 2)
+
+    lines: list[dict] = []
+    for key, name in names.items():
+        coords = []
+        for depth, x in xs.items():
+            times = samples[key, depth]
+            coords.append(
+                (x, position(median(times)), list(map(position, interval(times))))
+            )
+        lines.append(
+            {
+                "name": name,
+                "color": colors[key],
+                "manual": key == "manual",
+                "focus": key == "anydi",
+                "time": median(samples[key, depths[-1]]),
+                "coords": coords,
+                "points": " ".join(f"{x},{y}" for x, y, _ in coords),
+            }
+        )
+    # Keep direct labels separate even when manual and DI timings nearly coincide.
+    bottom = 400
+    for line in sorted(lines, key=itemgetter("time")):
+        line["label"] = min(line["coords"][-1][1], bottom)
+        bottom = line["label"] - 32
+    return (
+        templates()
+        .get_template("scaling.svg")
+        .render(
+            lines=lines,
+            raw=raw,
+            xs=xs,
+            python=data["python"],
+            count=len(data["samples"]),
+            ticks=[(f"{i * step:g}", position(i * step)) for i in range(6)],
+        )
+    )
+
+
+def templates():
+    from jinja2 import Environment, FileSystemLoader
+
+    return Environment(
+        loader=FileSystemLoader(Path(__file__).parent),
+        autoescape=True,
+        trim_blocks=True,
+        lstrip_blocks=True,
+    )
+
+
+def write_report(directory: Path, run: dict) -> None:
+    run["charts"] = [
+        (scenario, summary, rows, chart_ticks(rows))
+        for scenario, summary, rows in rank_scenarios(run["rows"])
+    ]
+    chart = grouped_chart(run)
+    (directory / "frameworks.svg").write_text(chart + "\n", encoding="utf-8")
+    html = (
+        templates()
+        .get_template("report.html")
+        .render(run=run, request_note=REQUEST_NOTE, scenarios=SCENARIOS)
+    )
+    (directory / "frameworks.html").write_text(html, encoding="utf-8")
+
+
+if __name__ == "__main__":
+    directory = Path(".benchmarks")
+    directory.mkdir(exist_ok=True)
+    source = Path(sys.argv[1]) if len(sys.argv) > 1 else directory / "frameworks.json"
+    write_report(directory, json.loads(source.read_text(encoding="utf-8")))

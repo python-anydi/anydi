@@ -81,6 +81,7 @@ target/
 
 # Benchmark files
 .codspeed
+.benchmarks/
 bench*.py
 
 # Personal Claude Code settings, unlike the skills next to them

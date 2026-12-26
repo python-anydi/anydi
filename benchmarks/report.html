@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AnyDI · Framework benchmarks</title>
+<style>
+  :root { color-scheme: light dark; --ink: light-dark(#152638,#f1f5fa); --dim: light-dark(#506275,#b2c0cc);
+    --accent: light-dark(#006857,#54e3c4); --rule: color-mix(in srgb, var(--ink) 12%, transparent) }
+  body { margin: 0 auto; max-width: 930px; padding: 36px 5%; color: var(--ink);
+    font: 15px/1.5 system-ui,sans-serif; font-variant-numeric: tabular-nums }
+  h1,h2,p { margin: 0 } h1 { font-size: clamp(26px,4vw,36px); letter-spacing: -.04em }
+  header, .heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 5px }
+  header { border-top: 3px solid var(--accent); padding-top: 14px; margin-bottom: 10px }
+  header strong, .heading strong { color: var(--accent) }
+  small, p, .axis { color: var(--dim); font-size: 13px }
+  section { border-top: 1px solid var(--rule); padding-top: 18px; margin-top: 26px; break-inside: avoid }
+  h2 { font-size: 21px; letter-spacing: -.02em }
+  .row { display: grid; grid-template-columns: 196px 1fr 112px 78px; align-items: center;
+    gap: 16px; padding: 8px; font-size: 14px; text-align: right }
+  .row > :first-child { text-align: left }
+  .axis { font-size: 12px; margin-top: 12px }
+  summary { cursor: pointer; list-style: none }
+  summary::-webkit-details-marker { display:none }
+  summary:hover, details[open] { background: var(--rule) }
+  details p { padding: 4px 8px 10px }
+  .focus { color: var(--accent); font-weight: 700; background: color-mix(in srgb,var(--accent) 8%,transparent) }
+  .track { position: relative; height: 2px; background: var(--rule); color: var(--dim) }
+  .focus .track { color: var(--accent) }
+  .track b, .track i { position: absolute; top: 50%; background: currentColor; border-radius: 6px }
+  .track b { height: 6px; transform: translateY(-50%); opacity: .55 }
+  .track i { width: 10px; height: 10px; transform: translate(-50%,-50%) }
+  .ticks { position: relative; height: 1.5em }
+  .ticks span { position: absolute; transform: translateX(-50%) }
+  .note { margin-top: 12px }
+  figure { margin: 20px 0 }
+  figure img { width: 100%; height: auto }
+  @media(max-width:700px) {
+    .row { grid-template-columns: 1fr auto auto; gap: 9px; font-size: 12px }
+    .track, .ticks { grid-row: 2; grid-column: 1/-1; margin: 5px 16px }
+    .ticks { display:none }
+    .axis { margin-top: 6px }
+  }
+</style>
+<header><strong>AnyDI {{ run.versions.anydi }}</strong><small>{{ run.system }} · {{ run.date }}</small></header>
+<h1>Dependency resolution</h1>
+<p>Ten classes · Synchronous calls · Lower time is better</p>
+<p class="note">Times estimate one million operations by multiplying the median time per operation by 1,000,000.
+Select a framework to see the original per-operation measurements.</p>
+<main>
+<figure><img src="frameworks.svg" alt="Singleton, transient and scoped times by framework"></figure>
+<h2>CPython {{ run.python }}</h2>
+<p class="note">Inject and Injector use context-local caches. Kink clears its cache between sequential requests.
+FastDepends uses functools.cache for singleton lookups and its per-call cache for scoped lookups.</p>
+<p class="note">Dots show medians on a logarithmic scale relative to the fastest framework in each scenario.
+The line through each dot spans the middle 50% of rounds.</p>
+{% set descriptions = {
+  'singleton': 'One lookup of a cached application.',
+  'transient': 'One lookup that creates all ten objects.',
+  'request': 'Open a scope, resolve the application twice and close the scope.'
+} %}
+{% for scenario, summary, rows, ticks in run.charts %}
+{% set best = rows[0].median %}
+{% set scale, unit = (1e9, 'ns') if best < 1e-6 else (1e6, 'µs') %}
+<section>
+  <div class="heading"><h2>{{ scenarios[scenario][0] }}</h2><strong>{{ summary }}</strong></div>
+  <p>{{ descriptions[scenario] }}</p>
+  <div class="row axis">
+    <span>Framework</span>
+    <div class="ticks">{% for label, x in ticks.items() %}<span style="left:{{ x }}%">{{ label }}×</span>{% endfor %}</div>
+    <span>Est. per 1M</span><span>vs. best</span>
+  </div>
+  {% for row in rows %}
+  <details>
+    <summary class="row {{ 'focus' if row.param == 'anydi' }}">
+      <span>{{ row.name }}</span>
+      <span class="track" aria-hidden="true">
+        <b style="left:{{ row.positions.q1 }}%;width:{{ (row.positions.q3 - row.positions.q1)|round(4) }}%"></b>
+        <i style="left:{{ row.positions.median }}%"></i>
+      </span>
+      <span>{{ '%.3f s'|format(row.median * 1e6) }}</span>
+      <span>{{ '%.3f'|format(row.median / best) }}×</span>
+    </summary>
+    <p>Version {{ run.versions[row.param] }} · {{ row.rounds }} rounds ·
+      Median {{ '%.3f'|format(row.median * scale) }} {{ unit }} per operation · Q1–Q3 {{ '%.3f'|format(row.q1 * scale) }}–{{ '%.3f'|format(row.q3 * scale) }} {{ unit }}</p>
+  </details>
+  {% endfor %}
+  {% if rows|length > 1 and rows[0].q3 >= rows[1].q1 %}
+  <p class="note">The two fastest results have overlapping interquartile ranges. Their order may change on another run.</p>
+  {% endif %}
+  {% if scenario == 'request' and rows|selectattr('param','eq','dependency-injector')|list %}
+  <p class="note">{{ request_note }}</p>
+  {% endif %}
+</section>
+{% endfor %}
+</main>
+</html>
