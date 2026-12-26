@@ -26,7 +26,7 @@ from typing import (
 
 from typing_extensions import TypeForm, type_repr
 
-from ._context import InstanceContext, ScopedContext
+from ._context import InstanceContext, ScopedContext, SingletonContext
 from ._decorators import is_provided
 from ._generics import build_typevar_map, resolve_typevars
 from ._graph import Graph
@@ -72,11 +72,12 @@ class Container:
         self._scope_events: dict[str, list[Any]] = defaultdict(list)
         self._aliases: dict[Any, Any] = {}  # alias_type → canonical_type
         self._aliases_by_canonical: dict[Any, set[Any]] = defaultdict(set)
-        self._singleton_context = InstanceContext()
+        self._singleton_context = SingletonContext()
         self._scoped_context: dict[str, ContextVar[InstanceContext]] = {}
 
         # Components
         self._resolver = Resolver(self)
+        self._sync_cache = self._resolver.sync_cache
         self._injector = Injector(self)
         self._modules = ModuleRegistrar(self)
         self._scanner = Scanner(self)
@@ -397,7 +398,9 @@ class Container:
         provider = self._get_provider(dependency_type)
 
         # Cleanup instance context
-        if provider.scope != "transient":
+        if provider.scope == "singleton":
+            self._singleton_context.discard(provider.dependency_type)
+        elif provider.scope != "transient":
             try:
                 context = self._get_instance_context(provider.scope)
             except LookupError:
@@ -812,6 +815,12 @@ class Container:
         key = provider.dependency_type
         previous = self._providers.get(key)
         self._providers[key] = provider
+        if (
+            previous is not None
+            and previous.scope == "singleton"
+            and provider.scope != "singleton"
+        ):
+            self._singleton_context.discard(key)
         if previous is not None and previous.is_resource:
             if provider.is_resource and previous.scope == provider.scope:
                 return
@@ -841,16 +850,14 @@ class Container:
 
     def resolve(self, dependency_type: TypeForm[T], /) -> T:
         """Resolve an instance by dependency type using compiled sync resolver."""
-        cached = self._resolver.sync_cache.get(dependency_type)
+        try:
+            cached = self._sync_cache[dependency_type]
+        except KeyError:
+            cached = None
         if cached is not None:
-            store = cached.store
-            if store is not None:
-                try:
-                    instance = store[cached.singleton_key]
-                except KeyError:
-                    instance = NOT_SET
-                if instance is not NOT_SET:
-                    return instance
+            instance = cached.singleton.value
+            if instance is not NOT_SET:
+                return instance
             return cached.resolve(self)
 
         instance = self._resolver.get_inlined(dependency_type)
@@ -864,14 +871,9 @@ class Container:
         """Resolve an instance by dependency type asynchronously."""
         cached = self._resolver.async_cache.get(dependency_type)
         if cached is not None:
-            store = cached.store
-            if store is not None:
-                try:
-                    instance = store[cached.singleton_key]
-                except KeyError:
-                    instance = NOT_SET
-                if instance is not NOT_SET:
-                    return instance
+            instance = cached.singleton.value
+            if instance is not NOT_SET:
+                return instance
             return await cached.resolve(self)
 
         instance = self._resolver.get_inlined(dependency_type)

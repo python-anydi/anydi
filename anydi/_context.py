@@ -112,7 +112,7 @@ class InstanceContext:
         closer = self._closers.pop(key, None) if self._closers is not None else None
         # Dropped first: a finaliser that raises must not leave the instance
         # behind, or the next resolution hands out a closed one.
-        self._items.pop(key, None)
+        del self[key]
         if closer is not None:
             closer(None, None, None)
 
@@ -188,11 +188,11 @@ class InstanceContext:
         """Drop the instances whose resources this context closed."""
         if self._closers is not None:
             for key in self._closers:
-                self._items.pop(key, None)
+                del self[key]
             self._closers = None
         if self._aclosers is not None:
             for key in self._aclosers:
-                self._items.pop(key, None)
+                del self[key]
             self._aclosers = None
         self._stack = None
         self._async_stack = None
@@ -208,6 +208,56 @@ class InstanceContext:
         if self._async_lock is None:
             self._async_lock = AsyncRLock()
         return self._async_lock
+
+
+class SingletonSlot:
+    """A stable reference shared by compiled resolvers for one singleton."""
+
+    __slots__ = ("value",)
+
+    def __init__(self) -> None:
+        self.value: Any = NOT_SET
+
+
+class SingletonContext(InstanceContext):
+    """Keep the slot alive across releases so compiled resolvers can reuse it."""
+
+    __slots__ = ()
+
+    def slot(self, key: Any) -> SingletonSlot:
+        return self._items.setdefault(key, SingletonSlot())
+
+    def discard(self, key: Any) -> None:
+        """Drop the slot when the provider and its resolvers are removed."""
+        slot = self._items.pop(key, None)
+        if slot is not None:
+            slot.value = NOT_SET
+
+    def get(self, key: Any, default: Any = NOT_SET) -> Any:
+        slot = self._items.get(key)
+        if slot is None or (value := slot.value) is NOT_SET:
+            return default
+        return value
+
+    def set(self, key: Any, value: Any) -> None:
+        self.slot(key).value = value
+
+    def __setitem__(self, key: Any, value: Any) -> None:
+        self.set(key, value)
+
+    def __getitem__(self, key: Any) -> Any:
+        value = self.get(key)
+        if value is NOT_SET:
+            raise KeyError(key)
+        return value
+
+    def __contains__(self, key: Any) -> bool:
+        return self.get(key) is not NOT_SET
+
+    def __delitem__(self, key: Any) -> None:
+        slot = self._items.get(key)
+        if slot is not None:
+            slot.value = NOT_SET
 
 
 class ScopedContext:

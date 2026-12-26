@@ -13,6 +13,64 @@ from anydi._types import NOT_SET as ANYDI_NOT_SET
 
 
 class TestResolver:
+    async def test_warm_singleton_replaced_by_transient(self) -> None:
+        class Service:
+            pass
+
+        container = Container()
+        container.register(Service, scope="singleton")
+        original = container.resolve(Service)
+        assert await container.aresolve(Service) is original
+
+        container.register(Service, scope="transient", override=True)
+        first = container.resolve(Service)
+        second = await container.aresolve(Service)
+        assert first is not original
+        assert second is not original
+        assert container.resolve(Service) is not first
+        assert await container.aresolve(Service) is not second
+
+        container.register(Service, scope="singleton", override=True)
+        replacement = await container.aresolve(Service)
+        assert replacement is not original
+        assert container.resolve(Service) is replacement
+
+    async def test_create_does_not_populate_or_replace_singleton(self) -> None:
+        class Service:
+            pass
+
+        container = Container()
+        container.register(Service, scope="singleton")
+        separate = container.create(Service)
+        assert not container.is_resolved(Service)
+        shared = await container.aresolve(Service)
+        assert shared is not separate
+        assert await container.acreate(Service) is not shared
+        assert container.resolve(Service) is shared
+        assert await container.aresolve(Service) is shared
+
+    async def test_singleton_resource_reopened_after_close(self) -> None:
+        container = Container()
+        closed = []
+
+        @container.provider(scope="singleton")
+        def resource() -> Iterator[object]:
+            instance = object()
+            yield instance
+            closed.append(instance)
+
+        first = container.resolve(object)
+        assert await container.aresolve(object) is first
+        container.close()
+        assert closed == [first]
+        assert not container.is_resolved(object)
+        second = await container.aresolve(object)
+        assert second is not first
+        assert container.resolve(object) is second
+        await container.aclose()
+        assert closed == [first, second]
+        assert not container.is_resolved(object)
+
     async def test_singleton_alias_after_release_and_reset(self) -> None:
         class Base:
             pass

@@ -11,6 +11,7 @@ import anyio.to_thread
 import wrapt
 from typing_extensions import type_repr
 
+from ._context import SingletonSlot
 from ._provider import Provider
 from ._types import NOT_SET, is_async_context_manager, is_context_manager
 
@@ -49,14 +50,16 @@ class InstanceProxy(wrapt.ObjectProxy):
         return self.__wrapped__(*args, **kwargs)
 
 
+# Resolvers that must always call the factory or check overrides never write here.
+_EMPTY_SLOT = SingletonSlot()
+
+
 @dataclass(frozen=True, slots=True)
 class CompiledResolver:
     resolve: Any
     create: Any
-    # Singleton instance store, set only when overrides cannot interfere
-    store: dict[Any, Any] | None = None
+    singleton: SingletonSlot = _EMPTY_SLOT
     create_locked: Any = None
-    singleton_key: Any = None
 
 
 def _factory_call(provider: Provider, name: str, args: list[str]) -> str:
@@ -187,7 +190,7 @@ class Resolver:
     def __init__(self, container: Container) -> None:
         self._container = container
         # Normal caches (fast path, no override checks)
-        self._cache: dict[Any, CompiledResolver] = {}
+        self._cache: dict[Any, CompiledResolver | None] = {}
         self._async_cache: dict[Any, CompiledResolver] = {}
         # Override caches (with override support)
         self._override_cache: dict[Any, CompiledResolver] = {}
@@ -209,6 +212,8 @@ class Resolver:
         else:
             self.sync_cache = self._cache
             self.async_cache = self._async_cache
+
+        self._container._sync_cache = self.sync_cache
 
     def add_override(self, dependency_type: Any, instance: Any) -> None:
         """Add an override for a type, its canonical type, and all aliases."""
@@ -352,6 +357,14 @@ class Resolver:
                 f"container, {context_arg}, {store_arg}, {defaults}, {override_arg})"
             )
 
+    def _register_inlined(self, scope: str, keys: list[Any]) -> None:
+        var = self._container._get_scoped_context_var(scope)
+        for key in keys:
+            self._inline_contexts[key] = var
+            # Repeated sync lookups of inlined dependencies should not raise
+            # KeyError or replace an existing standalone resolver.
+            self._cache.setdefault(key, None)
+
     def _add_parameters(
         self,
         lines: list[str],
@@ -398,8 +411,7 @@ class Resolver:
             elif isinstance(compiled, _InlineCall):
                 ns.update(compiled.names)
                 if shared:
-                    var = self._container._get_scoped_context_var(provider.scope)
-                    self._inline_contexts.update(dict.fromkeys(compiled.keys, var))
+                    self._register_inlined(provider.scope, compiled.keys)
                     resolve = "aresolve" if is_async else "resolve"
                     lines.append(f"{indent}if not store:")
                     lines.append(
@@ -469,7 +481,13 @@ class Resolver:
                 ")"
             )
 
-        if scope != "transient":
+        singleton = _EMPTY_SLOT
+        if scope == "singleton":
+            context = self._container._singleton_context
+            singleton = context.slot(provider.dependency_type)
+            ns["_slot"] = singleton
+            create_lines.append("    items = context")
+        elif scope != "transient":
             create_lines.append("    items = context._items")
         self._add_parameters(
             create_lines,
@@ -545,7 +563,10 @@ class Resolver:
 
         if scope != "transient":
             create_lines.append("    if store:")
-            create_lines.append("        items[_dependency_type] = inst")
+            if scope == "singleton":
+                create_lines.append("        _slot.value = inst")
+            else:
+                create_lines.append("        items[_dependency_type] = inst")
 
         # Wrap instance if in override mode (only for override version)
         if with_override:
@@ -593,11 +614,14 @@ class Resolver:
             if with_override:
                 self._add_override_check(resolver_lines)
 
-            resolver_lines.append("    items = context._items")
-            hit = (
-                "if items and (inst := items.get(_dependency_type, NOT_SET_)) "
-                "is not NOT_SET_:"
-            )
+            if scope == "singleton":
+                hit = "if (inst := _slot.value) is not NOT_SET_:"
+            else:
+                resolver_lines.append("    items = context._items")
+                hit = (
+                    "if items and (inst := items.get(_dependency_type, NOT_SET_)) "
+                    "is not NOT_SET_:"
+                )
             resolver_lines.append(f"    {hit}")
             resolver_lines.append("        return inst")
             if is_async:
@@ -682,17 +706,14 @@ class Resolver:
         resolver = ns["_resolver"]
         creator = ns["_resolver_create"]
 
-        store = create_locked = None
+        create_locked = None
         if scope != "transient" and not with_override:
             create_locked = ns["_create_instance"]
-            if scope == "singleton":
-                store = self._container._singleton_context._items
         return CompiledResolver(
             resolver,
             creator,
-            store,
+            _EMPTY_SLOT if with_override else singleton,
             create_locked,
-            singleton_key=provider.dependency_type,
         )
 
     def _compile_from_context_resolver(
