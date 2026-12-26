@@ -7,1663 +7,1663 @@
   },
   "batch": 1000000,
   "warmup": 20000,
+  "processes_per_series": 9,
   "samples": [
     [
       {
         "depth": 6,
         "name": "dishka",
-        "ns": 735750500
+        "ns": 694624000
       },
       {
         "depth": 6,
         "name": "manual",
-        "ns": 353634000
+        "ns": 328059791
       },
       {
         "depth": 1,
         "name": "manual",
-        "ns": 83535459
+        "ns": 78590042
       },
       {
         "depth": 10,
         "name": "anydi",
-        "ns": 631038667
+        "ns": 603135542
       },
       {
         "depth": 1,
         "name": "dishka",
-        "ns": 314207000
+        "ns": 304336209
       },
       {
         "depth": 10,
         "name": "manual",
-        "ns": 548904750
+        "ns": 529557833
       },
       {
         "depth": 6,
         "name": "anydi",
-        "ns": 430164334
+        "ns": 417419583
       },
       {
         "depth": 2,
         "name": "manual",
-        "ns": 146280084
+        "ns": 127454292
       },
       {
         "depth": 2,
         "name": "dishka",
-        "ns": 428697542
+        "ns": 382511166
       },
       {
         "depth": 10,
         "name": "dishka",
-        "ns": 1018307583
+        "ns": 969928667
       },
       {
         "depth": 8,
         "name": "dishka",
-        "ns": 1223197417
+        "ns": 831976916
       },
       {
         "depth": 4,
         "name": "manual",
-        "ns": 256726666
+        "ns": 223282166
       },
       {
         "depth": 4,
         "name": "anydi",
-        "ns": 333907625
+        "ns": 309941166
       },
       {
         "depth": 4,
         "name": "dishka",
-        "ns": 566705875
+        "ns": 535818542
       },
       {
         "depth": 2,
         "name": "anydi",
-        "ns": 215687542
+        "ns": 216030916
       },
       {
         "depth": 1,
         "name": "anydi",
-        "ns": 156056166
+        "ns": 156755333
       },
       {
         "depth": 8,
         "name": "anydi",
-        "ns": 530762750
+        "ns": 523266959
       },
       {
         "depth": 8,
         "name": "manual",
-        "ns": 433601625
+        "ns": 437471167
       }
     ],
     [
       {
         "depth": 6,
         "name": "anydi",
-        "ns": 413353167
+        "ns": 412357708
       },
       {
         "depth": 2,
         "name": "dishka",
-        "ns": 396346750
+        "ns": 384412792
       },
       {
         "depth": 10,
         "name": "anydi",
-        "ns": 621382250
+        "ns": 599186583
       },
       {
         "depth": 10,
         "name": "dishka",
-        "ns": 996275583
+        "ns": 969541875
       },
       {
         "depth": 6,
         "name": "manual",
-        "ns": 330731375
+        "ns": 325847250
       },
       {
         "depth": 1,
         "name": "manual",
-        "ns": 78983084
+        "ns": 78215667
       },
       {
         "depth": 10,
         "name": "manual",
-        "ns": 533015000
+        "ns": 528254917
       },
       {
         "depth": 8,
         "name": "dishka",
-        "ns": 845961333
+        "ns": 826485834
       },
       {
         "depth": 2,
         "name": "manual",
-        "ns": 128576084
+        "ns": 127038917
       },
       {
         "depth": 4,
         "name": "manual",
-        "ns": 452517083
+        "ns": 223733750
       },
       {
         "depth": 6,
         "name": "dishka",
-        "ns": 1464509084
+        "ns": 694972708
       },
       {
         "depth": 8,
         "name": "anydi",
-        "ns": 1047260167
+        "ns": 506848709
       },
       {
         "depth": 8,
         "name": "manual",
-        "ns": 873145417
+        "ns": 423269708
       },
       {
         "depth": 4,
         "name": "anydi",
-        "ns": 632055458
+        "ns": 309810875
       },
       {
         "depth": 1,
         "name": "anydi",
-        "ns": 315196084
+        "ns": 156507583
       },
       {
         "depth": 4,
         "name": "dishka",
-        "ns": 1143041375
+        "ns": 538170375
       },
       {
         "depth": 1,
         "name": "dishka",
-        "ns": 633372167
+        "ns": 298750708
       },
       {
         "depth": 2,
         "name": "anydi",
-        "ns": 435205792
+        "ns": 214979083
       }
     ],
     [
       {
         "depth": 8,
         "name": "dishka",
-        "ns": 1763748375
+        "ns": 864008375
       },
       {
         "depth": 8,
         "name": "manual",
-        "ns": 879181583
+        "ns": 435066792
       },
       {
         "depth": 4,
         "name": "anydi",
-        "ns": 631928792
+        "ns": 310132834
       },
       {
         "depth": 10,
         "name": "dishka",
-        "ns": 2026847458
+        "ns": 1001288333
       },
       {
         "depth": 4,
         "name": "manual",
-        "ns": 495222583
+        "ns": 238959750
       },
       {
         "depth": 1,
         "name": "manual",
-        "ns": 162262709
+        "ns": 80080833
       },
       {
         "depth": 4,
         "name": "dishka",
-        "ns": 1130278167
+        "ns": 536979333
       },
       {
         "depth": 2,
         "name": "manual",
-        "ns": 264122500
+        "ns": 128728542
       },
       {
         "depth": 6,
         "name": "manual",
-        "ns": 680976250
+        "ns": 326245375
       },
       {
         "depth": 2,
         "name": "anydi",
-        "ns": 442367541
+        "ns": 214295000
       },
       {
         "depth": 6,
         "name": "anydi",
-        "ns": 853357958
+        "ns": 410972167
       },
       {
         "depth": 6,
         "name": "dishka",
-        "ns": 1471705334
+        "ns": 685803708
       },
       {
         "depth": 10,
         "name": "manual",
-        "ns": 1099442500
+        "ns": 539193542
       },
       {
         "depth": 8,
         "name": "anydi",
-        "ns": 1052910792
+        "ns": 519874042
       },
       {
         "depth": 2,
         "name": "dishka",
-        "ns": 812130625
+        "ns": 379849000
       },
       {
         "depth": 10,
         "name": "anydi",
-        "ns": 1259659416
+        "ns": 612189458
       },
       {
         "depth": 1,
         "name": "dishka",
-        "ns": 658240583
+        "ns": 299483833
       },
       {
         "depth": 1,
         "name": "anydi",
-        "ns": 324188458
+        "ns": 156302833
       }
     ],
     [
       {
         "depth": 4,
         "name": "dishka",
-        "ns": 1160385834
+        "ns": 524587292
       },
       {
         "depth": 2,
         "name": "manual",
-        "ns": 276929875
+        "ns": 129293458
       },
       {
         "depth": 4,
         "name": "manual",
-        "ns": 501909667
+        "ns": 235042875
       },
       {
         "depth": 2,
         "name": "dishka",
-        "ns": 810807000
+        "ns": 381511375
       },
       {
         "depth": 10,
         "name": "manual",
-        "ns": 1117247750
+        "ns": 523347000
       },
       {
         "depth": 10,
         "name": "anydi",
-        "ns": 1309147750
+        "ns": 615485875
       },
       {
         "depth": 1,
         "name": "dishka",
-        "ns": 645868959
+        "ns": 299078083
       },
       {
         "depth": 8,
         "name": "manual",
-        "ns": 915549667
+        "ns": 428274250
       },
       {
         "depth": 1,
         "name": "manual",
-        "ns": 162704375
+        "ns": 83114416
       },
       {
         "depth": 1,
         "name": "anydi",
-        "ns": 320492708
+        "ns": 164156292
       },
       {
         "depth": 8,
         "name": "anydi",
-        "ns": 1085534375
+        "ns": 516074250
       },
       {
         "depth": 6,
         "name": "anydi",
-        "ns": 861704000
+        "ns": 408045750
       },
       {
         "depth": 10,
         "name": "dishka",
-        "ns": 2041136250
+        "ns": 968761708
       },
       {
         "depth": 6,
         "name": "manual",
-        "ns": 681687375
+        "ns": 324701917
       },
       {
         "depth": 8,
         "name": "dishka",
-        "ns": 1748577917
+        "ns": 829125334
       },
       {
         "depth": 6,
         "name": "dishka",
-        "ns": 1473468708
+        "ns": 684300000
       },
       {
         "depth": 2,
         "name": "anydi",
-        "ns": 993868250
+        "ns": 214265833
       },
       {
         "depth": 4,
         "name": "anydi",
-        "ns": 651387541
+        "ns": 307352375
       }
     ],
     [
       {
         "depth": 8,
         "name": "manual",
-        "ns": 887294667
+        "ns": 420427291
       },
       {
         "depth": 10,
         "name": "manual",
-        "ns": 1138438583
+        "ns": 527040417
       },
       {
         "depth": 2,
         "name": "dishka",
-        "ns": 485567750
+        "ns": 386755125
       },
       {
         "depth": 10,
         "name": "anydi",
-        "ns": 619293583
+        "ns": 599081959
       },
       {
         "depth": 4,
         "name": "dishka",
-        "ns": 551075125
+        "ns": 526902750
       },
       {
         "depth": 8,
         "name": "dishka",
-        "ns": 834095750
+        "ns": 832657000
       },
       {
         "depth": 2,
         "name": "anydi",
-        "ns": 211223958
+        "ns": 216778459
       },
       {
         "depth": 8,
         "name": "anydi",
-        "ns": 503414583
+        "ns": 505493667
       },
       {
         "depth": 1,
         "name": "manual",
-        "ns": 78233584
+        "ns": 78229167
       },
       {
         "depth": 6,
         "name": "anydi",
-        "ns": 408450459
+        "ns": 412090083
       },
       {
         "depth": 1,
         "name": "anydi",
-        "ns": 151445875
+        "ns": 156779666
       },
       {
         "depth": 1,
         "name": "dishka",
-        "ns": 303491791
+        "ns": 300537958
       },
       {
         "depth": 10,
         "name": "dishka",
-        "ns": 970992208
+        "ns": 982556459
       },
       {
         "depth": 4,
         "name": "manual",
-        "ns": 238678333
+        "ns": 241100208
       },
       {
         "depth": 6,
         "name": "dishka",
-        "ns": 698183875
+        "ns": 687486709
       },
       {
         "depth": 2,
         "name": "manual",
-        "ns": 131039500
+        "ns": 127083334
       },
       {
         "depth": 6,
         "name": "manual",
-        "ns": 351257625
+        "ns": 324533875
       },
       {
         "depth": 4,
         "name": "anydi",
-        "ns": 303504000
+        "ns": 307697083
       }
     ],
     [
       {
         "depth": 2,
         "name": "anydi",
-        "ns": 208821458
+        "ns": 214615542
       },
       {
         "depth": 6,
         "name": "manual",
-        "ns": 326821708
+        "ns": 323007584
       },
       {
         "depth": 4,
         "name": "manual",
-        "ns": 235173209
+        "ns": 236113500
       },
       {
         "depth": 2,
         "name": "dishka",
-        "ns": 387544834
+        "ns": 382254000
       },
       {
         "depth": 8,
         "name": "dishka",
-        "ns": 844426542
+        "ns": 828100125
       },
       {
         "depth": 10,
         "name": "anydi",
-        "ns": 597576833
+        "ns": 598119416
       },
       {
         "depth": 10,
         "name": "dishka",
-        "ns": 988798375
+        "ns": 968194750
       },
       {
         "depth": 1,
         "name": "anydi",
-        "ns": 151748833
+        "ns": 156986042
       },
       {
         "depth": 1,
         "name": "dishka",
-        "ns": 302939709
+        "ns": 297487125
       },
       {
         "depth": 10,
         "name": "manual",
-        "ns": 530864917
+        "ns": 525290417
       },
       {
         "depth": 6,
         "name": "anydi",
-        "ns": 408137375
+        "ns": 411933667
       },
       {
         "depth": 2,
         "name": "manual",
-        "ns": 128830458
+        "ns": 128646208
       },
       {
         "depth": 8,
         "name": "manual",
-        "ns": 421471000
+        "ns": 418341500
       },
       {
         "depth": 4,
         "name": "anydi",
-        "ns": 304844000
+        "ns": 309117208
       },
       {
         "depth": 8,
         "name": "anydi",
-        "ns": 505982292
+        "ns": 505260541
       },
       {
         "depth": 1,
         "name": "manual",
-        "ns": 78201167
+        "ns": 79330958
       },
       {
         "depth": 6,
         "name": "dishka",
-        "ns": 700650166
+        "ns": 694961541
       },
       {
         "depth": 4,
         "name": "dishka",
-        "ns": 548657125
+        "ns": 534894334
       }
     ],
     [
       {
         "depth": 2,
         "name": "anydi",
-        "ns": 210796125
+        "ns": 213829375
       },
       {
         "depth": 1,
         "name": "anydi",
-        "ns": 153082417
+        "ns": 157124250
       },
       {
         "depth": 6,
         "name": "dishka",
-        "ns": 701410625
+        "ns": 700258208
       },
       {
         "depth": 2,
         "name": "manual",
-        "ns": 129334792
+        "ns": 126615083
       },
       {
         "depth": 8,
         "name": "manual",
-        "ns": 427887208
+        "ns": 418813792
       },
       {
         "depth": 8,
         "name": "anydi",
-        "ns": 506738292
+        "ns": 506003500
       },
       {
         "depth": 4,
         "name": "manual",
-        "ns": 238493834
+        "ns": 236022500
       },
       {
         "depth": 10,
         "name": "anydi",
-        "ns": 592330416
+        "ns": 600987083
       },
       {
         "depth": 2,
         "name": "dishka",
-        "ns": 384077584
+        "ns": 382108542
       },
       {
         "depth": 4,
         "name": "anydi",
-        "ns": 301385541
+        "ns": 306920416
       },
       {
         "depth": 6,
         "name": "manual",
-        "ns": 323809667
+        "ns": 323212500
       },
       {
         "depth": 6,
         "name": "anydi",
-        "ns": 406418458
+        "ns": 408547291
       },
       {
         "depth": 10,
         "name": "dishka",
-        "ns": 977215084
+        "ns": 966818167
       },
       {
         "depth": 8,
         "name": "dishka",
-        "ns": 835067709
+        "ns": 824080375
       },
       {
         "depth": 1,
         "name": "manual",
-        "ns": 77921834
+        "ns": 78117958
       },
       {
         "depth": 4,
         "name": "dishka",
-        "ns": 528251417
+        "ns": 524201917
       },
       {
         "depth": 10,
         "name": "manual",
-        "ns": 541033292
+        "ns": 538865292
       },
       {
         "depth": 1,
         "name": "dishka",
-        "ns": 303117875
+        "ns": 299813500
       }
     ],
     [
       {
         "depth": 8,
         "name": "dishka",
-        "ns": 843568834
+        "ns": 830951416
       },
       {
         "depth": 1,
         "name": "dishka",
-        "ns": 306013208
+        "ns": 298421458
       },
       {
         "depth": 6,
         "name": "manual",
-        "ns": 354294375
+        "ns": 352807000
       },
       {
         "depth": 10,
         "name": "anydi",
-        "ns": 595612042
+        "ns": 613536834
       },
       {
         "depth": 4,
         "name": "anydi",
-        "ns": 303401750
+        "ns": 308570584
       },
       {
         "depth": 4,
         "name": "manual",
-        "ns": 225141042
+        "ns": 222491792
       },
       {
         "depth": 6,
         "name": "dishka",
-        "ns": 696893375
+        "ns": 700575000
       },
       {
         "depth": 2,
         "name": "manual",
-        "ns": 126798917
+        "ns": 126831417
       },
       {
         "depth": 8,
         "name": "anydi",
-        "ns": 505822916
+        "ns": 504853833
       },
       {
         "depth": 2,
         "name": "dishka",
-        "ns": 397668875
+        "ns": 384604000
       },
       {
         "depth": 10,
         "name": "manual",
-        "ns": 531376708
+        "ns": 527057833
       },
       {
         "depth": 4,
         "name": "dishka",
-        "ns": 545161459
+        "ns": 536418167
       },
       {
         "depth": 1,
         "name": "anydi",
-        "ns": 153038500
+        "ns": 156538208
       },
       {
         "depth": 1,
         "name": "manual",
-        "ns": 78180750
+        "ns": 77688166
       },
       {
         "depth": 10,
         "name": "dishka",
-        "ns": 980627959
+        "ns": 972863709
       },
       {
         "depth": 8,
         "name": "manual",
-        "ns": 421777208
+        "ns": 418374666
       },
       {
         "depth": 2,
         "name": "anydi",
-        "ns": 211197041
+        "ns": 215317125
       },
       {
         "depth": 6,
         "name": "anydi",
-        "ns": 408414292
+        "ns": 412071584
       }
     ],
     [
       {
         "depth": 2,
         "name": "anydi",
-        "ns": 210427500
+        "ns": 217056459
       },
       {
         "depth": 6,
         "name": "manual",
-        "ns": 330011541
+        "ns": 328308250
       },
       {
         "depth": 6,
         "name": "anydi",
-        "ns": 405875292
+        "ns": 410747250
       },
       {
         "depth": 4,
         "name": "manual",
-        "ns": 236794292
+        "ns": 237305083
       },
       {
         "depth": 10,
         "name": "manual",
-        "ns": 527264417
+        "ns": 526314583
       },
       {
         "depth": 2,
         "name": "dishka",
-        "ns": 388370292
+        "ns": 384276000
       },
       {
         "depth": 10,
         "name": "dishka",
-        "ns": 973025708
+        "ns": 972545042
       },
       {
         "depth": 4,
         "name": "dishka",
-        "ns": 568729666
+        "ns": 528602625
       },
       {
         "depth": 8,
         "name": "anydi",
-        "ns": 511530917
+        "ns": 521846000
       },
       {
         "depth": 8,
         "name": "dishka",
-        "ns": 834473583
+        "ns": 829925625
       },
       {
         "depth": 1,
         "name": "anydi",
-        "ns": 151088000
+        "ns": 156294000
       },
       {
         "depth": 1,
         "name": "manual",
-        "ns": 78570375
+        "ns": 78278583
       },
       {
         "depth": 10,
         "name": "anydi",
-        "ns": 602169666
+        "ns": 613149833
       },
       {
         "depth": 2,
         "name": "manual",
-        "ns": 128006500
+        "ns": 127170083
       },
       {
         "depth": 1,
         "name": "dishka",
-        "ns": 304866875
+        "ns": 300115333
       },
       {
         "depth": 8,
         "name": "manual",
-        "ns": 427849292
+        "ns": 420596833
       },
       {
         "depth": 6,
         "name": "dishka",
-        "ns": 692172875
+        "ns": 690446334
       },
       {
         "depth": 4,
         "name": "anydi",
-        "ns": 306120125
+        "ns": 310493667
       }
     ],
     [
       {
         "depth": 6,
         "name": "dishka",
-        "ns": 693235166
+        "ns": 718680417
       },
       {
         "depth": 6,
         "name": "manual",
-        "ns": 327423167
+        "ns": 336167917
       },
       {
         "depth": 1,
         "name": "manual",
-        "ns": 79976042
+        "ns": 78310292
       },
       {
         "depth": 10,
         "name": "anydi",
-        "ns": 598706084
+        "ns": 598879167
       },
       {
         "depth": 1,
         "name": "dishka",
-        "ns": 307454042
+        "ns": 303774000
       },
       {
         "depth": 10,
         "name": "manual",
-        "ns": 525642833
+        "ns": 530174625
       },
       {
         "depth": 6,
         "name": "anydi",
-        "ns": 407111709
+        "ns": 416319000
       },
       {
         "depth": 2,
         "name": "manual",
-        "ns": 127194250
+        "ns": 128766167
       },
       {
         "depth": 2,
         "name": "dishka",
-        "ns": 381455583
+        "ns": 382287084
       },
       {
         "depth": 10,
         "name": "dishka",
-        "ns": 969778166
+        "ns": 969199875
       },
       {
         "depth": 8,
         "name": "dishka",
-        "ns": 851890542
+        "ns": 831420458
       },
       {
         "depth": 4,
         "name": "manual",
-        "ns": 235122959
+        "ns": 223578083
       },
       {
         "depth": 4,
         "name": "anydi",
-        "ns": 309063916
+        "ns": 310104542
       },
       {
         "depth": 4,
         "name": "dishka",
-        "ns": 542919916
+        "ns": 526845750
       },
       {
         "depth": 2,
         "name": "anydi",
-        "ns": 214856250
+        "ns": 214959083
       },
       {
         "depth": 1,
         "name": "anydi",
-        "ns": 155927375
+        "ns": 156542333
       },
       {
         "depth": 8,
         "name": "anydi",
-        "ns": 521253167
+        "ns": 521772500
       },
       {
         "depth": 8,
         "name": "manual",
-        "ns": 426682709
+        "ns": 435468917
       }
     ],
     [
       {
         "depth": 6,
         "name": "anydi",
-        "ns": 412551500
+        "ns": 419605459
       },
       {
         "depth": 2,
         "name": "dishka",
-        "ns": 386495500
+        "ns": 383943583
       },
       {
         "depth": 10,
         "name": "anydi",
-        "ns": 598724583
+        "ns": 604263500
       },
       {
         "depth": 10,
         "name": "dishka",
-        "ns": 981234792
+        "ns": 967920875
       },
       {
         "depth": 6,
         "name": "manual",
-        "ns": 328057333
+        "ns": 327315292
       },
       {
         "depth": 1,
         "name": "manual",
-        "ns": 78265708
+        "ns": 78323167
       },
       {
         "depth": 10,
         "name": "manual",
-        "ns": 531378500
+        "ns": 533110583
       },
       {
         "depth": 8,
         "name": "dishka",
-        "ns": 842285375
+        "ns": 828099000
       },
       {
         "depth": 2,
         "name": "manual",
-        "ns": 131173667
+        "ns": 127747917
       },
       {
         "depth": 4,
         "name": "manual",
-        "ns": 226500333
+        "ns": 226347541
       },
       {
         "depth": 6,
         "name": "dishka",
-        "ns": 688308084
+        "ns": 691629625
       },
       {
         "depth": 8,
         "name": "anydi",
-        "ns": 508418208
+        "ns": 507911833
       },
       {
         "depth": 8,
         "name": "manual",
-        "ns": 435339667
+        "ns": 420696125
       },
       {
         "depth": 4,
         "name": "anydi",
-        "ns": 302558125
+        "ns": 311075750
       },
       {
         "depth": 1,
         "name": "anydi",
-        "ns": 150318458
+        "ns": 156525917
       },
       {
         "depth": 4,
         "name": "dishka",
-        "ns": 540166250
+        "ns": 538384209
       },
       {
         "depth": 1,
         "name": "dishka",
-        "ns": 298562500
+        "ns": 300386583
       },
       {
         "depth": 2,
         "name": "anydi",
-        "ns": 208876250
+        "ns": 215529333
       }
     ],
     [
       {
         "depth": 8,
         "name": "dishka",
-        "ns": 829040208
+        "ns": 832078333
       },
       {
         "depth": 8,
         "name": "manual",
-        "ns": 417984750
+        "ns": 419231500
       },
       {
         "depth": 4,
         "name": "anydi",
-        "ns": 302937041
+        "ns": 309425750
       },
       {
         "depth": 10,
         "name": "dishka",
-        "ns": 968977667
+        "ns": 983575416
       },
       {
         "depth": 4,
         "name": "manual",
-        "ns": 237785458
+        "ns": 240945458
       },
       {
         "depth": 1,
         "name": "manual",
-        "ns": 77848208
+        "ns": 79596125
       },
       {
         "depth": 4,
         "name": "dishka",
-        "ns": 533865375
+        "ns": 536065166
       },
       {
         "depth": 2,
         "name": "manual",
-        "ns": 126729208
+        "ns": 128597292
       },
       {
         "depth": 6,
         "name": "manual",
-        "ns": 322387875
+        "ns": 325126625
       },
       {
         "depth": 2,
         "name": "anydi",
-        "ns": 207343042
+        "ns": 216218458
       },
       {
         "depth": 6,
         "name": "anydi",
-        "ns": 403949375
+        "ns": 407978625
       },
       {
         "depth": 6,
         "name": "dishka",
-        "ns": 692007042
+        "ns": 684983750
       },
       {
         "depth": 10,
         "name": "manual",
-        "ns": 522421916
+        "ns": 539527125
       },
       {
         "depth": 8,
         "name": "anydi",
-        "ns": 498468291
+        "ns": 519830041
       },
       {
         "depth": 2,
         "name": "dishka",
-        "ns": 391301125
+        "ns": 379579250
       },
       {
         "depth": 10,
         "name": "anydi",
-        "ns": 599472459
+        "ns": 611986875
       },
       {
         "depth": 1,
         "name": "dishka",
-        "ns": 299028375
+        "ns": 299964792
       },
       {
         "depth": 1,
         "name": "anydi",
-        "ns": 150031583
+        "ns": 155969167
       }
     ],
     [
       {
         "depth": 4,
         "name": "dishka",
-        "ns": 541352250
+        "ns": 527439167
       },
       {
         "depth": 2,
         "name": "manual",
-        "ns": 129445541
+        "ns": 127815834
       },
       {
         "depth": 4,
         "name": "manual",
-        "ns": 240225375
+        "ns": 234624541
       },
       {
         "depth": 2,
         "name": "dishka",
-        "ns": 385441583
+        "ns": 381444916
       },
       {
         "depth": 10,
         "name": "manual",
-        "ns": 530445292
+        "ns": 525260958
       },
       {
         "depth": 10,
         "name": "anydi",
-        "ns": 601307166
+        "ns": 616846375
       },
       {
         "depth": 1,
         "name": "dishka",
-        "ns": 303656500
+        "ns": 299066250
       },
       {
         "depth": 8,
         "name": "manual",
-        "ns": 423138792
+        "ns": 427222750
       },
       {
         "depth": 1,
         "name": "manual",
-        "ns": 79079208
+        "ns": 77981458
       },
       {
         "depth": 1,
         "name": "anydi",
-        "ns": 153550000
+        "ns": 155833125
       },
       {
         "depth": 8,
         "name": "anydi",
-        "ns": 506588333
+        "ns": 511241042
       },
       {
         "depth": 6,
         "name": "anydi",
-        "ns": 408277416
+        "ns": 411277667
       },
       {
         "depth": 10,
         "name": "dishka",
-        "ns": 975057583
+        "ns": 983120292
       },
       {
         "depth": 6,
         "name": "manual",
-        "ns": 326901041
+        "ns": 327525875
       },
       {
         "depth": 8,
         "name": "dishka",
-        "ns": 830644333
+        "ns": 831129834
       },
       {
         "depth": 6,
         "name": "dishka",
-        "ns": 690864459
+        "ns": 687788041
       },
       {
         "depth": 2,
         "name": "anydi",
-        "ns": 210046458
+        "ns": 214555542
       },
       {
         "depth": 4,
         "name": "anydi",
-        "ns": 302571625
+        "ns": 308717791
       }
     ],
     [
       {
         "depth": 8,
         "name": "manual",
-        "ns": 418862167
+        "ns": 423485708
       },
       {
         "depth": 10,
         "name": "manual",
-        "ns": 525335333
+        "ns": 528993625
       },
       {
         "depth": 2,
         "name": "dishka",
-        "ns": 392305334
+        "ns": 391072125
       },
       {
         "depth": 10,
         "name": "anydi",
-        "ns": 603908708
+        "ns": 601524792
       },
       {
         "depth": 4,
         "name": "dishka",
-        "ns": 548820833
+        "ns": 533224208
       },
       {
         "depth": 8,
         "name": "dishka",
-        "ns": 841546334
+        "ns": 833754000
       },
       {
         "depth": 2,
         "name": "anydi",
-        "ns": 211384708
+        "ns": 216398875
       },
       {
         "depth": 8,
         "name": "anydi",
-        "ns": 502725708
+        "ns": 507197375
       },
       {
         "depth": 1,
         "name": "manual",
-        "ns": 78873209
+        "ns": 78397375
       },
       {
         "depth": 6,
         "name": "anydi",
-        "ns": 407625542
+        "ns": 414650084
       },
       {
         "depth": 1,
         "name": "anydi",
-        "ns": 152015041
+        "ns": 157401250
       },
       {
         "depth": 1,
         "name": "dishka",
-        "ns": 303975250
+        "ns": 302027500
       },
       {
         "depth": 10,
         "name": "dishka",
-        "ns": 1004718250
+        "ns": 975665834
       },
       {
         "depth": 4,
         "name": "manual",
-        "ns": 224626333
+        "ns": 237331000
       },
       {
         "depth": 6,
         "name": "dishka",
-        "ns": 687973292
+        "ns": 690233416
       },
       {
         "depth": 2,
         "name": "manual",
-        "ns": 127762209
+        "ns": 127694000
       },
       {
         "depth": 6,
         "name": "manual",
-        "ns": 324904667
+        "ns": 337996958
       },
       {
         "depth": 4,
         "name": "anydi",
-        "ns": 302130791
+        "ns": 311117750
       }
     ],
     [
       {
         "depth": 2,
         "name": "anydi",
-        "ns": 208231083
+        "ns": 217884042
       },
       {
         "depth": 6,
         "name": "manual",
-        "ns": 323584334
+        "ns": 326695792
       },
       {
         "depth": 4,
         "name": "manual",
-        "ns": 233262542
+        "ns": 237699709
       },
       {
         "depth": 2,
         "name": "dishka",
-        "ns": 380244667
+        "ns": 383514042
       },
       {
         "depth": 8,
         "name": "dishka",
-        "ns": 831416125
+        "ns": 837845042
       },
       {
         "depth": 10,
         "name": "anydi",
-        "ns": 592790959
+        "ns": 602431833
       },
       {
         "depth": 10,
         "name": "dishka",
-        "ns": 972449250
+        "ns": 971791292
       },
       {
         "depth": 1,
         "name": "anydi",
-        "ns": 155056500
+        "ns": 156029917
       },
       {
         "depth": 1,
         "name": "dishka",
-        "ns": 309788208
+        "ns": 300534083
       },
       {
         "depth": 10,
         "name": "manual",
-        "ns": 842614125
+        "ns": 527780167
       },
       {
         "depth": 6,
         "name": "anydi",
-        "ns": 414398959
+        "ns": 414027625
       },
       {
         "depth": 2,
         "name": "manual",
-        "ns": 128546167
+        "ns": 128808792
       },
       {
         "depth": 8,
         "name": "manual",
-        "ns": 419858375
+        "ns": 420494291
       },
       {
         "depth": 4,
         "name": "anydi",
-        "ns": 303273042
+        "ns": 312259958
       },
       {
         "depth": 8,
         "name": "anydi",
-        "ns": 499977041
+        "ns": 510190625
       },
       {
         "depth": 1,
         "name": "manual",
-        "ns": 77900042
+        "ns": 78721834
       },
       {
         "depth": 6,
         "name": "dishka",
-        "ns": 685330542
+        "ns": 695500208
       },
       {
         "depth": 4,
         "name": "dishka",
-        "ns": 541687292
+        "ns": 540140334
       }
     ],
     [
       {
         "depth": 2,
         "name": "anydi",
-        "ns": 208409083
+        "ns": 216007833
       },
       {
         "depth": 1,
         "name": "anydi",
-        "ns": 150227791
+        "ns": 158058041
       },
       {
         "depth": 6,
         "name": "dishka",
-        "ns": 692583875
+        "ns": 698981292
       },
       {
         "depth": 2,
         "name": "manual",
-        "ns": 126251708
+        "ns": 128724791
       },
       {
         "depth": 8,
         "name": "manual",
-        "ns": 416866250
+        "ns": 419336208
       },
       {
         "depth": 8,
         "name": "anydi",
-        "ns": 501577666
+        "ns": 518399250
       },
       {
         "depth": 4,
         "name": "manual",
-        "ns": 236558542
+        "ns": 238213375
       },
       {
         "depth": 10,
         "name": "anydi",
-        "ns": 592572500
+        "ns": 599729125
       },
       {
         "depth": 2,
         "name": "dishka",
-        "ns": 382650042
+        "ns": 380938584
       },
       {
         "depth": 4,
         "name": "anydi",
-        "ns": 299634542
+        "ns": 308830250
       },
       {
         "depth": 6,
         "name": "manual",
-        "ns": 321620958
+        "ns": 324531625
       },
       {
         "depth": 6,
         "name": "anydi",
-        "ns": 406698584
+        "ns": 409973458
       },
       {
         "depth": 10,
         "name": "dishka",
-        "ns": 969815041
+        "ns": 968825250
       },
       {
         "depth": 8,
         "name": "dishka",
-        "ns": 839210791
+        "ns": 825173000
       },
       {
         "depth": 1,
         "name": "manual",
-        "ns": 77774458
+        "ns": 79003125
       },
       {
         "depth": 4,
         "name": "dishka",
-        "ns": 532570625
+        "ns": 525079166
       },
       {
         "depth": 10,
         "name": "manual",
-        "ns": 537687542
+        "ns": 539161583
       },
       {
         "depth": 1,
         "name": "dishka",
-        "ns": 300645292
+        "ns": 301117708
       }
     ],
     [
       {
         "depth": 8,
         "name": "dishka",
-        "ns": 838174666
+        "ns": 832099334
       },
       {
         "depth": 1,
         "name": "dishka",
-        "ns": 306720708
+        "ns": 298179792
       },
       {
         "depth": 6,
         "name": "manual",
-        "ns": 346987125
+        "ns": 352031959
       },
       {
         "depth": 10,
         "name": "anydi",
-        "ns": 608811792
+        "ns": 639350459
       },
       {
         "depth": 4,
         "name": "anydi",
-        "ns": 302654125
+        "ns": 309320625
       },
       {
         "depth": 4,
         "name": "manual",
-        "ns": 222426625
+        "ns": 236127500
       },
       {
         "depth": 6,
         "name": "dishka",
-        "ns": 688127792
+        "ns": 694111791
       },
       {
         "depth": 2,
         "name": "manual",
-        "ns": 127017458
+        "ns": 129216208
       },
       {
         "depth": 8,
         "name": "anydi",
-        "ns": 521732375
+        "ns": 510942875
       },
       {
         "depth": 2,
         "name": "dishka",
-        "ns": 407231167
+        "ns": 394411541
       },
       {
         "depth": 10,
         "name": "manual",
-        "ns": 524451792
+        "ns": 527863750
       },
       {
         "depth": 4,
         "name": "dishka",
-        "ns": 543023667
+        "ns": 538336541
       },
       {
         "depth": 1,
         "name": "anydi",
-        "ns": 157576875
+        "ns": 156711667
       },
       {
         "depth": 1,
         "name": "manual",
-        "ns": 81379625
+        "ns": 77593084
       },
       {
         "depth": 10,
         "name": "dishka",
-        "ns": 1004890666
+        "ns": 971823000
       },
       {
         "depth": 8,
         "name": "manual",
-        "ns": 418615750
+        "ns": 418506375
       },
       {
         "depth": 2,
         "name": "anydi",
-        "ns": 209861500
+        "ns": 218062209
       },
       {
         "depth": 6,
         "name": "anydi",
-        "ns": 406158042
+        "ns": 417829750
       }
     ],
     [
       {
         "depth": 2,
         "name": "anydi",
-        "ns": 209795458
+        "ns": 215650208
       },
       {
         "depth": 6,
         "name": "manual",
-        "ns": 332351375
+        "ns": 325397167
       },
       {
         "depth": 6,
         "name": "anydi",
-        "ns": 411697833
+        "ns": 411582083
       },
       {
         "depth": 4,
         "name": "manual",
-        "ns": 236428458
+        "ns": 236804000
       },
       {
         "depth": 10,
         "name": "manual",
-        "ns": 523901625
+        "ns": 526202083
       },
       {
         "depth": 2,
         "name": "dishka",
-        "ns": 384068708
+        "ns": 386019291
       },
       {
         "depth": 10,
         "name": "dishka",
-        "ns": 971915666
+        "ns": 973428583
       },
       {
         "depth": 4,
         "name": "dishka",
-        "ns": 536805750
+        "ns": 528220208
       },
       {
         "depth": 8,
         "name": "anydi",
-        "ns": 502438125
+        "ns": 522852125
       },
       {
         "depth": 8,
         "name": "dishka",
-        "ns": 833131833
+        "ns": 834769000
       },
       {
         "depth": 1,
         "name": "anydi",
-        "ns": 151208125
+        "ns": 156863792
       },
       {
         "depth": 1,
         "name": "manual",
-        "ns": 77654208
+        "ns": 78487000
       },
       {
         "depth": 10,
         "name": "anydi",
-        "ns": 598303083
+        "ns": 600542916
       },
       {
         "depth": 2,
         "name": "manual",
-        "ns": 128309583
+        "ns": 128252083
       },
       {
         "depth": 1,
         "name": "dishka",
-        "ns": 300144000
+        "ns": 300368459
       },
       {
         "depth": 8,
         "name": "manual",
-        "ns": 417772959
+        "ns": 426253125
       },
       {
         "depth": 6,
         "name": "dishka",
-        "ns": 684673666
+        "ns": 694233000
       },
       {
         "depth": 4,
         "name": "anydi",
-        "ns": 300773667
+        "ns": 311498333
       }
     ]
-  ],
-  "processes_per_series": 9
+  ]
 }

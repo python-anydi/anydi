@@ -41,7 +41,7 @@
     .axis { margin-top: 6px }
   }
 </style>
-<header><strong>AnyDI 0.83.0</strong><small>macOS arm64 · 2026-12-26 10:37 EET</small></header>
+<header><strong>AnyDI 0.83.0</strong><small>macOS arm64 · 2026-12-26 11:43 EET</small></header>
 <h1>Dependency resolution</h1>
 <p>Ten classes · Synchronous calls · Lower time is better</p>
 <p class="note">Times estimate one million operations by multiplying the median time per operation by 1,000,000.
@@ -54,7 +54,7 @@ FastDepends uses functools.cache for singleton lookups and its per-call cache fo
 <p class="note">Dots show medians on a logarithmic scale relative to the fastest framework in each scenario.
 The line through each dot spans the middle 50% of rounds.</p>
 <section>
-  <div class="heading"><h2>Singleton</h2><strong>AnyDI #2/9 (+44.5%)</strong></div>
+  <div class="heading"><h2>Singleton</h2><strong>AnyDI #2/9 (+12.6%)</strong></div>
   <p>One lookup of a cached application.</p>
   <div class="row axis">
     <span>Framework</span>
@@ -65,118 +65,118 @@ The line through each dot spans the middle 50% of rounds.</p>
     <summary class="row ">
       <span>1. Dependency Injector</span>
       <span class="track" aria-hidden="true">
-        <b style="left:2.4211%;width:0.0449%"></b>
+        <b style="left:2.41%;width:0.1157%"></b>
         <i style="left:2.439%"></i>
       </span>
-      <span>0.076 s</span>
+      <span>0.070 s</span>
       <span>1.000×</span>
     </summary>
-    <p>Version 4.49.1 · 9918 rounds ·
-      Median 75.568 ns per operation · Q1–Q3 75.510–75.655 ns</p>
+    <p>Version 4.49.1 · 9910 rounds ·
+      Median 70.344 ns per operation · Q1–Q3 70.257–70.604 ns</p>
   </details>
   <details>
     <summary class="row focus">
       <span>2. AnyDI</span>
       <span class="track" aria-hidden="true">
-        <b style="left:10.9694%;width:0.7346%"></b>
-        <i style="left:11.0771%"></i>
+        <b style="left:5.175%;width:0.2225%"></b>
+        <i style="left:5.2139%"></i>
       </span>
-      <span>0.109 s</span>
-      <span>1.445×</span>
+      <span>0.079 s</span>
+      <span>1.126×</span>
     </summary>
-    <p>Version 0.83.0 · 9597 rounds ·
-      Median 109.209 ns per operation · Q1–Q3 108.709–112.167 ns</p>
+    <p>Version 0.83.0 · 9910 rounds ·
+      Median 79.177 ns per operation · Q1–Q3 79.046–79.799 ns</p>
   </details>
   <details>
     <summary class="row ">
       <span>3. Inject</span>
       <span class="track" aria-hidden="true">
-        <b style="left:16.0578%;width:0.2877%"></b>
-        <i style="left:16.1011%"></i>
+        <b style="left:17.5786%;width:0.3615%"></b>
+        <i style="left:17.6296%"></i>
       </span>
-      <span>0.135 s</span>
-      <span>1.790×</span>
+      <span>0.134 s</span>
+      <span>1.911×</span>
     </summary>
-    <p>Version 5.6.0 · 7715 rounds ·
-      Median 135.291 ns per operation · Q1–Q3 135.042–136.708 ns</p>
+    <p>Version 5.6.0 · 7740 rounds ·
+      Median 134.417 ns per operation · Q1–Q3 134.125–136.208 ns</p>
   </details>
   <details>
     <summary class="row ">
       <span>4. Lagom</span>
       <span class="track" aria-hidden="true">
-        <b style="left:17.126%;width:0.2204%"></b>
-        <i style="left:17.1537%"></i>
+        <b style="left:19.0542%;width:0.0615%"></b>
+        <i style="left:19.0747%"></i>
       </span>
-      <span>0.142 s</span>
-      <span>1.872×</span>
+      <span>0.143 s</span>
+      <span>2.032×</span>
     </summary>
-    <p>Version 2.7.7 · 7347 rounds ·
-      Median 141.500 ns per operation · Q1–Q3 141.333–142.667 ns</p>
+    <p>Version 2.7.7 · 7264 rounds ·
+      Median 142.958 ns per operation · Q1–Q3 142.833–143.208 ns</p>
   </details>
   <details>
     <summary class="row ">
       <span>5. Kink</span>
       <span class="track" aria-hidden="true">
-        <b style="left:23.2189%;width:0.1118%"></b>
-        <i style="left:23.2721%"></i>
+        <b style="left:24.8087%;width:0.3137%"></b>
+        <i style="left:24.8622%"></i>
       </span>
-      <span>0.184 s</span>
-      <span>2.430×</span>
+      <span>0.183 s</span>
+      <span>2.601×</span>
     </summary>
-    <p>Version 0.9.0 · 5603 rounds ·
-      Median 183.666 ns per operation · Q1–Q3 183.250–184.125 ns</p>
+    <p>Version 0.9.0 · 5638 rounds ·
+      Median 182.959 ns per operation · Q1–Q3 182.542–185.000 ns</p>
   </details>
   <details>
     <summary class="row ">
       <span>6. Dishka</span>
       <span class="track" aria-hidden="true">
-        <b style="left:33.0449%;width:0.2304%"></b>
-        <i style="left:33.0799%"></i>
+        <b style="left:35.1738%;width:0.2294%"></b>
+        <i style="left:35.2253%"></i>
       </span>
-      <span>0.279 s</span>
-      <span>3.692×</span>
+      <span>0.285 s</span>
+      <span>4.046×</span>
     </summary>
-    <p>Version 1.10.1 · 3662 rounds ·
-      Median 279.000 ns per operation · Q1–Q3 278.584–281.333 ns</p>
+    <p>Version 1.10.1 · 3593 rounds ·
+      Median 284.583 ns per operation · Q1–Q3 283.959–286.750 ns</p>
   </details>
   <details>
     <summary class="row ">
       <span>7. Rodi</span>
       <span class="track" aria-hidden="true">
-        <b style="left:33.7329%;width:0.2811%"></b>
-        <i style="left:33.7941%"></i>
+        <b style="left:35.376%;width:0.2376%"></b>
+        <i style="left:35.4202%"></i>
       </span>
-      <span>0.288 s</span>
-      <span>3.806×</span>
+      <span>0.287 s</span>
+      <span>4.079×</span>
     </summary>
-    <p>Version 2.1.0 · 3570 rounds ·
-      Median 287.625 ns per operation · Q1–Q3 286.875–290.334 ns</p>
+    <p>Version 2.1.0 · 3584 rounds ·
+      Median 286.958 ns per operation · Q1–Q3 286.417–289.333 ns</p>
   </details>
   <details>
     <summary class="row ">
       <span>8. Injector</span>
       <span class="track" aria-hidden="true">
-        <b style="left:63.6906%;width:0.349%"></b>
-        <i style="left:63.8515%"></i>
+        <b style="left:65.2759%;width:0.3786%"></b>
+        <i style="left:65.4374%"></i>
       </span>
-      <span>1.036 s</span>
-      <span>13.707×</span>
+      <span>1.032 s</span>
+      <span>14.666×</span>
     </summary>
-    <p>Version 0.24.0 · 9881 rounds ·
-      Median 1035.830 ns per operation · Q1–Q3 1028.750–1044.170 ns</p>
+    <p>Version 0.24.0 · 9922 rounds ·
+      Median 1031.660 ns per operation · Q1–Q3 1024.580–1041.250 ns</p>
   </details>
   <details>
     <summary class="row ">
       <span>9. FastDepends</span>
       <span class="track" aria-hidden="true">
-        <b style="left:86.6743%;width:0.2061%"></b>
-        <i style="left:86.7633%"></i>
+        <b style="left:88.73%;width:1.1231%"></b>
+        <i style="left:89.2335%"></i>
       </span>
-      <span>2.751 s</span>
-      <span>36.402×</span>
+      <span>2.845 s</span>
+      <span>40.444×</span>
     </summary>
-    <p>Version 3.0.8 · 3685 rounds ·
-      Median 2750.830 ns per operation · Q1–Q3 2740.410–2764.590 ns</p>
+    <p>Version 3.0.8 · 3659 rounds ·
+      Median 2845.000 ns per operation · Q1–Q3 2784.580–2921.147 ns</p>
   </details>
 </section>
 <section>
@@ -191,122 +191,122 @@ The line through each dot spans the middle 50% of rounds.</p>
     <summary class="row focus">
       <span>1. AnyDI</span>
       <span class="track" aria-hidden="true">
-        <b style="left:1.8331%;width:0.0293%"></b>
+        <b style="left:1.8111%;width:0.0659%"></b>
         <i style="left:1.8405%"></i>
       </span>
-      <span>0.601 s</span>
+      <span>0.603 s</span>
       <span>1.000×</span>
     </summary>
-    <p>Version 0.83.0 · 9996 rounds ·
-      Median 600.802 ns per operation · Q1–Q3 600.551–601.545 ns</p>
+    <p>Version 0.83.0 · 9980 rounds ·
+      Median 602.796 ns per operation · Q1–Q3 601.796–604.042 ns</p>
   </details>
   <details>
     <summary class="row ">
       <span>2. Dishka</span>
       <span class="track" aria-hidden="true">
-        <b style="left:10.3046%;width:0.153%"></b>
-        <i style="left:10.334%"></i>
+        <b style="left:10.2093%;width:0.0733%"></b>
+        <i style="left:10.2387%"></i>
       </span>
-      <span>0.971 s</span>
-      <span>1.616×</span>
+      <span>0.969 s</span>
+      <span>1.607×</span>
     </summary>
-    <p>Version 1.10.1 · 9976 rounds ·
-      Median 970.760 ns per operation · Q1–Q3 969.144–977.558 ns</p>
+    <p>Version 1.10.1 · 9984 rounds ·
+      Median 968.750 ns per operation · Q1–Q3 967.144–971.154 ns</p>
   </details>
   <details>
     <summary class="row ">
       <span>3. Kink</span>
       <span class="track" aria-hidden="true">
-        <b style="left:17.0718%;width:0.3496%"></b>
-        <i style="left:17.0977%"></i>
+        <b style="left:16.5768%;width:0.0585%"></b>
+        <i style="left:16.5981%"></i>
       </span>
-      <span>1.423 s</span>
-      <span>2.368×</span>
+      <span>1.387 s</span>
+      <span>2.302×</span>
     </summary>
-    <p>Version 0.9.0 · 7059 rounds ·
-      Median 1422.500 ns per operation · Q1–Q3 1420.420–1448.750 ns</p>
+    <p>Version 0.9.0 · 7236 rounds ·
+      Median 1387.500 ns per operation · Q1–Q3 1385.830–1390.420 ns</p>
   </details>
   <details>
     <summary class="row ">
       <span>4. Inject</span>
       <span class="track" aria-hidden="true">
-        <b style="left:17.5836%;width:0.1106%"></b>
-        <i style="left:17.6239%"></i>
+        <b style="left:17.199%;width:0.0771%"></b>
+        <i style="left:17.2299%"></i>
       </span>
-      <span>1.465 s</span>
-      <span>2.439×</span>
+      <span>1.438 s</span>
+      <span>2.385×</span>
     </summary>
-    <p>Version 5.6.0 · 6879 rounds ·
-      Median 1465.420 ns per operation · Q1–Q3 1462.080–1471.250 ns</p>
+    <p>Version 5.6.0 · 7014 rounds ·
+      Median 1437.920 ns per operation · Q1–Q3 1435.410–1441.670 ns</p>
   </details>
   <details>
     <summary class="row ">
       <span>5. Rodi</span>
       <span class="track" aria-hidden="true">
-        <b style="left:22.5559%;width:0.0684%"></b>
-        <i style="left:22.575%"></i>
+        <b style="left:22.6263%;width:0.1918%"></b>
+        <i style="left:22.6565%"></i>
       </span>
-      <span>1.938 s</span>
-      <span>3.226×</span>
+      <span>1.954 s</span>
+      <span>3.241×</span>
     </summary>
-    <p>Version 2.1.0 · 5185 rounds ·
-      Median 1938.340 ns per operation · Q1–Q3 1936.250–1943.750 ns</p>
+    <p>Version 2.1.0 · 5144 rounds ·
+      Median 1953.750 ns per operation · Q1–Q3 1950.420–1971.670 ns</p>
   </details>
   <details>
     <summary class="row ">
       <span>6. Dependency Injector</span>
       <span class="track" aria-hidden="true">
-        <b style="left:31.3753%;width:0.1567%"></b>
-        <i style="left:31.3938%"></i>
+        <b style="left:31.1935%;width:0.4152%"></b>
+        <i style="left:31.2215%"></i>
       </span>
-      <span>3.190 s</span>
-      <span>5.310×</span>
+      <span>3.170 s</span>
+      <span>5.258×</span>
     </summary>
-    <p>Version 4.49.1 · 3145 rounds ·
-      Median 3190.000 ns per operation · Q1–Q3 3186.670–3215.000 ns</p>
+    <p>Version 4.49.1 · 3165 rounds ·
+      Median 3169.580 ns per operation · Q1–Q3 3164.580–3239.685 ns</p>
   </details>
   <details>
     <summary class="row ">
       <span>7. Lagom</span>
       <span class="track" aria-hidden="true">
-        <b style="left:55.7513%;width:0.1685%"></b>
-        <i style="left:55.8211%"></i>
+        <b style="left:55.4396%;width:0.1417%"></b>
+        <i style="left:55.4988%"></i>
       </span>
-      <span>12.679 s</span>
-      <span>21.104×</span>
+      <span>12.492 s</span>
+      <span>20.723×</span>
     </summary>
-    <p>Version 2.7.7 · 7982 rounds ·
-      Median 12679.100 ns per operation · Q1–Q3 12629.200–12750.000 ns</p>
+    <p>Version 2.7.7 · 8054 rounds ·
+      Median 12491.700 ns per operation · Q1–Q3 12450.000–12550.001 ns</p>
   </details>
   <details>
     <summary class="row ">
       <span>8. FastDepends</span>
       <span class="track" aria-hidden="true">
-        <b style="left:56.7062%;width:0.2199%"></b>
-        <i style="left:56.7835%"></i>
+        <b style="left:56.7578%;width:0.2077%"></b>
+        <i style="left:56.8401%"></i>
       </span>
-      <span>13.388 s</span>
-      <span>22.283×</span>
+      <span>13.475 s</span>
+      <span>22.354×</span>
     </summary>
-    <p>Version 3.0.8 · 7600 rounds ·
-      Median 13387.500 ns per operation · Q1–Q3 13329.199–13495.801 ns</p>
+    <p>Version 3.0.8 · 7526 rounds ·
+      Median 13474.999 ns per operation · Q1–Q3 13412.500–13570.799 ns</p>
   </details>
   <details>
     <summary class="row ">
       <span>9. Injector</span>
       <span class="track" aria-hidden="true">
-        <b style="left:93.3826%;width:0.2767%"></b>
-        <i style="left:93.5008%"></i>
+        <b style="left:93.3657%;width:0.8618%"></b>
+        <i style="left:93.7304%"></i>
       </span>
-      <span>106.542 s</span>
-      <span>177.333×</span>
+      <span>108.291 s</span>
+      <span>179.648×</span>
     </summary>
-    <p>Version 0.24.0 · 8936 rounds ·
-      Median 106541.993 ns per operation · Q1–Q3 105833.009–107500.004 ns</p>
+    <p>Version 0.24.0 · 9020 rounds ·
+      Median 108291.002 ns per operation · Q1–Q3 106082.996–111375.004 ns</p>
   </details>
 </section>
 <section>
-  <div class="heading"><h2>Scoped</h2><strong>AnyDI #2/9 (+0.9%)</strong></div>
+  <div class="heading"><h2>Scoped</h2><strong>AnyDI #2/9 (+1.9%)</strong></div>
   <p>Open a scope, resolve the application twice and close the scope.</p>
   <div class="row axis">
     <span>Framework</span>
@@ -317,120 +317,119 @@ The line through each dot spans the middle 50% of rounds.</p>
     <summary class="row ">
       <span>1. Dishka</span>
       <span class="track" aria-hidden="true">
-        <b style="left:2.3683%;width:0.2204%"></b>
+        <b style="left:2.3349%;width:0.2312%"></b>
         <i style="left:2.439%"></i>
       </span>
-      <span>2.081 s</span>
+      <span>2.071 s</span>
       <span>1.000×</span>
     </summary>
-    <p>Version 1.10.1 · 4852 rounds ·
-      Median 2.081 µs per operation · Q1–Q3 2.075–2.094 µs</p>
+    <p>Version 1.10.1 · 4891 rounds ·
+      Median 2.071 µs per operation · Q1–Q3 2.062–2.082 µs</p>
   </details>
   <details>
     <summary class="row focus">
       <span>2. AnyDI</span>
       <span class="track" aria-hidden="true">
-        <b style="left:2.5701%;width:0.1745%"></b>
-        <i style="left:2.6401%"></i>
+        <b style="left:2.8274%;width:0.1757%"></b>
+        <i style="left:2.8877%"></i>
       </span>
-      <span>2.099 s</span>
-      <span>1.009×</span>
+      <span>2.111 s</span>
+      <span>1.019×</span>
     </summary>
-    <p>Version 0.83.0 · 4812 rounds ·
-      Median 2.099 µs per operation · Q1–Q3 2.093–2.108 µs</p>
+    <p>Version 0.83.0 · 4775 rounds ·
+      Median 2.111 µs per operation · Q1–Q3 2.106–2.122 µs</p>
   </details>
   <details>
     <summary class="row ">
       <span>3. Rodi</span>
       <span class="track" aria-hidden="true">
-        <b style="left:9.1746%;width:0.2071%"></b>
-        <i style="left:9.252%"></i>
+        <b style="left:9.2794%;width:0.2177%"></b>
+        <i style="left:9.3534%"></i>
       </span>
-      <span>2.782 s</span>
-      <span>1.337×</span>
+      <span>2.781 s</span>
+      <span>1.343×</span>
     </summary>
-    <p>Version 2.1.0 · 3631 rounds ·
-      Median 2.782 µs per operation · Q1–Q3 2.773–2.797 µs</p>
+    <p>Version 2.1.0 · 3586 rounds ·
+      Median 2.781 µs per operation · Q1–Q3 2.773–2.798 µs</p>
   </details>
   <details>
     <summary class="row ">
       <span>4. Inject</span>
       <span class="track" aria-hidden="true">
-        <b style="left:10.693%;width:0.1843%"></b>
-        <i style="left:10.7688%"></i>
+        <b style="left:10.9364%;width:0.2028%"></b>
+        <i style="left:10.9791%"></i>
       </span>
-      <span>2.968 s</span>
-      <span>1.426×</span>
+      <span>2.981 s</span>
+      <span>1.439×</span>
     </summary>
-    <p>Version 5.6.0 · 3395 rounds ·
-      Median 2.968 µs per operation · Q1–Q3 2.958–2.982 µs</p>
+    <p>Version 5.6.0 · 3377 rounds ·
+      Median 2.981 µs per operation · Q1–Q3 2.975–3.001 µs</p>
   </details>
   <details>
     <summary class="row ">
       <span>5. Kink</span>
       <span class="track" aria-hidden="true">
-        <b style="left:14.1205%;width:0.728%"></b>
-        <i style="left:14.5196%"></i>
+        <b style="left:14.1029%;width:0.2143%"></b>
+        <i style="left:14.146%"></i>
       </span>
-      <span>3.483 s</span>
-      <span>1.674×</span>
+      <span>3.412 s</span>
+      <span>1.647×</span>
     </summary>
-    <p>Version 0.9.0 · 2935 rounds ·
-      Median 3.483 µs per operation · Q1–Q3 3.424–3.532 µs</p>
+    <p>Version 0.9.0 · 2970 rounds ·
+      Median 3.412 µs per operation · Q1–Q3 3.405–3.437 µs</p>
   </details>
   <details>
     <summary class="row ">
       <span>6. FastDepends</span>
       <span class="track" aria-hidden="true">
-        <b style="left:50.2656%;width:0.2251%"></b>
-        <i style="left:50.357%"></i>
+        <b style="left:50.3922%;width:0.2189%"></b>
+        <i style="left:50.4837%"></i>
       </span>
-      <span>16.046 s</span>
-      <span>7.711×</span>
+      <span>16.058 s</span>
+      <span>7.753×</span>
     </summary>
-    <p>Version 3.0.8 · 6318 rounds ·
-      Median 16.046 µs per operation · Q1–Q3 15.983–16.137 µs</p>
+    <p>Version 3.0.8 · 6336 rounds ·
+      Median 16.058 µs per operation · Q1–Q3 15.996–16.146 µs</p>
   </details>
   <details>
     <summary class="row ">
       <span>7. Dependency Injector</span>
       <span class="track" aria-hidden="true">
-        <b style="left:55.5197%;width:0.1522%"></b>
-        <i style="left:55.5685%"></i>
+        <b style="left:55.6428%;width:0.3298%"></b>
+        <i style="left:55.7012%"></i>
       </span>
-      <span>20.037 s</span>
-      <span>9.630×</span>
+      <span>20.058 s</span>
+      <span>9.684×</span>
     </summary>
-    <p>Version 4.49.1 · 5049 rounds ·
-      Median 20.037 µs per operation · Q1–Q3 19.996–20.126 µs</p>
+    <p>Version 4.49.1 · 5041 rounds ·
+      Median 20.058 µs per operation · Q1–Q3 20.008–20.292 µs</p>
   </details>
   <details>
     <summary class="row ">
       <span>8. Lagom</span>
       <span class="track" aria-hidden="true">
-        <b style="left:57.9198%;width:14.4299%"></b>
-        <i style="left:58.1351%"></i>
+        <b style="left:57.9531%;width:14.4166%"></b>
+        <i style="left:58.4698%"></i>
       </span>
-      <span>22.354 s</span>
-      <span>10.743×</span>
+      <span>22.571 s</span>
+      <span>10.897×</span>
     </summary>
-    <p>Version 2.7.7 · 4569 rounds ·
-      Median 22.354 µs per operation · Q1–Q3 22.150–40.975 µs</p>
+    <p>Version 2.7.7 · 4619 rounds ·
+      Median 22.571 µs per operation · Q1–Q3 22.079–40.821 µs</p>
   </details>
   <details>
     <summary class="row ">
       <span>9. Injector</span>
       <span class="track" aria-hidden="true">
-        <b style="left:94.7568%;width:0.3552%"></b>
-        <i style="left:94.9033%"></i>
+        <b style="left:94.7364%;width:0.6101%"></b>
+        <i style="left:94.9568%"></i>
       </span>
-      <span>107.167 s</span>
-      <span>51.502×</span>
+      <span>106.917 s</span>
+      <span>51.620×</span>
     </summary>
-    <p>Version 0.24.0 · 9210 rounds ·
-      Median 107.167 µs per operation · Q1–Q3 106.500–108.125 µs</p>
+    <p>Version 0.24.0 · 9288 rounds ·
+      Median 106.917 µs per operation · Q1–Q3 105.917–108.708 µs</p>
   </details>
-  <p class="note">The two fastest results have overlapping interquartile ranges. Their order may change on another run.</p>
   <p class="note">Dependency Injector uses ContextLocalSingleton in a fresh contextvars.Context per request. No manual reset().</p>
 </section>
 </main>

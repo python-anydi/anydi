@@ -10,6 +10,9 @@ are faster. The scale is logarithmic, so equal distances represent equal
 ratios. Each label gives the absolute time. Bold values mark the lowest
 median for each scenario. Frameworks are sorted by transient time.
 
+Both benchmarks use [AnyDI at commit `b2957ba`](https://github.com/python-anydi/anydi/commit/b2957bacc5ee465b11e1cd6b8499a5090fef8265),
+which includes the singleton optimization from [PR #339](https://github.com/python-anydi/anydi/pull/339).
+
 [Explore all 27 results, quartiles and package versions](assets/benchmarks.html)
 or [download the measurement summary](assets/frameworks.json).
 
@@ -27,7 +30,7 @@ checks happen outside the timed section.
 
 AnyDI had the lowest transient time. Dependency Injector led on cached
 singletons. Dishka and AnyDI were close in the scoped benchmark, with
-estimated times of 2.081 s and 2.099 s per million requests.
+estimated times of 2.071 s and 2.111 s per million requests.
 
 ### Scope implementations
 
@@ -74,10 +77,10 @@ and identity of every object before timing.
 
 ![Seconds for one million calls by chain length](assets/scaling.svg)
 
-For ten objects the median was **0.531 s** for direct constructors,
-**0.600 s** for AnyDI and **0.979 s** for Dishka. The difference between AnyDI
-and direct construction stayed between 67 and 82 milliseconds per million
-calls across the six chain lengths in this experiment.
+For ten objects the median was **0.528 s** for direct constructors,
+**0.603 s** for AnyDI and **0.972 s** for Dishka. Across the six chain lengths,
+AnyDI added 73 to 90 milliseconds per million calls compared with direct
+construction.
 
 ### How the measurements were taken
 
@@ -89,15 +92,13 @@ and disposal of the objects. Container setup and validation happen outside
 the timer.
 
 The lines connect the medians of all 18 processes. Shading spans the 25th to
-75th percentiles. Several batches in the first series took roughly twice
-as long across all three implementations. We repeated the series and kept
-every observation in the calculation. The chart below shows each batch as
-a dot. Its vertical scale includes the slowest batches.
+75th percentiles. The chart below shows each timed batch as a dot. All 324
+measurements contributed to the results.
 
 ![All 324 measurements across two series of nine processes](assets/scaling-runs.svg)
 
 Run `make benchmark-scaling` to repeat the experiment.
 [Download the raw batch timings](assets/scaling.json) for CPython 3.13.8,
-AnyDI 0.83.0 and Dishka 1.10.1 on an Apple M1 Pro running macOS 14.2.1.
+AnyDI at `b2957ba` and Dishka 1.10.1 on an Apple M1 Pro running macOS 14.2.1.
 Each entry records the chain length, implementation and elapsed nanoseconds
 for the entire batch.
