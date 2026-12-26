@@ -44,7 +44,7 @@
 <header><strong>CPython {{ run.python }} · {{ run.system }}</strong><small>{{ run.date }}</small></header>
 <h1>Dependency resolution</h1>
 <p>Synchronous calls on a chain of ten objects. Each scenario is sorted by median time.</p>
-<p class="note">Times estimate one million operations by multiplying the median time per operation by 1,000,000.
+<p class="note">We estimate the time for {{ batch }} operations in milliseconds from the median time per operation.
 Select a framework to see the original per-operation measurements.</p>
 <main>
 <figure><img src="frameworks.svg" alt="Singleton, transient and scoped times by framework"></figure>
@@ -67,7 +67,7 @@ The line through each dot spans the middle 50% of rounds.</p>
   <div class="row axis">
     <span>Framework</span>
     <div class="ticks">{% for label, x in ticks.items() %}<span style="left:{{ x }}%">{{ label }}×</span>{% endfor %}</div>
-    <span>Est. per 1M</span><span>vs. lowest</span>
+    <span>Est. per {{ batch }}</span><span>vs. lowest</span>
   </div>
   {% for row in rows %}
   <details>
@@ -77,7 +77,7 @@ The line through each dot spans the middle 50% of rounds.</p>
         <b style="left:{{ row.positions.q1 }}%;width:{{ (row.positions.q3 - row.positions.q1)|round(4) }}%"></b>
         <i style="left:{{ row.positions.median }}%"></i>
       </span>
-      <span>{{ '%.3f s'|format(row.median * 1e6) }}</span>
+      <span>{{ '{:,.1f} ms'.format(estimated_ms(row.median)) }}</span>
       <span>{{ '%.3f'|format(row.median / best) }}×</span>
     </summary>
     <p>Version {{ run.versions[row.param] }} · {{ row.rounds }} rounds ·

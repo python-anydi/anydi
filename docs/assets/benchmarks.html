@@ -44,7 +44,7 @@
 <header><strong>CPython 3.13.8 · macOS arm64</strong><small>2026-12-26 11:57 EET</small></header>
 <h1>Dependency resolution</h1>
 <p>Synchronous calls on a chain of ten objects. Each scenario is sorted by median time.</p>
-<p class="note">Times estimate one million operations by multiplying the median time per operation by 1,000,000.
+<p class="note">We estimate the time for 100,000 operations in milliseconds from the median time per operation.
 Select a framework to see the original per-operation measurements.</p>
 <main>
 <figure><img src="frameworks.svg" alt="Singleton, transient and scoped times by framework"></figure>
@@ -59,7 +59,7 @@ The line through each dot spans the middle 50% of rounds.</p>
   <div class="row axis">
     <span>Framework</span>
     <div class="ticks"><span style="left:2.439%">1×</span><span style="left:34.9593%">4×</span><span style="left:67.4797%">16×</span><span style="left:100.0%">64×</span></div>
-    <span>Est. per 1M</span><span>vs. lowest</span>
+    <span>Est. per 100,000</span><span>vs. lowest</span>
   </div>
   <details>
     <summary class="row focus">
@@ -68,7 +68,7 @@ The line through each dot spans the middle 50% of rounds.</p>
         <b style="left:2.4198%;width:0.0674%"></b>
         <i style="left:2.439%"></i>
       </span>
-      <span>0.070 s</span>
+      <span>7.0 ms</span>
       <span>1.000×</span>
     </summary>
     <p>Version 4.49.1 · 9910 rounds ·
@@ -81,7 +81,7 @@ The line through each dot spans the middle 50% of rounds.</p>
         <b style="left:5.6035%;width:0.1162%"></b>
         <i style="left:5.6326%"></i>
       </span>
-      <span>0.081 s</span>
+      <span>8.1 ms</span>
       <span>1.146×</span>
     </summary>
     <p>Version 0.83.0 · 9943 rounds ·
@@ -94,7 +94,7 @@ The line through each dot spans the middle 50% of rounds.</p>
         <b style="left:17.9763%;width:0.0786%"></b>
         <i style="left:18.0121%"></i>
       </span>
-      <span>0.137 s</span>
+      <span>13.7 ms</span>
       <span>1.942×</span>
     </summary>
     <p>Version 5.6.0 · 7627 rounds ·
@@ -107,7 +107,7 @@ The line through each dot spans the middle 50% of rounds.</p>
         <b style="left:19.4683%;width:0.1741%"></b>
         <i style="left:19.4884%"></i>
       </span>
-      <span>0.146 s</span>
+      <span>14.6 ms</span>
       <span>2.068×</span>
     </summary>
     <p>Version 2.7.7 · 7143 rounds ·
@@ -120,7 +120,7 @@ The line through each dot spans the middle 50% of rounds.</p>
         <b style="left:25.165%;width:0.0999%"></b>
         <i style="left:25.2176%"></i>
       </span>
-      <span>0.186 s</span>
+      <span>18.6 ms</span>
       <span>2.641×</span>
     </summary>
     <p>Version 0.9.0 · 5573 rounds ·
@@ -133,7 +133,7 @@ The line through each dot spans the middle 50% of rounds.</p>
         <b style="left:35.205%;width:0.1063%"></b>
         <i style="left:35.2461%"></i>
       </span>
-      <span>0.285 s</span>
+      <span>28.5 ms</span>
       <span>4.049×</span>
     </summary>
     <p>Version 1.10.1 · 3582 rounds ·
@@ -146,7 +146,7 @@ The line through each dot spans the middle 50% of rounds.</p>
         <b style="left:35.3762%;width:0.1259%"></b>
         <i style="left:35.4308%"></i>
       </span>
-      <span>0.287 s</span>
+      <span>28.7 ms</span>
       <span>4.081×</span>
     </summary>
     <p>Version 2.1.0 · 3580 rounds ·
@@ -159,7 +159,7 @@ The line through each dot spans the middle 50% of rounds.</p>
         <b style="left:65.5135%;width:0.6518%"></b>
         <i style="left:65.739%"></i>
       </span>
-      <span>1.045 s</span>
+      <span>104.5 ms</span>
       <span>14.856×</span>
     </summary>
     <p>Version 0.24.0 · 9877 rounds ·
@@ -172,7 +172,7 @@ The line through each dot spans the middle 50% of rounds.</p>
         <b style="left:88.2084%;width:0.2037%"></b>
         <i style="left:88.2944%"></i>
       </span>
-      <span>2.733 s</span>
+      <span>273.3 ms</span>
       <span>38.857×</span>
     </summary>
     <p>Version 3.0.8 · 3679 rounds ·
@@ -185,7 +185,7 @@ The line through each dot spans the middle 50% of rounds.</p>
   <div class="row axis">
     <span>Framework</span>
     <div class="ticks"><span style="left:1.8405%">1×</span><span style="left:26.3804%">4×</span><span style="left:50.9202%">16×</span><span style="left:75.4601%">64×</span><span style="left:100.0%">256×</span></div>
-    <span>Est. per 1M</span><span>vs. lowest</span>
+    <span>Est. per 100,000</span><span>vs. lowest</span>
   </div>
   <details>
     <summary class="row focus">
@@ -194,7 +194,7 @@ The line through each dot spans the middle 50% of rounds.</p>
         <b style="left:1.8329%;width:0.0293%"></b>
         <i style="left:1.8405%"></i>
       </span>
-      <span>0.604 s</span>
+      <span>60.4 ms</span>
       <span>1.000×</span>
     </summary>
     <p>Version 0.83.0 · 9938 rounds ·
@@ -207,7 +207,7 @@ The line through each dot spans the middle 50% of rounds.</p>
         <b style="left:10.1874%;width:0.0732%"></b>
         <i style="left:10.2167%"></i>
       </span>
-      <span>0.969 s</span>
+      <span>96.9 ms</span>
       <span>1.605×</span>
     </summary>
     <p>Version 1.10.1 · 9988 rounds ·
@@ -220,7 +220,7 @@ The line through each dot spans the middle 50% of rounds.</p>
         <b style="left:16.7381%;width:0.126%"></b>
         <i style="left:16.7906%"></i>
       </span>
-      <span>1.405 s</span>
+      <span>140.5 ms</span>
       <span>2.327×</span>
     </summary>
     <p>Version 0.9.0 · 7163 rounds ·
@@ -233,7 +233,7 @@ The line through each dot spans the middle 50% of rounds.</p>
         <b style="left:17.2569%;width:0.0765%"></b>
         <i style="left:17.2927%"></i>
       </span>
-      <span>1.445 s</span>
+      <span>144.5 ms</span>
       <span>2.394×</span>
     </summary>
     <p>Version 5.6.0 · 6987 rounds ·
@@ -246,7 +246,7 @@ The line through each dot spans the middle 50% of rounds.</p>
         <b style="left:22.5097%;width:0.0683%"></b>
         <i style="left:22.5439%"></i>
       </span>
-      <span>1.945 s</span>
+      <span>194.5 ms</span>
       <span>3.221×</span>
     </summary>
     <p>Version 2.1.0 · 5163 rounds ·
@@ -259,7 +259,7 @@ The line through each dot spans the middle 50% of rounds.</p>
         <b style="left:31.2177%;width:0.1458%"></b>
         <i style="left:31.2363%"></i>
       </span>
-      <span>3.177 s</span>
+      <span>317.7 ms</span>
       <span>5.263×</span>
     </summary>
     <p>Version 4.49.1 · 3159 rounds ·
@@ -272,7 +272,7 @@ The line through each dot spans the middle 50% of rounds.</p>
         <b style="left:55.5343%;width:0.1347%"></b>
         <i style="left:55.5988%"></i>
       </span>
-      <span>12.583 s</span>
+      <span>1,258.3 ms</span>
       <span>20.840×</span>
     </summary>
     <p>Version 2.7.7 · 8060 rounds ·
@@ -285,7 +285,7 @@ The line through each dot spans the middle 50% of rounds.</p>
         <b style="left:56.7231%;width:0.3701%"></b>
         <i style="left:56.8054%"></i>
       </span>
-      <span>13.471 s</span>
+      <span>1,347.1 ms</span>
       <span>22.310×</span>
     </summary>
     <p>Version 3.0.8 · 7574 rounds ·
@@ -298,7 +298,7 @@ The line through each dot spans the middle 50% of rounds.</p>
         <b style="left:93.2528%;width:0.2291%"></b>
         <i style="left:93.3434%"></i>
       </span>
-      <span>106.125 s</span>
+      <span>10,612.5 ms</span>
       <span>175.763×</span>
     </summary>
     <p>Version 0.24.0 · 5119 rounds ·
@@ -311,7 +311,7 @@ The line through each dot spans the middle 50% of rounds.</p>
   <div class="row axis">
     <span>Framework</span>
     <div class="ticks"><span style="left:2.439%">1×</span><span style="left:34.9593%">4×</span><span style="left:67.4797%">16×</span><span style="left:100.0%">64×</span></div>
-    <span>Est. per 1M</span><span>vs. lowest</span>
+    <span>Est. per 100,000</span><span>vs. lowest</span>
   </div>
   <details>
     <summary class="row focus">
@@ -320,7 +320,7 @@ The line through each dot spans the middle 50% of rounds.</p>
         <b style="left:2.35%;width:0.3541%"></b>
         <i style="left:2.439%"></i>
       </span>
-      <span>2.090 s</span>
+      <span>209.0 ms</span>
       <span>1.000×</span>
     </summary>
     <p>Version 1.10.1 · 4826 rounds ·
@@ -333,7 +333,7 @@ The line through each dot spans the middle 50% of rounds.</p>
         <b style="left:2.5695%;width:0.1762%"></b>
         <i style="left:2.6393%"></i>
       </span>
-      <span>2.108 s</span>
+      <span>210.8 ms</span>
       <span>1.009×</span>
     </summary>
     <p>Version 0.83.0 · 4804 rounds ·
@@ -346,7 +346,7 @@ The line through each dot spans the middle 50% of rounds.</p>
         <b style="left:9.3065%;width:0.8634%"></b>
         <i style="left:9.5875%"></i>
       </span>
-      <span>2.835 s</span>
+      <span>283.5 ms</span>
       <span>1.356×</span>
     </summary>
     <p>Version 2.1.0 · 3609 rounds ·
@@ -359,7 +359,7 @@ The line through each dot spans the middle 50% of rounds.</p>
         <b style="left:9.923%;width:0.6917%"></b>
         <i style="left:10.0214%"></i>
       </span>
-      <span>2.888 s</span>
+      <span>288.8 ms</span>
       <span>1.382×</span>
     </summary>
     <p>Version 5.6.0 · 3512 rounds ·
@@ -372,7 +372,7 @@ The line through each dot spans the middle 50% of rounds.</p>
         <b style="left:14.2532%;width:0.2055%"></b>
         <i style="left:14.2871%"></i>
       </span>
-      <span>3.463 s</span>
+      <span>346.3 ms</span>
       <span>1.657×</span>
     </summary>
     <p>Version 0.9.0 · 2922 rounds ·
@@ -385,7 +385,7 @@ The line through each dot spans the middle 50% of rounds.</p>
         <b style="left:50.1013%;width:0.4433%"></b>
         <i style="left:50.2113%"></i>
       </span>
-      <span>16.017 s</span>
+      <span>1,601.7 ms</span>
       <span>7.663×</span>
     </summary>
     <p>Version 3.0.8 · 6360 rounds ·
@@ -398,7 +398,7 @@ The line through each dot spans the middle 50% of rounds.</p>
         <b style="left:55.5968%;width:0.3324%"></b>
         <i style="left:55.6597%"></i>
       </span>
-      <span>20.204 s</span>
+      <span>2,020.4 ms</span>
       <span>9.667×</span>
     </summary>
     <p>Version 4.49.1 · 5009 rounds ·
@@ -411,7 +411,7 @@ The line through each dot spans the middle 50% of rounds.</p>
         <b style="left:57.7505%;width:14.1864%"></b>
         <i style="left:57.9927%"></i>
       </span>
-      <span>22.317 s</span>
+      <span>2,231.7 ms</span>
       <span>10.678×</span>
     </summary>
     <p>Version 2.7.7 · 4558 rounds ·
@@ -424,7 +424,7 @@ The line through each dot spans the middle 50% of rounds.</p>
         <b style="left:94.9999%;width:0.9308%"></b>
         <i style="left:95.3412%"></i>
       </span>
-      <span>109.667 s</span>
+      <span>10,966.7 ms</span>
       <span>52.472×</span>
     </summary>
     <p>Version 0.24.0 · 9203 rounds ·

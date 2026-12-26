@@ -8,7 +8,7 @@ Application code, I/O and async resource management are outside the timed work.
 
 ![Singleton, transient and scoped resolution times for nine Python DI frameworks](assets/frameworks.svg)
 
-The chart estimates **seconds per million operations** from the median time
+The chart estimates **milliseconds per 100,000 operations** from the median time
 per operation on CPython 3.13.8 (Apple M1 Pro, macOS arm64). Shorter bars
 are faster. The scale is logarithmic, so equal distances represent equal
 ratios. Each label gives the absolute time. Bold values mark the lowest
@@ -108,17 +108,17 @@ comparison. Each call builds a fresh chain of **1, 2, 4, 6, 8 or
 10 objects**. The dashed line below shows the time for direct construction.
 Shading spans the 25th to 75th percentiles.
 
-![Time to build one million chains with AnyDI, Dishka, Kink, Inject, Rodi and direct constructors](assets/scaling.svg)
+![Time to build 100,000 chains with AnyDI, Dishka, Kink, Inject, Rodi and direct constructors](assets/scaling.svg)
 
 Among the five libraries, Inject had the lowest median for a single object
-(**0.132 s** per million calls). AnyDI had the lowest median at the other
-five lengths tested.
+(**13.1 ms** per 100,000 calls). AnyDI had the lowest median at the other
+five lengths tested, including **60.4 ms** for chains of ten objects.
 
 ### How the measurements were taken
 
-Each measurement times **one million calls**. We ran two series of nine
+Each measurement times **100,000 calls**. We ran two series of nine
 fresh Python processes, with the same nine shuffle seeds in each series.
-Each process ran all 36 combinations once, with 20,000 warmup calls before
+Each process ran all 36 combinations once, with 2,000 warmup calls before
 each timed batch. The timer includes the loop, function call, construction
 and disposal of the objects. Before timing, the benchmark sets up the container
 and checks that two calls produce separate instances of every class.

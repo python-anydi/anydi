@@ -1,12 +1,12 @@
 {% set overhead = mode == 'overhead' %}
 {% set width = 1030 if overhead else 920 %}
 <svg xmlns="http://www.w3.org/2000/svg" width="{{ width }}" height="478" viewBox="0 0 {{ width }} 478" role="img" aria-labelledby="title description">
-  {% set title = 'DI Framework Overhead' if overhead else 'Time to build one million dependency chains' %}
+  {% set title = 'DI Framework Overhead' if overhead else 'Time to build ' ~ batch ~ ' dependency chains' %}
   <title id="title">{{ title }}</title>
   {% if overhead %}
   <desc id="description">For each chain length, subtract the median time for direct Python construction from the framework median. Values in milliseconds per {{ batch }} resolutions. Lower is faster.</desc>
   {% else %}
-  <desc id="description">Seconds by number of new objects per chain. Lines connect median times. {{ 'Dots show individual runs.' if mode == 'runs' else 'Vertical ranges show the middle half of all runs.' }} Lower is faster.</desc>
+  <desc id="description">Milliseconds by number of new objects per chain. Lines connect median times. {{ 'Dots show individual runs.' if mode == 'runs' else 'Vertical ranges show the middle half of all runs.' }} Lower is faster.</desc>
   {% endif %}
   <style>
     text { font: 16px system-ui, sans-serif; fill: #445268; font-variant-numeric: tabular-nums }
@@ -24,7 +24,7 @@
   {% endif %}
   {% for label, y in ticks %}
   <line x1="{{ left }}" y1="{{ y }}" x2="636" y2="{{ y }}" stroke="#dce4ec"/>
-  <text class="caption" x="{{ left - 16 }}" y="{{ y + 5 }}" text-anchor="end">{{ label }} {{ 'ms' if overhead else 's' }}</text>
+  <text class="caption" x="{{ left - 16 }}" y="{{ y + 5 }}" text-anchor="end">{{ label }} ms</text>
   {% endfor %}
   {% for depth, x in xs.items() %}
   <text x="{{ x }}" y="430" text-anchor="middle">{{ depth }}</text>

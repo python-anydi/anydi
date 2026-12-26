@@ -14,6 +14,7 @@ from time import perf_counter_ns
 
 import pytest
 
+from benchmarks import BATCH_SIZE
 from benchmarks.frameworks import BUILDERS
 from benchmarks.graph import (
     GRAPH,
@@ -30,6 +31,7 @@ from benchmarks.graph import (
 )
 
 PROCESSES = 9
+WARMUP = 2_000
 COMPARISON = Path(__file__).parents[1] / "docs" / "assets" / "frameworks.json"
 
 
@@ -66,8 +68,6 @@ def selected_frameworks():
 @dataclass(frozen=True)
 class Experiment:
     frameworks: list[str]
-    batch: int
-    warmup: int
     series: int
 
 
@@ -76,11 +76,9 @@ def experiment(overhead: bool) -> Experiment:
         # AnyDI and the four other projects with the most GitHub stars on 2026-12-26.
         return Experiment(
             ["anydi", "dishka", "dependency-injector", "inject", "injector"],
-            batch=100_000,
-            warmup=2_000,
             series=1,
         )
-    return Experiment(selected_frameworks(), batch=1_000_000, warmup=20_000, series=2)
+    return Experiment(selected_frameworks(), series=2)
 
 
 def resolvers(depth, stack, frameworks):
@@ -114,10 +112,10 @@ def worker(seed: int, config: Experiment):
         measurements = []
         for depth, name, resolve in cases:
             check_graph(resolve, depth)
-            for _ in range(config.warmup):
+            for _ in range(WARMUP):
                 resolve()
             start = perf_counter_ns()
-            for _ in range(config.batch):
+            for _ in range(BATCH_SIZE):
                 resolve()
             elapsed = perf_counter_ns() - start
             measurements.append({"depth": depth, "name": name, "ns": elapsed})
@@ -142,8 +140,8 @@ def measure(overhead: bool):
         "python": platform.python_version(),
         "platform": platform.platform(),
         "versions": {name: version(name) for name in config.frameworks},
-        "batch": config.batch,
-        "warmup": config.warmup,
+        "batch": BATCH_SIZE,
+        "warmup": WARMUP,
         "processes_per_series": PROCESSES,
         "samples": samples,
     }
@@ -167,8 +165,8 @@ def test_published_scaling_results(overhead):
     data = json.loads(COMPARISON.with_name(filename).read_text(encoding="utf-8"))
     assert len(config.frameworks) == 5
     assert list(data["versions"]) == config.frameworks
-    assert data["batch"] == config.batch
-    assert data["warmup"] == config.warmup
+    assert data["batch"] == BATCH_SIZE
+    assert data["warmup"] == WARMUP
     assert data["processes_per_series"] == PROCESSES
     assert len(data["samples"]) == config.series * PROCESSES
     expected = {
@@ -201,9 +199,11 @@ def main():
     directory.mkdir(exist_ok=True)
     if args.render:
         data = json.loads(args.render.read_text(encoding="utf-8"))
-        if data["batch"] != experiment(args.overhead).batch:
+        if data["batch"] != BATCH_SIZE:
+            parser.error(f"Expected {BATCH_SIZE:,} calls per batch.")
+        if set(data["versions"]) != set(experiment(args.overhead).frameworks):
             parser.error(
-                "Batch size does not match the selected experiment. Check --overhead."
+                "Libraries do not match the selected experiment. Check --overhead."
             )
     else:
         data = measure(args.overhead)

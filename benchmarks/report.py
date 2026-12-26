@@ -9,6 +9,8 @@ from pathlib import Path
 from statistics import median, quantiles
 from typing import Literal
 
+from benchmarks import BATCH_SIZE
+
 NAMES = {
     "anydi": "AnyDI",
     "dependency-injector": "Dependency Injector",
@@ -68,6 +70,11 @@ SCENARIOS = {
 }
 
 
+def estimated_ms(seconds: float) -> float:
+    """Convert the per-operation median from pytest-benchmark to a batch estimate."""
+    return seconds * BATCH_SIZE * 1000
+
+
 def grouped_chart(run, *, anydi_label: str | None = None):
     """Use one common logarithmic time axis across all three workloads."""
     results = defaultdict(dict)
@@ -75,32 +82,32 @@ def grouped_chart(run, *, anydi_label: str | None = None):
         for row in rows:
             results[row["param"]][scenario] = row
 
-    times = [r["median"] * 1e6 for r in run["rows"]]
+    times = [estimated_ms(r["median"]) for r in run["rows"]]
     low = floor(log10(min(times) / 1.5) * 2) / 2
     high = ceil(log10(max(times)) * 2) / 2
 
-    def width(seconds):
-        return round(606 * (log10(seconds) - low) / (high - low), 2)
+    def width(ms):
+        return round(606 * (log10(ms) - low) / (high - low), 2)
 
     ticks = []
     for power in range(floor(low), ceil(high) + 1):
-        for factor in (1, 5):
-            seconds = factor * 10**power
-            if low <= log10(seconds) <= high:
-                ticks.append((f"{seconds:g}", 212 + width(seconds)))
+        for factor in (1, 3):
+            ms = factor * 10**power
+            if low <= log10(ms) <= high:
+                ticks.append((f"{ms:,g}", 212 + width(ms)))
 
     groups = []
     for key in sorted(results, key=NAMES.__getitem__):
         bars = []
         for scenario, (label, color) in SCENARIOS.items():
             row = results[key].get(scenario)
-            seconds = row["median"] * 1e6 if row else None
+            ms = estimated_ms(row["median"]) if row else None
             bars.append(
                 {
                     "label": label,
                     "color": color,
-                    "width": width(seconds) if seconds else 0,
-                    "time": f"{seconds:.3f} s" if seconds else "—",
+                    "width": width(ms) if ms else 0,
+                    "time": f"{ms:,.1f} ms" if ms else "—",
                     "best": row and row["rank"] == 1,
                 }
             )
@@ -113,6 +120,7 @@ def grouped_chart(run, *, anydi_label: str | None = None):
         .get_template("comparison.svg")
         .render(
             groups=groups,
+            batch=f"{BATCH_SIZE:,}",
             ticks=ticks,
             legend=SCENARIOS.values(),
             height=200 + 72 * len(groups),
@@ -151,7 +159,7 @@ def time_axis(low: float, high: float):
         return log_position, ticks, True
 
     low, high = min(0, low), max(0, high)
-    step = max(1, ceil((high - low) * 4)) / 20
+    step = max(1, ceil((high - low) / 25)) * 5
     start, end = floor(low / step), max(1, ceil(high / step))
 
     def position(value):
@@ -167,7 +175,7 @@ def scaling_svg(data, mode: ScalingMode):
     samples = defaultdict(list)
     for process in data["samples"]:
         for row in process:
-            samples[row["name"], row["depth"]].append(row["ns"] / 1e9)
+            samples[row["name"], row["depth"]].append(row["ns"] / 1_000_000)
 
     depths = sorted({depth for _, depth in samples})
     left = 106 if mode == "overhead" else 84
@@ -176,7 +184,7 @@ def scaling_svg(data, mode: ScalingMode):
     medians = {key: median(times) for key, times in samples.items()}
     if mode == "overhead":
         medians = {
-            (name, depth): (value - medians["manual", depth]) * 1000
+            (name, depth): value - medians["manual", depth]
             for (name, depth), value in medians.items()
             if name != "manual"
         }
@@ -207,7 +215,9 @@ def scaling_svg(data, mode: ScalingMode):
                 "color": color,
                 "manual": key == "manual",
                 "time": time,
-                "label": f"{time:+,.1f} ms" if mode == "overhead" else f"{time:.3f} s",
+                "label": f"{time:+,.1f} ms"
+                if mode == "overhead"
+                else f"{time:,.1f} ms",
                 "coords": coords,
                 "points": " ".join(f"{x},{y}" for x, y, _ in coords),
             }
@@ -250,7 +260,13 @@ def write_report(directory: Path, run: dict, *, anydi_label: str | None = None) 
     html = (
         templates()
         .get_template("report.html")
-        .render(run=run, request_note=REQUEST_NOTE, scenarios=SCENARIOS)
+        .render(
+            run=run,
+            request_note=REQUEST_NOTE,
+            scenarios=SCENARIOS,
+            batch=f"{BATCH_SIZE:,}",
+            estimated_ms=estimated_ms,
+        )
     )
     (directory / "frameworks.html").write_text(html, encoding="utf-8")
 

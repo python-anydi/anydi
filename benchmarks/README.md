@@ -2,7 +2,8 @@
 
 Run `make benchmark-frameworks` from the repository root. This installs the
 `benchmarks` dependency group from `uv.lock` and reports the median time per
-operation, interquartile range and round count. Each table ranks frameworks
+operation, interquartile range and round count. The charts estimate milliseconds
+per 100,000 operations from the per-operation median. Each table ranks frameworks
 by median time, fastest first. The chart lists libraries alphabetically and
 marks the lowest median for each scenario in bold.
 
@@ -56,14 +57,15 @@ descriptions in `README.md`, `docs/index.md` and `docs/benchmarks.md`.
 ## Cost of transient resolution
 
 Both experiments use the same adapters as the comparison and direct Python
-constructors as the baseline. They write separate results to `.benchmarks/`.
+constructors as the baseline. They time batches of **100,000 calls** after
+2,000 warmup calls and write separate results to `.benchmarks/`.
 
-* `make benchmark-overhead` measures 100,000 calls per case in nine fresh
+* `make benchmark-overhead` runs each case in nine fresh
   processes. The [four comparison libraries](../docs/benchmarks.md#framework-overhead)
   are fixed so the selection works offline. The runner saves `scaling-overhead.json`
   and `scaling-overhead.svg`. The chart subtracts the direct Python median from
   each framework's median at the same chain length.
-* `make benchmark-scaling` measures one million calls per case in two series
+* `make benchmark-scaling` runs each case in two series
   of nine fresh processes. It selects the five lowest transient medians from
   `docs/assets/frameworks.json`. Update that file first when refreshing the
   comparison. The runner saves `scaling.json`, `scaling.svg` and `scaling-runs.svg`.
