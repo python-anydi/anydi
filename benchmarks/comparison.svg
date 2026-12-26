@@ -6,7 +6,6 @@
     .heading { font-size: 24px; font-weight: 720; fill: #14283b }
     .note { font-size: 14px; fill: #52657b }
     .name { font-weight: 620; font-size: 16px }
-    .focus { fill: #006a58; font-weight: 780; font-size: 18px }
     .best { font-weight: 750 }
     .value { font-size: 14px }
   </style>
@@ -21,19 +20,17 @@
   <text class="note" x="916" y="100" text-anchor="end">Scoped includes two lookups per request</text>
   {% for name, version, bars in groups %}
   {% set y = 150 + loop.index0 * 72 %}
-  {% if name == 'AnyDI' %}
-  <rect x="10" y="{{ y }}" width="920" height="72" rx="6" fill="#e1f4ee"/>
-  {% elif loop.index is even %}
+  {% if loop.index is even %}
   <rect x="10" y="{{ y }}" width="920" height="72" rx="6" fill="#eef2f7"/>
   {% endif %}
   {% endfor %}
   {% for label, x in ticks %}
-  <line x1="{{ x }}" y1="148" x2="{{ x }}" y2="{{ height - 19 }}" stroke="#cfd9e4" stroke-dasharray="3 4"/>
+  <line x1="{{ x }}" y1="148" x2="{{ x }}" y2="{{ height - 49 }}" stroke="#cfd9e4" stroke-dasharray="3 4"/>
   <text class="note" x="{{ x }}" y="136" text-anchor="middle">{{ label }} s</text>
   {% endfor %}
   {% for name, version, bars in groups %}
   <g transform="translate(0 {{ 150 + loop.index0 * 72 }})">
-    <text class="{{ 'focus' if name == 'AnyDI' else 'name' }}" x="24" y="32">{{ name }}</text>
+    <text class="name" x="24" y="32">{{ name }}</text>
     <text class="note" x="24" y="52">v{{ version }}</text>
     {% for bar in bars %}
     <g transform="translate(212 {{ 10 + loop.index0 * 20 }})">
@@ -44,4 +41,5 @@
     {% endfor %}
   </g>
   {% endfor %}
+  <text class="note" x="24" y="{{ height - 19 }}">Bold values show the lowest median in each scenario. Timings include any extra caching and scope management.</text>
 </svg>

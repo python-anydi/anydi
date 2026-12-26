@@ -9,9 +9,9 @@
   body { margin: 0 auto; max-width: 930px; padding: 36px 5%; color: var(--ink);
     font: 15px/1.5 system-ui,sans-serif; font-variant-numeric: tabular-nums }
   h1,h2,p { margin: 0 } h1 { font-size: clamp(26px,4vw,36px); letter-spacing: -.04em }
-  header, .heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 5px }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 5px }
   header { border-top: 3px solid var(--accent); padding-top: 14px; margin-bottom: 10px }
-  header strong, .heading strong { color: var(--accent) }
+  header strong { color: var(--accent) }
   small, p, .axis { color: var(--dim); font-size: 13px }
   section { border-top: 1px solid var(--rule); padding-top: 18px; margin-top: 26px; break-inside: avoid }
   h2 { font-size: 21px; letter-spacing: -.02em }
@@ -41,37 +41,37 @@
     .axis { margin-top: 6px }
   }
 </style>
-<header><strong>AnyDI {{ run.versions.anydi }}</strong><small>{{ run.system }} · {{ run.date }}</small></header>
+<header><strong>CPython {{ run.python }} · {{ run.system }}</strong><small>{{ run.date }}</small></header>
 <h1>Dependency resolution</h1>
-<p>Ten classes · Synchronous calls · Lower time is better</p>
+<p>Synchronous calls on a chain of ten objects. Each scenario is sorted by median time.</p>
 <p class="note">Times estimate one million operations by multiplying the median time per operation by 1,000,000.
 Select a framework to see the original per-operation measurements.</p>
 <main>
 <figure><img src="frameworks.svg" alt="Singleton, transient and scoped times by framework"></figure>
-<h2>CPython {{ run.python }}</h2>
-<p class="note">Inject and Injector use context-local caches. Kink clears its cache between sequential requests.
-FastDepends uses functools.cache for singleton lookups and its per-call cache for scoped lookups.</p>
+<h2>Reading the results</h2>
+<p class="note">The scoped adapters for Inject and Injector use context-local caches. The Kink adapter clears its cache between sequential requests.
+The FastDepends adapter uses functools.cache for singleton lookups and shares dependencies within one injected call for scoped lookups.</p>
 <p class="note">Dots show medians on a logarithmic scale relative to the fastest framework in each scenario.
 The line through each dot spans the middle 50% of rounds.</p>
 {% set descriptions = {
   'singleton': 'One lookup of a cached application.',
   'transient': 'One lookup that creates all ten objects.',
-  'request': 'Open a scope, resolve the application twice and close the scope.'
+  'request': 'Two lookups per simulated request, including scope setup and cleanup.'
 } %}
-{% for scenario, summary, rows, ticks in run.charts %}
+{% for scenario, rows, ticks in run.charts %}
 {% set best = rows[0].median %}
 {% set scale, unit = (1e9, 'ns') if best < 1e-6 else (1e6, 'µs') %}
 <section>
-  <div class="heading"><h2>{{ scenarios[scenario][0] }}</h2><strong>{{ summary }}</strong></div>
+  <h2>{{ scenarios[scenario][0] }}</h2>
   <p>{{ descriptions[scenario] }}</p>
   <div class="row axis">
     <span>Framework</span>
     <div class="ticks">{% for label, x in ticks.items() %}<span style="left:{{ x }}%">{{ label }}×</span>{% endfor %}</div>
-    <span>Est. per 1M</span><span>vs. best</span>
+    <span>Est. per 1M</span><span>vs. lowest</span>
   </div>
   {% for row in rows %}
   <details>
-    <summary class="row {{ 'focus' if row.param == 'anydi' }}">
+    <summary class="row {{ 'focus' if row.rank == 1 }}">
       <span>{{ row.name }}</span>
       <span class="track" aria-hidden="true">
         <b style="left:{{ row.positions.q1 }}%;width:{{ (row.positions.q3 - row.positions.q1)|round(4) }}%"></b>

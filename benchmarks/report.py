@@ -1,7 +1,7 @@
 """Render the framework comparison and chain-length benchmarks."""
 
+import argparse
 import json
-import sys
 from collections import defaultdict
 from math import ceil, floor, log2, log10
 from operator import itemgetter
@@ -33,20 +33,15 @@ def rank_scenarios(benchmarks):
 
     for scenario, rows in scenarios.items():
         rows.sort(key=itemgetter("median"))
-        best = rows[0]["median"]
-        summary = ""
         width = len(str(len(rows)))
         # pytest-benchmark sorts by name and has no built-in median sort.
         for index, row in enumerate(rows):
             if index == 0 or row["median"] != rows[index - 1]["median"]:
                 rank = index + 1
             name = NAMES[row["param"]]
-            if name == "AnyDI":
-                gap = "fastest" if rank == 1 else f"+{(row['median'] / best - 1):.1%}"
-                summary = f"AnyDI #{rank}/{len(rows)} ({gap})"
             row["name"] = f"{rank:0{width}}. {name}"
             row["rank"] = rank
-        yield scenario, summary, rows
+        yield scenario, rows
 
 
 def chart_ticks(rows):
@@ -72,16 +67,12 @@ SCENARIOS = {
 }
 
 
-def grouped_chart(run):
+def grouped_chart(run, *, anydi_label: str | None = None):
     """Use one common logarithmic time axis across all three workloads."""
     results = defaultdict(dict)
-    for scenario, _, rows, _ in run["charts"]:
+    for scenario, rows, _ in run["charts"]:
         for row in rows:
             results[row["param"]][scenario] = row
-
-    def order(key):
-        transient = results[key].get("transient")
-        return transient["median"] if transient else float("inf")
 
     times = [r["median"] * 1e6 for r in run["rows"]]
     low = floor(log10(min(times) / 1.5) * 2) / 2
@@ -98,7 +89,7 @@ def grouped_chart(run):
                 ticks.append((f"{seconds:g}", 212 + width(seconds)))
 
     groups = []
-    for key in sorted(results, key=order):
+    for key in sorted(results, key=NAMES.__getitem__):
         bars = []
         for scenario, (label, color) in SCENARIOS.items():
             row = results[key].get(scenario)
@@ -112,7 +103,10 @@ def grouped_chart(run):
                     "best": row and row["rank"] == 1,
                 }
             )
-        groups.append((NAMES[key], run["versions"][key], bars))
+        version = run["versions"][key]
+        if key == "anydi" and anydi_label:
+            version = anydi_label
+        groups.append((NAMES[key], version, bars))
     return (
         templates()
         .get_template("comparison.svg")
@@ -120,7 +114,7 @@ def grouped_chart(run):
             groups=groups,
             ticks=ticks,
             legend=SCENARIOS.values(),
-            height=170 + 72 * len(groups),
+            height=200 + 72 * len(groups),
             python=run["python"],
             system=run["system"],
         )
@@ -134,8 +128,8 @@ def write_scaling_chart(data, path: Path) -> None:
 
 
 def scaling_svg(data, raw: bool):
-    names = {"manual": "Plain Python", "dishka": "Dishka", "anydi": "AnyDI"}
-    colors = {"manual": "#667086", "dishka": "#496fac", "anydi": "#00765f"}
+    names = {"manual": "Plain Python", **{k: NAMES[k] for k in data["versions"]}}
+    colors = ("#52657b", "#00765f", "#3b60bd", "#bb5813", "#8645b1", "#a8264b")
     samples = defaultdict(list)
     for process in data["samples"]:
         for row in process:
@@ -155,7 +149,7 @@ def scaling_svg(data, raw: bool):
         return round(402 - 300 * seconds / (5 * step), 2)
 
     lines: list[dict] = []
-    for key, name in names.items():
+    for color, (key, name) in zip(colors, names.items(), strict=False):
         coords = []
         for depth, x in xs.items():
             times = samples[key, depth]
@@ -165,9 +159,8 @@ def scaling_svg(data, raw: bool):
         lines.append(
             {
                 "name": name,
-                "color": colors[key],
+                "color": color,
                 "manual": key == "manual",
-                "focus": key == "anydi",
                 "time": median(samples[key, depths[-1]]),
                 "coords": coords,
                 "points": " ".join(f"{x},{y}" for x, y, _ in coords),
@@ -203,12 +196,12 @@ def templates():
     )
 
 
-def write_report(directory: Path, run: dict) -> None:
+def write_report(directory: Path, run: dict, *, anydi_label: str | None = None) -> None:
     run["charts"] = [
-        (scenario, summary, rows, chart_ticks(rows))
-        for scenario, summary, rows in rank_scenarios(run["rows"])
+        (scenario, rows, chart_ticks(rows))
+        for scenario, rows in rank_scenarios(run["rows"])
     ]
-    chart = grouped_chart(run)
+    chart = grouped_chart(run, anydi_label=anydi_label)
     (directory / "frameworks.svg").write_text(chart + "\n", encoding="utf-8")
     html = (
         templates()
@@ -221,5 +214,13 @@ def write_report(directory: Path, run: dict) -> None:
 if __name__ == "__main__":
     directory = Path(".benchmarks")
     directory.mkdir(exist_ok=True)
-    source = Path(sys.argv[1]) if len(sys.argv) > 1 else directory / "frameworks.json"
-    write_report(directory, json.loads(source.read_text(encoding="utf-8")))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "source", type=Path, nargs="?", default=directory / "frameworks.json"
+    )
+    parser.add_argument(
+        "--anydi-label", help="Display a development version on the chart only"
+    )
+    args = parser.parse_args()
+    snapshot = json.loads(args.source.read_text(encoding="utf-8"))
+    write_report(directory, snapshot, anydi_label=args.anydi_label)

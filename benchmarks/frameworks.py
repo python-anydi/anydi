@@ -6,6 +6,7 @@ from contextvars import Context, ContextVar
 from functools import cache
 from itertools import pairwise
 from typing import Any, cast
+from unittest.mock import patch
 
 import dishka
 import fast_depends
@@ -21,30 +22,32 @@ from pytest_benchmark.fixture import BenchmarkFixture
 from anydi import Container
 from benchmarks.graph import GRAPH, Application, Config
 
-Result = Application | tuple[Application, Application]
-Workload = Callable[[], Result]
-Builder = Callable[[str, ExitStack], Workload]
+Workload = Callable[[], object]
+Graph = tuple[type, ...]
+Builder = Callable[[str, ExitStack, Graph], Workload]
 
 
-def anydi(scope: str, stack: ExitStack) -> Workload:
+def anydi(scope: str, stack: ExitStack, graph: Graph) -> Workload:
+    root = graph[-1]
     container = Container()
-    for cls in GRAPH:
+    for cls in graph:
         container.register(cls, scope=scope)
     stack.enter_context(container)
     if scope == "request":
 
         def request():
             with container.request_context():
-                return container.resolve(Application), container.resolve(Application)
+                return container.resolve(root), container.resolve(root)
 
         return request
-    return lambda: container.resolve(Application)
+    return lambda: container.resolve(root)
 
 
-def dishka_di(scope: str, stack: ExitStack) -> Workload:
+def dishka_di(scope: str, stack: ExitStack, graph: Graph) -> Workload:
+    root = graph[-1]
     lifetime = dishka.Scope.REQUEST if scope == "request" else dishka.Scope.APP
     provider = dishka.Provider(scope=lifetime)
-    for cls in GRAPH:
+    for cls in graph:
         provider.provide(cls, cache=scope != "transient")
     container = dishka.make_container(provider)
     stack.callback(container.close)
@@ -52,32 +55,25 @@ def dishka_di(scope: str, stack: ExitStack) -> Workload:
 
         def request():
             with container() as child:
-                return child.get(Application), child.get(Application)
+                return child.get(root), child.get(root)
 
         return request
-    return lambda: container.get(Application)
+    return lambda: container.get(root)
 
 
-def dependency_injector(scope: str, stack: ExitStack) -> Workload:
+def dependency_injector(scope: str, stack: ExitStack, graph: Graph) -> Workload:
     provider = {
         "singleton": providers.Singleton,
         "transient": providers.Factory,
         "request": providers.ContextLocalSingleton,
     }[scope]
-    dependency = provider(Config)
-    for cls in GRAPH[1:-1]:
-        dependency = provider(cls, dependency)
-    root = provider(Application, dependency)
-    if scope == "request":
-        # A fresh context isolates every provider, including Config.
-        def resolve_twice():
-            return root(), root()
-
-        return lambda: Context().run(resolve_twice)
-    return lambda: root()
+    root = provider(Config)
+    for cls in graph[1:]:
+        root = provider(cls, root)
+    return in_request(root) if scope == "request" else lambda: root()
 
 
-def in_request(resolve: Callable[[], Application]) -> Workload:
+def in_request(resolve: Workload) -> Workload:
     """Isolate context-local bindings for two lookups in the same request."""
 
     def resolve_twice():
@@ -102,18 +98,21 @@ class RequestScope(injector.Scope):
         return instances[key]
 
 
-def python_injector(scope: str, stack: ExitStack) -> Workload:
+def python_injector(scope: str, stack: ExitStack, graph: Graph) -> Workload:
+    root = graph[-1]
     container = injector.Injector()
     lifetime = {
         "singleton": injector.singleton,
         "transient": injector.noscope,
         "request": RequestScope,
     }[scope]
-    for cls in GRAPH:
+    for cls in graph:
+        # Injector annotates __init__ in place. Restore it for the next library.
+        stack.enter_context(patch.dict(vars(cls.__init__)))
         container.binder.bind(injector.inject(cls), scope=lifetime)
 
     def resolve():
-        return container.get(Application)
+        return container.get(root)
 
     return in_request(resolve) if scope == "request" else resolve
 
@@ -131,7 +130,9 @@ def context_provider(factory: Callable) -> Callable:
     return provide
 
 
-def python_inject(scope: str, stack: ExitStack) -> Workload:
+def python_inject(scope: str, stack: ExitStack, graph: Graph) -> Workload:
+    root = graph[-1]
+
     def configure(binder: inject.Binder) -> None:
         def bind(cls, factory):
             if scope == "singleton":
@@ -142,72 +143,75 @@ def python_inject(scope: str, stack: ExitStack) -> Workload:
                 binder.bind_to_provider(cls, factory)
 
         bind(Config, Config)
-        for dep, cls in pairwise(GRAPH):
+        for dep, cls in pairwise(graph):
             bind(cls, lambda cls=cls, dep=dep: cls(container.get_instance(dep)))
 
     container = inject.Injector(configure)
 
     def resolve():
-        return container.get_instance(Application)
+        return container.get_instance(root)
 
     return in_request(resolve) if scope == "request" else resolve
 
 
-def kink_di(scope: str, stack: ExitStack) -> Workload:
+def kink_di(scope: str, stack: ExitStack, graph: Graph) -> Workload:
+    root = graph[-1]
     container = kink.Container()
     bindings = container.factories if scope == "transient" else container
     bindings[Config] = lambda di: Config()
-    for dep, cls in pairwise(GRAPH):
+    for dep, cls in pairwise(graph):
         bindings[cls] = lambda di, cls=cls, dep=dep: cls(di[dep])
     if scope == "request":
         # Sequential requests only. Kink's cache belongs to the whole container.
         def request():
             try:
-                return container[Application], container[Application]
+                return container[root], container[root]
             finally:
                 container.clear_cache()
 
         return request
-    return lambda: container[Application]
+    return lambda: container[root]
 
 
-def lagom_di(scope: str, stack: ExitStack) -> Workload:
+def lagom_di(scope: str, stack: ExitStack, graph: Graph) -> Workload:
+    root = graph[-1]
     container = lagom.Container()
     if scope == "singleton":
-        for cls in GRAPH:
+        for cls in graph:
             container[cls] = lagom.Singleton(cls)
     if scope == "request":
-        classes = list(GRAPH)
+        classes = list(graph)
 
         def request():
             with container.temporary_singletons(classes) as child:
-                return child[Application], child[Application]
+                return child[root], child[root]
 
         return request
-    return lambda: container[Application]
+    return lambda: container[root]
 
 
-def rodi_di(scope: str, stack: ExitStack) -> Workload:
+def rodi_di(scope: str, stack: ExitStack, graph: Graph) -> Workload:
+    root = graph[-1]
     container = rodi.Container()
     register = {
         "singleton": container.add_singleton,
         "transient": container.add_transient,
         "request": container.add_scoped,
     }[scope]
-    for cls in GRAPH:
+    for cls in graph:
         register(cls)
     services = container.build_provider()
     if scope == "request":
 
         def request():
             with services.create_scope() as child:
-                return child.get(Application), child.get(Application)
+                return child.get(root), child.get(root)
 
         return request
-    return lambda: services.get(Application)
+    return lambda: services.get(root)
 
 
-def fast_depends_di(scope: str, stack: ExitStack) -> Workload:
+def fast_depends_di(scope: str, stack: ExitStack, graph: Graph) -> Workload:
     def factory(cls: type, dependency: Callable) -> Callable:
         def provide(
             value=fast_depends.Depends(dependency, use_cache=scope == "request"),
@@ -217,7 +221,7 @@ def fast_depends_di(scope: str, stack: ExitStack) -> Workload:
         return provide
 
     root: Callable = Config
-    for cls in GRAPH[1:]:
+    for cls in graph[1:]:
         root = factory(cls, root)
 
     if scope == "request":
@@ -230,7 +234,7 @@ def fast_depends_di(scope: str, stack: ExitStack) -> Workload:
 
         return request
 
-    build = cast(Callable[[], Application], fast_depends.inject(root, cast=False))
+    build = cast(Workload, fast_depends.inject(root, cast=False))
     if scope == "singleton":
         # Keep the FastDepends lookup inside the measurement on every invocation.
         cached = cache(lambda: build())
@@ -254,23 +258,24 @@ def nodes(app: Application) -> Iterator[Any]:
             (node,) = vars(node).values()
 
 
-CONTAINERS = [
-    pytest.param(anydi, id="anydi"),
-    pytest.param(dependency_injector, id="dependency-injector"),
-    pytest.param(dishka_di, id="dishka"),
-    pytest.param(fast_depends_di, id="fast-depends"),
-    pytest.param(python_inject, id="inject"),
-    pytest.param(python_injector, id="injector"),
-    pytest.param(kink_di, id="kink"),
-    pytest.param(lagom_di, id="lagom"),
-    pytest.param(rodi_di, id="rodi"),
-]
+BUILDERS: dict[str, Builder] = {
+    "anydi": anydi,
+    "dependency-injector": dependency_injector,
+    "dishka": dishka_di,
+    "fast-depends": fast_depends_di,
+    "inject": python_inject,
+    "injector": python_injector,
+    "kink": kink_di,
+    "lagom": lagom_di,
+    "rodi": rodi_di,
+}
+CONTAINERS = [pytest.param(build, id=name) for name, build in BUILDERS.items()]
 
 
 @pytest.mark.parametrize("build", CONTAINERS)
 def test_singleton(benchmark: BenchmarkFixture, build: Builder) -> None:
     with ExitStack() as stack:
-        resolve = build("singleton", stack)
+        resolve = build("singleton", stack, GRAPH)
         first = resolve()
         assert isinstance(first, Application)
         assert first.start() == "hello world"
@@ -280,7 +285,7 @@ def test_singleton(benchmark: BenchmarkFixture, build: Builder) -> None:
 @pytest.mark.parametrize("build", CONTAINERS)
 def test_transient(benchmark: BenchmarkFixture, build: Builder) -> None:
     with ExitStack() as stack:
-        resolve = build("transient", stack)
+        resolve = build("transient", stack, GRAPH)
         first = resolve()
         second = benchmark(resolve)
         assert isinstance(first, Application)
@@ -293,7 +298,7 @@ def test_transient(benchmark: BenchmarkFixture, build: Builder) -> None:
 @pytest.mark.parametrize("build", CONTAINERS)
 def test_request(benchmark: BenchmarkFixture, build: Builder) -> None:
     with ExitStack() as stack:
-        request = build("request", stack)
+        request = build("request", stack, GRAPH)
         first = request()
         second = benchmark(request)
         assert isinstance(first, tuple)

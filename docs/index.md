@@ -33,8 +33,14 @@ Main features:
 
 ## Performance
 
-The chart compares how quickly nine Python DI frameworks resolve singleton,
-transient, and scoped dependencies. Shorter bars indicate faster resolution.
+We ran three synchronous benchmarks across **9 Python DI frameworks**.
+
+* **Singleton** retrieves the cached application once.
+* **Transient** builds a fresh chain of **10 objects**.
+* **Scoped** includes **2 lookups** per request, plus scope setup and cleanup.
+
+Shorter bars mean less time per **1,000,000 operations**, estimated from the
+median time per operation.
 
 ![Singleton, transient and scoped resolution times for nine Python DI frameworks](assets/frameworks.svg)
 

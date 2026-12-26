@@ -6,7 +6,6 @@
     .title { font-size: 24px; font-weight: 720; fill: #14283b }
     .caption { font-size: 14px; fill: #52657b }
     .series { font-size: 17px; font-weight: 650; fill: currentColor }
-    .focus { font-size: 18px; font-weight: 750 }
   </style>
   <rect width="920" height="478" rx="14" fill="#f8fafc"/>
   <text class="title" x="30" y="39">Time to build one million dependency chains</text>
@@ -27,18 +26,18 @@
     {% if not raw %}
     <polygon fill="currentColor" opacity=".22" points="{% for x,y,times in line.coords %}{{ x }},{{ times[0] }} {% endfor %}{% for x,y,times in line.coords|reverse %}{{ x }},{{ times[1] }} {% endfor %}"/>
     {% endif %}
-    <polyline fill="none" stroke="currentColor" stroke-width="{{ 4.5 if line.focus else 2.8 }}" stroke-linejoin="round" {% if line.manual %}stroke-dasharray="7 5"{% endif %} points="{{ line.points }}"/>
+    <polyline fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" {% if line.manual %}stroke-dasharray="7 5"{% endif %} points="{{ line.points }}"/>
     {% for x, y, times in line.coords %}
     {% if raw %}
     {% for sample in times %}
     <circle cx="{{ x }}" cy="{{ sample }}" r="2.6" fill="currentColor" opacity=".37"/>
     {% endfor %}
     {% endif %}
-    <circle cx="{{ x }}" cy="{{ y }}" r="{{ 5 if line.focus else 3.8 }}" fill="currentColor"/>
+    <circle cx="{{ x }}" cy="{{ y }}" r="4" fill="currentColor"/>
     {% endfor %}
     <path d="M636 {{ line.coords[-1][1] }} L665 {{ line.label }} H678" fill="none" stroke="currentColor" stroke-width="1.5"/>
-    <text class="series {{ 'focus' if line.focus }}" x="687" y="{{ line.label + 6 }}">{{ line.name }}</text>
-    <text class="series {{ 'focus' if line.focus }}" x="890" y="{{ line.label + 6 }}" text-anchor="end">{{ '%.3f'|format(line.time) }} s</text>
+    <text class="series" x="687" y="{{ line.label + 6 }}">{{ line.name }}</text>
+    <text class="series" x="890" y="{{ line.label + 6 }}" text-anchor="end">{{ '%.3f'|format(line.time) }} s</text>
   </g>
   {% endfor %}
 </svg>

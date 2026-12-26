@@ -11,9 +11,7 @@ from importlib.metadata import version
 from pathlib import Path
 from time import perf_counter_ns
 
-import dishka
-
-from anydi import Container
+from benchmarks.frameworks import BUILDERS
 from benchmarks.graph import (
     GRAPH,
     Application,
@@ -32,6 +30,7 @@ BATCH = 1_000_000
 WARMUP = 20_000
 PROCESSES = 9
 SERIES = 2
+COMPARISON = Path(__file__).parents[1] / "docs" / "assets" / "frameworks.json"
 
 
 def manual_application():
@@ -52,20 +51,23 @@ MANUAL = {
 }
 
 
-def resolvers(depth, stack):
-    container = Container()
-    provider = dishka.Provider(scope=dishka.Scope.APP)
-    for cls in GRAPH[:depth]:
-        container.register(cls, scope="transient")
-        provider.provide(cls, cache=False)
-    stack.enter_context(container)
-    other = dishka.make_container(provider)
-    stack.callback(other.close)
-    root = GRAPH[depth - 1]
+def selected_frameworks():
+    """Use the five lowest transient medians from the published comparison."""
+    comparison = json.loads(COMPARISON.read_text(encoding="utf-8"))
+    rows = [
+        row for row in comparison["rows"] if row["name"].startswith("test_transient[")
+    ]
+    times = {row["param"]: row["median"] for row in rows}
+    if len(rows) != len(BUILDERS) or times.keys() != BUILDERS.keys():
+        raise ValueError("Expected one transient result for every framework")
+    return sorted(times, key=times.__getitem__)[:5]
+
+
+def resolvers(depth, stack, frameworks):
+    graph = GRAPH[:depth]
     return {
         "manual": MANUAL[depth],
-        "anydi": lambda: container.resolve(root),
-        "dishka": lambda: other.get(root),
+        **{name: BUILDERS[name]("transient", stack, graph) for name in frameworks},
     }
 
 
@@ -82,11 +84,12 @@ def check_graph(resolve, depth):
 
 
 def worker(seed):
+    frameworks = selected_frameworks()
     with ExitStack() as stack:
         cases = [
             (depth, name, resolve)
             for depth in MANUAL
-            for name, resolve in resolvers(depth, stack).items()
+            for name, resolve in resolvers(depth, stack, frameworks).items()
         ]
         random.Random(seed).shuffle(cases)
         measurements = []
@@ -115,7 +118,7 @@ def measure():
     return {
         "python": platform.python_version(),
         "platform": platform.platform(),
-        "versions": {name: version(name) for name in ("anydi", "dishka")},
+        "versions": {name: version(name) for name in selected_frameworks()},
         "batch": BATCH,
         "warmup": WARMUP,
         "processes_per_series": PROCESSES,
@@ -125,10 +128,24 @@ def measure():
 
 def test_scaling_cases():
     """Smoke-test the same constructor chains in CI without running the timer."""
+    frameworks = selected_frameworks()
     with ExitStack() as stack:
         for depth in MANUAL:
-            for resolve in resolvers(depth, stack).values():
+            for resolve in resolvers(depth, stack, frameworks).values():
                 check_graph(resolve, depth)
+
+
+def test_published_scaling_results():
+    """Keep the published selection in sync with the ten-object comparison."""
+    data = json.loads(COMPARISON.with_name("scaling.json").read_text(encoding="utf-8"))
+    selected = selected_frameworks()
+    assert len(selected) == 5
+    assert set(data["versions"]) == set(selected)
+    expected = {(name, depth) for name in ["manual", *selected] for depth in MANUAL}
+    assert data["samples"]
+    for sample in data["samples"]:
+        assert len(sample) == len(expected)
+        assert {(row["name"], row["depth"]) for row in sample} == expected
 
 
 def main():

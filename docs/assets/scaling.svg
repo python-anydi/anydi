@@ -6,7 +6,6 @@
     .title { font-size: 24px; font-weight: 720; fill: #14283b }
     .caption { font-size: 14px; fill: #52657b }
     .series { font-size: 17px; font-weight: 650; fill: currentColor }
-    .focus { font-size: 18px; font-weight: 750 }
   </style>
   <rect width="920" height="478" rx="14" fill="#f8fafc"/>
   <text class="title" x="30" y="39">Time to build one million dependency chains</text>
@@ -16,15 +15,15 @@
   <line x1="84" y1="402.0" x2="636" y2="402.0" stroke="#dce4ec"/>
   <text class="caption" x="68" y="407.0" text-anchor="end">0 s</text>
   <line x1="84" y1="342.0" x2="636" y2="342.0" stroke="#dce4ec"/>
-  <text class="caption" x="68" y="347.0" text-anchor="end">0.2 s</text>
+  <text class="caption" x="68" y="347.0" text-anchor="end">0.45 s</text>
   <line x1="84" y1="282.0" x2="636" y2="282.0" stroke="#dce4ec"/>
-  <text class="caption" x="68" y="287.0" text-anchor="end">0.4 s</text>
+  <text class="caption" x="68" y="287.0" text-anchor="end">0.9 s</text>
   <line x1="84" y1="222.0" x2="636" y2="222.0" stroke="#dce4ec"/>
-  <text class="caption" x="68" y="227.0" text-anchor="end">0.6 s</text>
+  <text class="caption" x="68" y="227.0" text-anchor="end">1.35 s</text>
   <line x1="84" y1="162.0" x2="636" y2="162.0" stroke="#dce4ec"/>
-  <text class="caption" x="68" y="167.0" text-anchor="end">0.8 s</text>
+  <text class="caption" x="68" y="167.0" text-anchor="end">1.8 s</text>
   <line x1="84" y1="102.0" x2="636" y2="102.0" stroke="#dce4ec"/>
-  <text class="caption" x="68" y="107.0" text-anchor="end">1 s</text>
+  <text class="caption" x="68" y="107.0" text-anchor="end">2.25 s</text>
   <text x="84.0" y="430" text-anchor="middle">1</text>
   <text x="145.33" y="430" text-anchor="middle">2</text>
   <text x="268.0" y="430" text-anchor="middle">4</text>
@@ -32,46 +31,88 @@
   <text x="513.33" y="430" text-anchor="middle">8</text>
   <text x="636.0" y="430" text-anchor="middle">10</text>
   <text x="360" y="459" text-anchor="middle">New objects per chain</text>
-  <g color="#667086">
+  <g color="#52657b">
     <title>Plain Python</title>
-    <polygon fill="currentColor" opacity=".22" points="84.0,378.53 145.33,363.83 268.0,333.47 390.67,304.56 513.33,276.22 636.0,244.05 636.0,242.29 513.33,273.91 390.67,303.53 268.0,330.72 145.33,363.38 84.0,378.32 "/>
-    <polyline fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" stroke-dasharray="7 5" points="84.0,378.49 145.33,363.59 268.0,331.16 390.67,304.06 513.33,275.81 636.0,243.58"/>
-    <circle cx="84.0" cy="378.49" r="3.8" fill="currentColor"/>
-    <circle cx="145.33" cy="363.59" r="3.8" fill="currentColor"/>
-    <circle cx="268.0" cy="331.16" r="3.8" fill="currentColor"/>
-    <circle cx="390.67" cy="304.06" r="3.8" fill="currentColor"/>
-    <circle cx="513.33" cy="275.81" r="3.8" fill="currentColor"/>
-    <circle cx="636.0" cy="243.58" r="3.8" fill="currentColor"/>
-    <path d="M636 243.58 L665 243.58 H678" fill="none" stroke="currentColor" stroke-width="1.5"/>
-    <text class="series " x="687" y="249.58">Plain Python</text>
-    <text class="series " x="890" y="249.58" text-anchor="end">0.528 s</text>
-  </g>
-  <g color="#496fac">
-    <title>Dishka</title>
-    <polygon fill="currentColor" opacity=".22" points="84.0,312.28 145.33,287.5 268.0,243.89 390.67,195.48 513.33,153.49 636.0,111.32 636.0,109.47 513.33,152.24 390.67,193.39 268.0,240.95 145.33,286.63 84.0,311.84 "/>
-    <polyline fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"  points="84.0,311.99 145.33,287.1 268.0,241.78 390.67,193.75 513.33,152.62 636.0,110.46"/>
-    <circle cx="84.0" cy="311.99" r="3.8" fill="currentColor"/>
-    <circle cx="145.33" cy="287.1" r="3.8" fill="currentColor"/>
-    <circle cx="268.0" cy="241.78" r="3.8" fill="currentColor"/>
-    <circle cx="390.67" cy="193.75" r="3.8" fill="currentColor"/>
-    <circle cx="513.33" cy="152.62" r="3.8" fill="currentColor"/>
-    <circle cx="636.0" cy="110.46" r="3.8" fill="currentColor"/>
-    <path d="M636 110.46 L665 110.46 H678" fill="none" stroke="currentColor" stroke-width="1.5"/>
-    <text class="series " x="687" y="116.46">Dishka</text>
-    <text class="series " x="890" y="116.46" text-anchor="end">0.972 s</text>
+    <polygon fill="currentColor" opacity=".22" points="84.0,391.49 145.33,384.9 268.0,371.53 390.67,358.11 513.33,345.1 636.0,330.85 636.0,330.23 513.33,344.04 390.67,356.47 268.0,370.16 145.33,384.63 84.0,391.25 "/>
+    <polyline fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-dasharray="7 5" points="84.0,391.35 145.33,384.74 268.0,370.87 390.67,357.71 513.33,344.62 636.0,330.52"/>
+    <circle cx="84.0" cy="391.35" r="4" fill="currentColor"/>
+    <circle cx="145.33" cy="384.74" r="4" fill="currentColor"/>
+    <circle cx="268.0" cy="370.87" r="4" fill="currentColor"/>
+    <circle cx="390.67" cy="357.71" r="4" fill="currentColor"/>
+    <circle cx="513.33" cy="344.62" r="4" fill="currentColor"/>
+    <circle cx="636.0" cy="330.52" r="4" fill="currentColor"/>
+    <path d="M636 330.52 L665 330.52 H678" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <text class="series" x="687" y="336.52">Plain Python</text>
+    <text class="series" x="890" y="336.52" text-anchor="end">0.536 s</text>
   </g>
   <g color="#00765f">
     <title>AnyDI</title>
-    <polygon fill="currentColor" opacity=".22" points="84.0,355.09 145.33,337.59 268.0,309.38 390.67,278.76 513.33,249.92 636.0,222.02 636.0,218.13 513.33,246.04 390.67,277.65 268.0,308.88 145.33,337.09 84.0,354.91 "/>
-    <polyline fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"  points="84.0,355.01 145.33,337.32 268.0,309.11 390.67,278.4 513.33,248.67 636.0,221.16"/>
-    <circle cx="84.0" cy="355.01" r="5" fill="currentColor"/>
-    <circle cx="145.33" cy="337.32" r="5" fill="currentColor"/>
-    <circle cx="268.0" cy="309.11" r="5" fill="currentColor"/>
-    <circle cx="390.67" cy="278.4" r="5" fill="currentColor"/>
-    <circle cx="513.33" cy="248.67" r="5" fill="currentColor"/>
-    <circle cx="636.0" cy="221.16" r="5" fill="currentColor"/>
-    <path d="M636 221.16 L665 211.58 H678" fill="none" stroke="currentColor" stroke-width="1.5"/>
-    <text class="series focus" x="687" y="217.58">AnyDI</text>
-    <text class="series focus" x="890" y="217.58" text-anchor="end">0.603 s</text>
+    <polygon fill="currentColor" opacity=".22" points="84.0,380.75 145.33,372.78 268.0,360.16 390.67,346.08 513.33,333.87 636.0,320.3 636.0,317.89 513.33,332.37 390.67,345.04 268.0,359.29 145.33,372.35 84.0,380.58 "/>
+    <polyline fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"  points="84.0,380.64 145.33,372.61 268.0,359.6 390.67,345.77 513.33,333.2 636.0,319.31"/>
+    <circle cx="84.0" cy="380.64" r="4" fill="currentColor"/>
+    <circle cx="145.33" cy="372.61" r="4" fill="currentColor"/>
+    <circle cx="268.0" cy="359.6" r="4" fill="currentColor"/>
+    <circle cx="390.67" cy="345.77" r="4" fill="currentColor"/>
+    <circle cx="513.33" cy="333.2" r="4" fill="currentColor"/>
+    <circle cx="636.0" cy="319.31" r="4" fill="currentColor"/>
+    <path d="M636 319.31 L665 298.52 H678" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <text class="series" x="687" y="304.52">AnyDI</text>
+    <text class="series" x="890" y="304.52" text-anchor="end">0.620 s</text>
+  </g>
+  <g color="#3b60bd">
+    <title>Dishka</title>
+    <polygon fill="currentColor" opacity=".22" points="84.0,361.47 145.33,350.22 268.0,329.8 390.67,308.77 513.33,290.13 636.0,271.27 636.0,268.55 513.33,288.36 390.67,307.98 268.0,328.5 145.33,349.37 84.0,360.79 "/>
+    <polyline fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"  points="84.0,361.3 145.33,349.8 268.0,328.88 390.67,308.5 513.33,288.92 636.0,270.7"/>
+    <circle cx="84.0" cy="361.3" r="4" fill="currentColor"/>
+    <circle cx="145.33" cy="349.8" r="4" fill="currentColor"/>
+    <circle cx="268.0" cy="328.88" r="4" fill="currentColor"/>
+    <circle cx="390.67" cy="308.5" r="4" fill="currentColor"/>
+    <circle cx="513.33" cy="288.92" r="4" fill="currentColor"/>
+    <circle cx="636.0" cy="270.7" r="4" fill="currentColor"/>
+    <path d="M636 270.7 L665 266.52 H678" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <text class="series" x="687" y="272.52">Dishka</text>
+    <text class="series" x="890" y="272.52" text-anchor="end">0.985 s</text>
+  </g>
+  <g color="#bb5813">
+    <title>Kink</title>
+    <polygon fill="currentColor" opacity=".22" points="84.0,383.09 145.33,367.72 268.0,326.2 390.67,288.63 513.33,252.0 636.0,213.67 636.0,208.59 513.33,248.53 390.67,286.11 268.0,325.14 145.33,367.12 84.0,382.8 "/>
+    <polyline fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"  points="84.0,382.85 145.33,367.53 268.0,325.42 390.67,287.29 513.33,250.64 636.0,210.73"/>
+    <circle cx="84.0" cy="382.85" r="4" fill="currentColor"/>
+    <circle cx="145.33" cy="367.53" r="4" fill="currentColor"/>
+    <circle cx="268.0" cy="325.42" r="4" fill="currentColor"/>
+    <circle cx="390.67" cy="287.29" r="4" fill="currentColor"/>
+    <circle cx="513.33" cy="250.64" r="4" fill="currentColor"/>
+    <circle cx="636.0" cy="210.73" r="4" fill="currentColor"/>
+    <path d="M636 210.73 L665 210.73 H678" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <text class="series" x="687" y="216.73">Kink</text>
+    <text class="series" x="890" y="216.73" text-anchor="end">1.435 s</text>
+  </g>
+  <g color="#8645b1">
+    <title>Inject</title>
+    <polygon fill="currentColor" opacity=".22" points="84.0,384.47 145.33,368.53 268.0,324.3 390.67,286.22 513.33,248.17 636.0,209.98 636.0,205.84 513.33,243.61 390.67,283.62 268.0,321.8 145.33,367.85 84.0,384.26 "/>
+    <polyline fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"  points="84.0,384.36 145.33,368.2 268.0,323.31 390.67,284.04 513.33,245.56 636.0,208.26"/>
+    <circle cx="84.0" cy="384.36" r="4" fill="currentColor"/>
+    <circle cx="145.33" cy="368.2" r="4" fill="currentColor"/>
+    <circle cx="268.0" cy="323.31" r="4" fill="currentColor"/>
+    <circle cx="390.67" cy="284.04" r="4" fill="currentColor"/>
+    <circle cx="513.33" cy="245.56" r="4" fill="currentColor"/>
+    <circle cx="636.0" cy="208.26" r="4" fill="currentColor"/>
+    <path d="M636 208.26 L665 178.73 H678" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <text class="series" x="687" y="184.73">Inject</text>
+    <text class="series" x="890" y="184.73" text-anchor="end">1.453 s</text>
+  </g>
+  <g color="#a8264b">
+    <title>Rodi</title>
+    <polygon fill="currentColor" opacity=".22" points="84.0,357.98 145.33,331.51 268.0,280.11 390.67,232.63 513.33,185.29 636.0,138.82 636.0,134.56 513.33,183.64 390.67,231.24 268.0,276.62 145.33,330.02 84.0,357.66 "/>
+    <polyline fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"  points="84.0,357.91 145.33,330.72 268.0,278.51 390.67,231.44 513.33,184.29 636.0,135.97"/>
+    <circle cx="84.0" cy="357.91" r="4" fill="currentColor"/>
+    <circle cx="145.33" cy="330.72" r="4" fill="currentColor"/>
+    <circle cx="268.0" cy="278.51" r="4" fill="currentColor"/>
+    <circle cx="390.67" cy="231.44" r="4" fill="currentColor"/>
+    <circle cx="513.33" cy="184.29" r="4" fill="currentColor"/>
+    <circle cx="636.0" cy="135.97" r="4" fill="currentColor"/>
+    <path d="M636 135.97 L665 135.97 H678" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <text class="series" x="687" y="141.97">Rodi</text>
+    <text class="series" x="890" y="141.97" text-anchor="end">1.995 s</text>
   </g>
 </svg>

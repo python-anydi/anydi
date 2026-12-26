@@ -41,12 +41,8 @@ def pytest_benchmark_group_stats(config, benchmarks, group_by):
     write_report(directory, snapshot)
     config.stash[REPORT] = ["Charts: .benchmarks/frameworks.html"]
     groups = []
-    for scenario, summary, rows in rank_scenarios(benchmarks):
-        title = SCENARIOS[scenario][0]
-        if summary:
-            median = next(row["median"] for row in rows if row["param"] == "anydi")
-            title += f" | {summary} | est. {median * 1_000_000:.3f} s/1M"
-        groups.append((title, rows))
+    for scenario, rows in rank_scenarios(benchmarks):
+        groups.append((SCENARIOS[scenario][0], rows))
         if scenario == "request" and any(
             r["param"] == "dependency-injector" for r in rows
         ):

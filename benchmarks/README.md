@@ -3,9 +3,8 @@
 Run `make benchmark-frameworks` from the repository root. This installs the
 `benchmarks` dependency group from `uv.lock` and reports the median time per
 operation, interquartile range and round count. Each table ranks frameworks
-by median time, fastest first. The heading shows AnyDI's rank and how much
-longer its median took than the fastest result in that scenario. For example,
-`#2/9 (+1.1%)` means second out of nine with a 1.1% higher median.
+by median time, fastest first. The chart lists libraries alphabetically and
+marks the lowest median for each scenario in bold.
 
 Compare frameworks within the same Python build. When the gap is small
 relative to the interquartile ranges, repeat the run before drawing conclusions.
@@ -46,6 +45,10 @@ from the committed data, run
 uv run --locked --group benchmarks python -m benchmarks.report docs/assets/frameworks.json
 ```
 
+To label a development build, append `--anydi-label "$NEXT_VERSION (next)"`
+with `NEXT_VERSION` set to the upcoming version. Only the SVG label changes.
+The HTML details and JSON retain the installed version.
+
 To update the documentation from a new full run, copy the JSON and SVG to
 `docs/assets/` and the HTML to `docs/assets/benchmarks.html`. Check the
 descriptions in `README.md`, `docs/index.md` and `docs/benchmarks.md`.
@@ -54,13 +57,17 @@ descriptions in `README.md`, `docs/index.md` and `docs/benchmarks.md`.
 
 Run `make benchmark-scaling` to measure one million calls per combination
 of chain length and implementation in two series of nine fresh Python processes.
-This separate experiment compares AnyDI and Dishka with explicit Python constructors.
+The runner selects the five lowest transient medians from
+`docs/assets/frameworks.json` and uses the same adapters as the comparison.
+Direct Python constructors provide the baseline. Update the comparison JSON
+first when refreshing both experiments.
+
 The output files in `.benchmarks/` are `scaling.json`, `scaling.svg` and
 `scaling-runs.svg`.
 
-To refresh the chain-length charts, copy all three files to `docs/assets/` and check the
-numbers in `README.md`, `docs/index.md` and `docs/benchmarks.md`. To render
-the committed measurements without timing the workloads again, run
+To refresh the chain-length charts, copy all three files to `docs/assets/` and
+check the numbers in `docs/benchmarks.md`. To render the committed measurements
+without timing the workloads again, run
 
 ```sh
 uv run --locked --group benchmarks python -m benchmarks.scaling --render docs/assets/scaling.json
