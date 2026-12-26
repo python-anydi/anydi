@@ -1,4 +1,4 @@
-.PHONY: help lint fmt test benchmark-frameworks benchmark-scaling
+.PHONY: help lint fmt test benchmark-frameworks benchmark-overhead benchmark-scaling
 .DEFAULT_GOAL := help
 
 help:
@@ -22,5 +22,8 @@ benchmark-frameworks: ## Compare resolution across Python DI frameworks
 		--benchmark-group-by=scenario --benchmark-sort=name --benchmark-warmup=on \
 		--benchmark-min-time=0.0001 --benchmark-columns=median,iqr,rounds
 
-benchmark-scaling: ## Compare transient resolution with direct construction
+benchmark-overhead: ## Measure overhead for AnyDI and four popular frameworks
+	uv run --locked --group benchmarks python -m benchmarks.scaling --overhead
+
+benchmark-scaling: ## Compare total construction times at six chain lengths
 	uv run --locked --group benchmarks python -m benchmarks.scaling

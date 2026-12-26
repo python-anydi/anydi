@@ -122,15 +122,46 @@ def grouped_chart(run, *, anydi_label: str | None = None):
     )
 
 
-def write_scaling_charts(data, directory: Path) -> None:
-    for mode in ("median", "runs", "overhead"):
+ScalingMode = Literal["median", "runs", "overhead"]
+
+
+def write_scaling_charts(data, directory: Path, *, overhead: bool) -> None:
+    modes: tuple[ScalingMode, ...] = ("overhead",) if overhead else ("median", "runs")
+    for mode in modes:
         filename = "scaling.svg" if mode == "median" else f"scaling-{mode}.svg"
         (directory / filename).write_text(
             scaling_svg(data, mode) + "\n", encoding="utf-8"
         )
 
 
-def scaling_svg(data, mode: Literal["median", "runs", "overhead"]):
+def time_axis(low: float, high: float):
+    """Keep small differences visible when positive values span several decades."""
+    if low > 0 and high >= 100 * low:
+        bottom, top = log10(low) - 0.08, log10(high) + 0.08
+
+        def log_position(value):
+            return round(402 - 300 * (log10(value) - bottom) / (top - bottom), 2)
+
+        ticks = [
+            (f"{value:,g}", log_position(value))
+            for power in range(floor(bottom), ceil(top))
+            for value in (10**power, 2 * 10**power, 5 * 10**power)
+            if bottom <= log10(value) <= top
+        ]
+        return log_position, ticks, True
+
+    low, high = min(0, low), max(0, high)
+    step = max(1, ceil((high - low) * 4)) / 20
+    start, end = floor(low / step), max(1, ceil(high / step))
+
+    def position(value):
+        return round(402 - 300 * (value / step - start) / (end - start), 2)
+
+    ticks = [(f"{i * step:g}", position(i * step)) for i in range(start, end + 1)]
+    return position, ticks, False
+
+
+def scaling_svg(data, mode: ScalingMode):
     names = {"manual": "Plain Python", **{k: NAMES[k] for k in data["versions"]}}
     colors = ("#52657b", "#00765f", "#3b60bd", "#bb5813", "#8645b1", "#a8264b")
     samples = defaultdict(list)
@@ -139,13 +170,15 @@ def scaling_svg(data, mode: Literal["median", "runs", "overhead"]):
             samples[row["name"], row["depth"]].append(row["ns"] / 1e9)
 
     depths = sorted({depth for _, depth in samples})
-    xs = {d: round(84 + 552 * (d - 1) / (depths[-1] - 1), 2) for d in depths}
+    left = 106 if mode == "overhead" else 84
+    xs = {d: round(left + (636 - left) * (d - 1) / (depths[-1] - 1), 2) for d in depths}
 
     medians = {key: median(times) for key, times in samples.items()}
     if mode == "overhead":
         medians = {
-            (name, depth): value - medians["manual", depth]
+            (name, depth): (value - medians["manual", depth]) * 1000
             for (name, depth), value in medians.items()
+            if name != "manual"
         }
         low, high = min(medians.values()), max(medians.values())
     else:
@@ -156,27 +189,25 @@ def scaling_svg(data, mode: Literal["median", "runs", "overhead"]):
             }
         low, high = 0, max(map(max, samples.values()))
 
-    # Keep zero on the scale even if a framework beats direct construction.
-    step = max(1, ceil((high - low) * 4)) / 20
-    start, end = floor(low / step), max(1, ceil(high / step))
-
-    def position(seconds):
-        return round(402 - 300 * (seconds / step - start) / (end - start), 2)
-
+    position, ticks, logarithmic = time_axis(low, high)
     lines: list[dict] = []
     for color, (key, name) in zip(colors, names.items(), strict=False):
+        if mode == "overhead" and key == "manual":
+            continue
         coords = []
         for depth, x in xs.items():
             times = [] if mode == "overhead" else samples[key, depth]
             coords.append(
                 (x, position(medians[key, depth]), list(map(position, times)))
             )
+        time = medians[key, depths[-1]]
         lines.append(
             {
                 "name": name,
                 "color": color,
                 "manual": key == "manual",
-                "time": medians[key, depths[-1]],
+                "time": time,
+                "label": f"{time:+,.1f} ms" if mode == "overhead" else f"{time:.3f} s",
                 "coords": coords,
                 "points": " ".join(f"{x},{y}" for x, y, _ in coords),
             }
@@ -188,11 +219,12 @@ def scaling_svg(data, mode: Literal["median", "runs", "overhead"]):
             lines=lines,
             mode=mode,
             xs=xs,
+            left=left,
             python=data["python"],
             count=len(data["samples"]),
-            ticks=[
-                (f"{i * step:g}", position(i * step)) for i in range(start, end + 1)
-            ],
+            batch=f"{data['batch']:,}",
+            ticks=ticks,
+            logarithmic=logarithmic,
         )
     )
 

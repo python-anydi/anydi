@@ -1,4 +1,4 @@
-"""Measure batches of one million transient resolutions in fresh Python processes."""
+"""Measure transient resolution at six chain lengths in fresh Python processes."""
 
 import argparse
 import json
@@ -7,9 +7,12 @@ import random
 import subprocess
 import sys
 from contextlib import ExitStack
+from dataclasses import dataclass
 from importlib.metadata import version
 from pathlib import Path
 from time import perf_counter_ns
+
+import pytest
 
 from benchmarks.frameworks import BUILDERS
 from benchmarks.graph import (
@@ -26,10 +29,7 @@ from benchmarks.graph import (
     UseCase,
 )
 
-BATCH = 1_000_000
-WARMUP = 20_000
 PROCESSES = 9
-SERIES = 2
 COMPARISON = Path(__file__).parents[1] / "docs" / "assets" / "frameworks.json"
 
 
@@ -63,6 +63,26 @@ def selected_frameworks():
     return sorted(times, key=times.__getitem__)[:5]
 
 
+@dataclass(frozen=True)
+class Experiment:
+    frameworks: list[str]
+    batch: int
+    warmup: int
+    series: int
+
+
+def experiment(overhead: bool) -> Experiment:
+    if overhead:
+        # AnyDI and the four other projects with the most GitHub stars on 2026-12-26.
+        return Experiment(
+            ["anydi", "dishka", "dependency-injector", "inject", "injector"],
+            batch=100_000,
+            warmup=2_000,
+            series=1,
+        )
+    return Experiment(selected_frameworks(), batch=1_000_000, warmup=20_000, series=2)
+
+
 def resolvers(depth, stack, frameworks):
     graph = GRAPH[:depth]
     return {
@@ -83,79 +103,96 @@ def check_graph(resolve, depth):
     assert left.message == right.message == "hello world"
 
 
-def worker(seed):
-    frameworks = selected_frameworks()
+def worker(seed: int, config: Experiment):
     with ExitStack() as stack:
         cases = [
             (depth, name, resolve)
             for depth in MANUAL
-            for name, resolve in resolvers(depth, stack, frameworks).items()
+            for name, resolve in resolvers(depth, stack, config.frameworks).items()
         ]
         random.Random(seed).shuffle(cases)
         measurements = []
         for depth, name, resolve in cases:
             check_graph(resolve, depth)
-            for _ in range(WARMUP):
+            for _ in range(config.warmup):
                 resolve()
             start = perf_counter_ns()
-            for _ in range(BATCH):
+            for _ in range(config.batch):
                 resolve()
             elapsed = perf_counter_ns() - start
             measurements.append({"depth": depth, "name": name, "ns": elapsed})
         return measurements
 
 
-def measure():
+def measure(overhead: bool):
+    config = experiment(overhead)
+    worker_cmd = [sys.executable, "-m", "benchmarks.scaling"]
+    if overhead:
+        worker_cmd.append("--overhead")
     samples = []
-    for index in range(SERIES * PROCESSES):
+    count = config.series * PROCESSES
+    for index in range(count):
         seed = index % PROCESSES
-        sys.stderr.write(f"Measuring process {index + 1}/{SERIES * PROCESSES}\n")
+        sys.stderr.write(f"Measuring process {index + 1}/{count}\n")
         result = subprocess.check_output(
-            [sys.executable, "-m", "benchmarks.scaling", "--worker", str(seed)],
-            text=True,
+            [*worker_cmd, "--worker", str(seed)], text=True
         )
         samples.append(json.loads(result))
     return {
         "python": platform.python_version(),
         "platform": platform.platform(),
-        "versions": {name: version(name) for name in selected_frameworks()},
-        "batch": BATCH,
-        "warmup": WARMUP,
+        "versions": {name: version(name) for name in config.frameworks},
+        "batch": config.batch,
+        "warmup": config.warmup,
         "processes_per_series": PROCESSES,
         "samples": samples,
     }
 
 
-def test_scaling_cases():
+@pytest.mark.parametrize("overhead", [False, True])
+def test_scaling_cases(overhead):
     """Smoke-test the same constructor chains in CI without running the timer."""
-    frameworks = selected_frameworks()
+    frameworks = experiment(overhead).frameworks
     with ExitStack() as stack:
         for depth in MANUAL:
             for resolve in resolvers(depth, stack, frameworks).values():
                 check_graph(resolve, depth)
 
 
-def test_published_scaling_results():
-    """Keep the published selection in sync with the ten-object comparison."""
-    data = json.loads(COMPARISON.with_name("scaling.json").read_text(encoding="utf-8"))
-    selected = selected_frameworks()
-    assert len(selected) == 5
-    assert set(data["versions"]) == set(selected)
-    expected = {(name, depth) for name in ["manual", *selected] for depth in MANUAL}
-    assert data["samples"]
+@pytest.mark.parametrize("overhead", [False, True])
+def test_published_scaling_results(overhead):
+    """Keep each dataset in sync with its experiment."""
+    config = experiment(overhead)
+    filename = "scaling-overhead.json" if overhead else "scaling.json"
+    data = json.loads(COMPARISON.with_name(filename).read_text(encoding="utf-8"))
+    assert len(config.frameworks) == 5
+    assert list(data["versions"]) == config.frameworks
+    assert data["batch"] == config.batch
+    assert data["warmup"] == config.warmup
+    assert data["processes_per_series"] == PROCESSES
+    assert len(data["samples"]) == config.series * PROCESSES
+    expected = {
+        (name, depth) for name in ["manual", *config.frameworks] for depth in MANUAL
+    }
     for sample in data["samples"]:
         assert len(sample) == len(expected)
         assert {(row["name"], row["depth"]) for row in sample} == expected
+        assert all(row["ns"] > 0 for row in sample)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--overhead",
+        action="store_true",
+        help="Compare overhead with popular libraries",
+    )
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--worker", type=int, help=argparse.SUPPRESS)
     source.add_argument("--render", type=Path, help="Render an existing JSON run")
     args = parser.parse_args()
     if args.worker is not None:
-        json.dump(worker(args.worker), sys.stdout)
+        json.dump(worker(args.worker, experiment(args.overhead)), sys.stdout)
         return
 
     from benchmarks.report import write_scaling_charts
@@ -164,12 +201,17 @@ def main():
     directory.mkdir(exist_ok=True)
     if args.render:
         data = json.loads(args.render.read_text(encoding="utf-8"))
+        if data["batch"] != experiment(args.overhead).batch:
+            parser.error(
+                "Batch size does not match the selected experiment. Check --overhead."
+            )
     else:
-        data = measure()
-        (directory / "scaling.json").write_text(
+        data = measure(args.overhead)
+        filename = "scaling-overhead.json" if args.overhead else "scaling.json"
+        (directory / filename).write_text(
             json.dumps(data, indent=2) + "\n", encoding="utf-8"
         )
-    write_scaling_charts(data, directory)
+    write_scaling_charts(data, directory, overhead=args.overhead)
     sys.stderr.write("Charts saved to .benchmarks/\n")
 
 

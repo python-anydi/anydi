@@ -55,22 +55,24 @@ descriptions in `README.md`, `docs/index.md` and `docs/benchmarks.md`.
 
 ## Cost of transient resolution
 
-Run `make benchmark-scaling` to measure one million calls per combination
-of chain length and implementation in two series of nine fresh Python processes.
-The runner selects the five lowest transient medians from
-`docs/assets/frameworks.json` and uses the same adapters as the comparison.
-Direct Python constructors provide the baseline. Update the comparison JSON
-first when refreshing both experiments.
+Both experiments use the same adapters as the comparison and direct Python
+constructors as the baseline. They write separate results to `.benchmarks/`.
 
-The runner writes `scaling.json` and three charts to `.benchmarks/`.
-At each chain length, `scaling-overhead.svg` shows the framework median minus
-the direct Python median. `scaling.svg` shows total times and `scaling-runs.svg`
-shows every timed batch.
+* `make benchmark-overhead` measures 100,000 calls per case in nine fresh
+  processes. The [four comparison libraries](../docs/benchmarks.md#framework-overhead)
+  are fixed so the selection works offline. The runner saves `scaling-overhead.json`
+  and `scaling-overhead.svg`. The chart subtracts the direct Python median from
+  each framework's median at the same chain length.
+* `make benchmark-scaling` measures one million calls per case in two series
+  of nine fresh processes. It selects the five lowest transient medians from
+  `docs/assets/frameworks.json`. Update that file first when refreshing the
+  comparison. The runner saves `scaling.json`, `scaling.svg` and `scaling-runs.svg`.
 
-To refresh the chain-length charts, copy all four files to `docs/assets/` and
+To refresh either experiment, copy its files to `docs/assets/` and
 check the numbers in `docs/benchmarks.md`. To render the committed measurements
 without timing the workloads again, run
 
 ```sh
+uv run --locked --group benchmarks python -m benchmarks.scaling --overhead --render docs/assets/scaling-overhead.json
 uv run --locked --group benchmarks python -m benchmarks.scaling --render docs/assets/scaling.json
 ```

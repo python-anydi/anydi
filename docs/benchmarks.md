@@ -15,7 +15,7 @@ ratios. Each label gives the absolute time. Bold values mark the lowest
 median for each scenario. The chart lists libraries alphabetically.
 
 The “next” label marks the [AnyDI development build](https://github.com/python-anydi/anydi/commit/b2957bacc5ee465b11e1cd6b8499a5090fef8265)
-used in both experiments. The raw data records the version reported by each
+used in all three experiments. The raw data records the version reported by each
 installed package.
 
 [Explore all 27 results, quartiles and package versions](assets/benchmarks.html)
@@ -49,7 +49,7 @@ timer includes that work. These results apply to the configurations below.
 | [Dishka](https://github.com/reagento/dishka) | Enters a child container with `Scope.REQUEST` and uses its cache. |
 | [FastDepends](https://github.com/Lancetnik/FastDepends) | Injects the same dependency into two parameters of one call using the per-call cache. |
 | [Inject](https://github.com/ivankorobkov/python-inject) | Uses a fresh Python context and a provider with a `ContextVar` for each dependency. |
-| [Injector](https://github.com/alecthomas/injector) | Uses a custom `Scope` backed by a context-local dictionary. |
+| [Injector](https://github.com/python-injector/injector) | Uses a custom `Scope` backed by a context-local dictionary. |
 | [Kink](https://github.com/kodemore/kink) | Calls `clear_cache()` on the shared container after each pair of lookups. This models sequential requests only. |
 | [Lagom](https://github.com/meadsteve/lagom) | Uses `temporary_singletons` for all ten classes during each request. |
 | [Rodi](https://github.com/Neoteroi/rodi) | Opens a service scope with `create_scope()` and uses it for both lookups. |
@@ -77,22 +77,34 @@ target system before drawing conclusions from small differences.
 
 ## Framework overhead
 
-We measure how much extra time each framework takes to build **one million
-fresh chains**. For each chain length, we subtract the median time for direct
-Python constructor calls from the framework's median time. The dashed line
-marks zero overhead.
+We compared AnyDI with [Dependency Injector](https://github.com/ets-labs/python-dependency-injector),
+[Injector](https://github.com/python-injector/injector), [Dishka](https://github.com/reagento/dishka)
+and [Inject](https://github.com/ivankorobkov/python-inject). Among the other
+eight libraries above, these four had the most GitHub stars on December 26, 2026.
 
-![Additional seconds per million transient resolutions compared with direct Python construction](assets/scaling-overhead.svg)
+Each point shows the extra time to build **100,000 fresh chains** through
+the framework. At each chain length, we subtract the median time for direct
+Python constructor calls from the framework's median time. The vertical axis
+is logarithmic, so the zero baseline appears only in the legend.
 
-Across the six chain lengths, AnyDI added **0.080–0.091 s** per million
-resolutions in this run. For a chain of ten objects, AnyDI took **0.620 s**
-and direct construction took **0.536 s**, a difference of **0.084 s**.
+![Overhead per 100,000 resolutions for AnyDI, Dependency Injector, Injector, Dishka and Inject](assets/scaling-overhead.svg)
 
-### Total construction time
+Across the six chain lengths, AnyDI added **7.1–9.1 ms** per 100,000 calls
+in this run. For ten objects, direct construction took **54.8 ms** and AnyDI
+took **62.3 ms**, a difference of **7.5 ms**.
 
-The [chain-length benchmark](https://github.com/python-anydi/anydi/blob/main/benchmarks/scaling.py)
-uses the five libraries with the lowest median times for transient resolution
-in the comparison above. Each call builds a fresh chain of **1, 2, 4, 6, 8 or
+Each of **nine fresh Python processes** ran all 36 combinations in shuffled
+order, with 2,000 warmup calls before each timed batch. Dependency Injector
+uses a chain of `Factory` providers. Injector uses `noscope` bindings.
+
+Run `make benchmark-overhead` to repeat the experiment.
+[Download all 324 batch timings and package versions](assets/scaling-overhead.json).
+
+## Total construction time
+
+This [separate experiment](https://github.com/python-anydi/anydi/blob/main/benchmarks/scaling.py)
+uses the five libraries with the lowest transient medians in the nine-library
+comparison. Each call builds a fresh chain of **1, 2, 4, 6, 8 or
 10 objects**. The dashed line below shows the time for direct construction.
 Shading spans the 25th to 75th percentiles.
 
