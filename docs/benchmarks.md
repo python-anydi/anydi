@@ -15,9 +15,9 @@ distances represent equal ratios. Bar labels use seconds for values of
 1,000 ms or more. Bold values mark the lowest median for each scenario.
 The chart lists libraries alphabetically.
 
-The “next” label marks the [AnyDI development build](https://github.com/python-anydi/anydi/commit/b2957bacc5ee465b11e1cd6b8499a5090fef8265)
-used in all three experiments. The raw data records the version reported by each
-installed package.
+All three experiments used [the code shipped in `AnyDI` 0.84.0](https://github.com/python-anydi/anydi/commit/b2957bacc5ee465b11e1cd6b8499a5090fef8265).
+The raw data and HTML report show 0.83.0 because the package metadata still
+had that version when the benchmarks ran.
 
 [Explore all 27 results, quartiles and package versions](assets/benchmarks.html)
 or [download the measurement summary](assets/frameworks.json).
