@@ -166,11 +166,6 @@ def scaling_svg(data, raw: bool):
                 "points": " ".join(f"{x},{y}" for x, y, _ in coords),
             }
         )
-    # Keep direct labels separate even when manual and DI timings nearly coincide.
-    bottom = 400
-    for line in sorted(lines, key=itemgetter("time")):
-        line["label"] = min(line["coords"][-1][1], bottom)
-        bottom = line["label"] - 32
     return (
         templates()
         .get_template("scaling.svg")

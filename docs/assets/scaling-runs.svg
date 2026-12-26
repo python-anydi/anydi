@@ -11,7 +11,6 @@
   <text class="title" x="30" y="39">Time to build one million dependency chains</text>
   <text class="caption" x="890" y="38" text-anchor="end">CPython 3.13.8</text>
   <text x="30" y="68">Lower is faster · Median of 18 runs · Dots show individual runs</text>
-  <text class="caption" x="888" y="93" text-anchor="end">At 10 objects</text>
   <line x1="84" y1="402.0" x2="636" y2="402.0" stroke="#dce4ec"/>
   <text class="caption" x="68" y="407.0" text-anchor="end">0 s</text>
   <line x1="84" y1="342.0" x2="636" y2="342.0" stroke="#dce4ec"/>
@@ -148,9 +147,6 @@
     <circle cx="636.0" cy="329.82" r="2.6" fill="currentColor" opacity=".37"/>
     <circle cx="636.0" cy="330.19" r="2.6" fill="currentColor" opacity=".37"/>
     <circle cx="636.0" cy="330.52" r="4" fill="currentColor"/>
-    <path d="M636 330.52 L665 330.52 H678" fill="none" stroke="currentColor" stroke-width="1.5"/>
-    <text class="series" x="687" y="336.52">Plain Python</text>
-    <text class="series" x="890" y="336.52" text-anchor="end">0.536 s</text>
   </g>
   <g color="#00765f">
     <title>AnyDI</title>
@@ -269,9 +265,6 @@
     <circle cx="636.0" cy="320.49" r="2.6" fill="currentColor" opacity=".37"/>
     <circle cx="636.0" cy="320.33" r="2.6" fill="currentColor" opacity=".37"/>
     <circle cx="636.0" cy="319.31" r="4" fill="currentColor"/>
-    <path d="M636 319.31 L665 298.52 H678" fill="none" stroke="currentColor" stroke-width="1.5"/>
-    <text class="series" x="687" y="304.52">AnyDI</text>
-    <text class="series" x="890" y="304.52" text-anchor="end">0.620 s</text>
   </g>
   <g color="#3b60bd">
     <title>Dishka</title>
@@ -390,9 +383,6 @@
     <circle cx="636.0" cy="268.53" r="2.6" fill="currentColor" opacity=".37"/>
     <circle cx="636.0" cy="268.59" r="2.6" fill="currentColor" opacity=".37"/>
     <circle cx="636.0" cy="270.7" r="4" fill="currentColor"/>
-    <path d="M636 270.7 L665 266.52 H678" fill="none" stroke="currentColor" stroke-width="1.5"/>
-    <text class="series" x="687" y="272.52">Dishka</text>
-    <text class="series" x="890" y="272.52" text-anchor="end">0.985 s</text>
   </g>
   <g color="#bb5813">
     <title>Kink</title>
@@ -511,9 +501,6 @@
     <circle cx="636.0" cy="209.55" r="2.6" fill="currentColor" opacity=".37"/>
     <circle cx="636.0" cy="210.91" r="2.6" fill="currentColor" opacity=".37"/>
     <circle cx="636.0" cy="210.73" r="4" fill="currentColor"/>
-    <path d="M636 210.73 L665 210.73 H678" fill="none" stroke="currentColor" stroke-width="1.5"/>
-    <text class="series" x="687" y="216.73">Kink</text>
-    <text class="series" x="890" y="216.73" text-anchor="end">1.435 s</text>
   </g>
   <g color="#8645b1">
     <title>Inject</title>
@@ -632,9 +619,6 @@
     <circle cx="636.0" cy="207.37" r="2.6" fill="currentColor" opacity=".37"/>
     <circle cx="636.0" cy="207.04" r="2.6" fill="currentColor" opacity=".37"/>
     <circle cx="636.0" cy="208.26" r="4" fill="currentColor"/>
-    <path d="M636 208.26 L665 178.73 H678" fill="none" stroke="currentColor" stroke-width="1.5"/>
-    <text class="series" x="687" y="184.73">Inject</text>
-    <text class="series" x="890" y="184.73" text-anchor="end">1.453 s</text>
   </g>
   <g color="#a8264b">
     <title>Rodi</title>
@@ -753,8 +737,44 @@
     <circle cx="636.0" cy="135.47" r="2.6" fill="currentColor" opacity=".37"/>
     <circle cx="636.0" cy="133.93" r="2.6" fill="currentColor" opacity=".37"/>
     <circle cx="636.0" cy="135.97" r="4" fill="currentColor"/>
-    <path d="M636 135.97 L665 135.97 H678" fill="none" stroke="currentColor" stroke-width="1.5"/>
-    <text class="series" x="687" y="141.97">Rodi</text>
-    <text class="series" x="890" y="141.97" text-anchor="end">1.995 s</text>
+  </g>
+  <rect x="658" y="112" width="246" height="280" rx="10" fill="white" stroke="#dce4ec"/>
+  <text x="674" y="141" font-weight="600">Median at 10 objects</text>
+  <line x1="674" y1="155" x2="888" y2="155" stroke="#dce4ec"/>
+  <g color="#a8264b" transform="translate(674 178)">
+    <line x2="26" stroke="currentColor" stroke-width="3" />
+    <circle cx="13" r="4" fill="currentColor"/>
+    <text class="series" x="35" y="6">Rodi</text>
+    <text class="series" x="214" y="6" text-anchor="end">1.995 s</text>
+  </g>
+  <g color="#8645b1" transform="translate(674 216)">
+    <line x2="26" stroke="currentColor" stroke-width="3" />
+    <circle cx="13" r="4" fill="currentColor"/>
+    <text class="series" x="35" y="6">Inject</text>
+    <text class="series" x="214" y="6" text-anchor="end">1.453 s</text>
+  </g>
+  <g color="#bb5813" transform="translate(674 254)">
+    <line x2="26" stroke="currentColor" stroke-width="3" />
+    <circle cx="13" r="4" fill="currentColor"/>
+    <text class="series" x="35" y="6">Kink</text>
+    <text class="series" x="214" y="6" text-anchor="end">1.435 s</text>
+  </g>
+  <g color="#3b60bd" transform="translate(674 292)">
+    <line x2="26" stroke="currentColor" stroke-width="3" />
+    <circle cx="13" r="4" fill="currentColor"/>
+    <text class="series" x="35" y="6">Dishka</text>
+    <text class="series" x="214" y="6" text-anchor="end">0.985 s</text>
+  </g>
+  <g color="#00765f" transform="translate(674 330)">
+    <line x2="26" stroke="currentColor" stroke-width="3" />
+    <circle cx="13" r="4" fill="currentColor"/>
+    <text class="series" x="35" y="6">AnyDI</text>
+    <text class="series" x="214" y="6" text-anchor="end">0.620 s</text>
+  </g>
+  <g color="#52657b" transform="translate(674 368)">
+    <line x2="26" stroke="currentColor" stroke-width="3" stroke-dasharray="7 5"/>
+    <circle cx="13" r="4" fill="currentColor"/>
+    <text class="series" x="35" y="6">Plain Python</text>
+    <text class="series" x="214" y="6" text-anchor="end">0.536 s</text>
   </g>
 </svg>
