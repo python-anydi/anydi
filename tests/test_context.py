@@ -1,10 +1,31 @@
 from collections.abc import AsyncGenerator, Generator
 from contextlib import asynccontextmanager, contextmanager
 
-from anydi._context import InstanceContext
+import pytest
+
+from anydi._context import InstanceContext, SingletonContext
 
 
 class TestInstanceContext:
+    def test_singleton_slot_lifetime(self) -> None:
+        context = SingletonContext()
+        slot = context.slot(str)
+        assert str not in context
+        with pytest.raises(KeyError):
+            context[str]
+
+        context[str] = ""
+        assert context[str] == slot.value == ""
+        context.release(str)
+        assert str not in context
+        assert context.slot(str) is slot
+        context.set(str, "new")
+        assert slot.value == "new"
+
+        context.discard(str)
+        assert str not in context
+        assert context.slot(str) is not slot
+
     def test_close_unkeyed_resource_preserves_plain_instances(self) -> None:
         closed = []
 
