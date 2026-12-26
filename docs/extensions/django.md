@@ -5,7 +5,7 @@
 Install `anydi` with `Django` support:
 
 ```sh
-pip install 'anydi-django'
+uv add anydi-django
 ```
 
 Add `anydi_django` to the **bottom** of your `INSTALLED_APPS` setting in your `Django` settings file:
@@ -178,7 +178,7 @@ If you use pytest, you can use the `container` fixture from the `anydi` pytest p
 First, install `pytest-django`:
 
 ```sh
-pip install pytest-django
+uv add --dev pytest-django
 ```
 
 Then ensure the `anydi` pytest plugin is enabled (it's automatically enabled if `anydi` is installed).
@@ -249,7 +249,7 @@ Both ways let you mock dependencies flexibly in your tests, so you can test your
 Install `anydi` with `Django Ninja` support:
 
 ```sh
-pip install 'anydi-django[ninja]'
+uv add 'anydi-django[ninja]'
 ```
 
 If you use the [Django Ninja](https://django-ninja.dev/) framework, you can enable dependency injection by setting `PATCH_NINJA` to `True`.

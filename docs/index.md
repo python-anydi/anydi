@@ -43,7 +43,7 @@ transient, and scoped dependencies. Shorter bars indicate faster resolution.
 ## Installation
 
 ```shell
-pip install anydi
+uv add anydi
 ```
 
 ## Quick example
@@ -176,7 +176,7 @@ def test_api_greeting() -> None:
 Install the Django integration extras:
 
 ```shell
-pip install 'anydi-django[ninja]'
+uv add 'anydi-django[ninja]'
 ```
 
 Expose the container factory (`app/container.py`):
