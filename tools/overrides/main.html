@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+
+{% block site_meta %}
+  {{ super() }}
+  {% if page %}
+    <link rel="describedby" href="{{ 'llms.txt' | url }}">
+    <link rel="alternate" type="text/markdown" href="index.md">
+  {% endif %}
+{% endblock %}

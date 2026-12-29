@@ -36,6 +36,7 @@ jobs:
         run: |
           uv run python tools/lint_docs.py
           uv run --group docs mkdocs build --strict
+          uv run --group docs pytest tests/docs
 
   tests:
     name: Run unit tests ${{ matrix.name }}

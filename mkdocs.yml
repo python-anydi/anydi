@@ -1,10 +1,11 @@
 site_name: AnyDI
-site_description: Dependency Injection library
+site_description: Dependency injection for sync and async Python applications using type annotations.
 site_author: Anton Ruhlov
-site_url: https://anydi.readthedocs.io/en/stable/
+site_url: !ENV [READTHEDOCS_CANONICAL_URL, 'https://anydi.readthedocs.io/en/stable/']
 
 theme:
   name: material
+  custom_dir: tools/overrides
   palette:
     - scheme: default
       toggle:
@@ -52,6 +53,57 @@ nav:
 
 plugins:
   - search
+  - llmstxt:
+      full_output: llms-full.txt
+      autoclean: false
+      preprocess: tools/llms.py
+      markdown_description: |
+        Install `anydi` for Python 3.11+. Match the documentation version to
+        the installed package. For all guides and API signatures in one
+        request, read `llms-full.txt` alongside this file.
+
+        Import `Container` and `Provide` from `anydi`. Register a function with
+        `@container.provider(scope="singleton")` to share one instance.
+        Annotate its return type to identify the dependency and its parameters
+        to tell the container what to resolve.
+
+        Use `container.resolve(T)` or `await container.aresolve(T)` at the
+        application boundary. For injection, annotate a parameter with
+        `Provide[T]` and call the function with `container.run()`.
+        Open `container.request_context()` or `container.arequest_context()`
+        for request-scoped dependencies. In tests, use `container.override()`
+        inside `with container.test_mode():`.
+      sections:
+        Start here:
+          - getting-started.md: Install AnyDI, register providers and inject a service.
+          - index.md: Explore supported features and framework examples.
+          - concepts.md: Understand containers, providers, scopes and injection.
+          - reference.md: Check public API signatures and docstrings.
+        Providers and scopes:
+          - usage/providers/index.md: Choose how to register a provider.
+          - usage/providers/basics.md: Register classes and factory functions.
+          - usage/providers/annotated.md: Distinguish providers of the same type with Annotated.
+          - usage/providers/resources.md: Manage setup and cleanup with generator providers.
+          - usage/providers/auto-registration.md: Register classes automatically.
+          - usage/scopes.md: Choose between transient, singleton, request and custom scopes.
+        Application code:
+          - usage/injection.md: Inject dependencies into sync and async callables.
+          - usage/references.md: Defer resolution with container.ref().
+          - usage/global-container.md: Use global_ref() without importing the container.
+          - usage/modules.md: Group providers into reusable modules.
+          - usage/testing.md: Override dependencies and isolate tests.
+          - usage/cli.md: Inspect the dependency graph from the command line.
+        Framework integrations:
+          - extensions/fastapi.md: Inject dependencies into FastAPI endpoints.
+          - extensions/faststream.md: Inject dependencies into FastStream subscribers.
+          - extensions/typer.md: Inject services into Typer commands.
+          - extensions/pydantic_settings.md: Register configuration from Pydantic settings.
+          - extensions/django.md: Configure the container in Django.
+        Examples:
+          - examples/basic.md: Build an application with an explicit container.
+          - examples/global_container.md: Build an application with a global container.
+        Optional:
+          - benchmarks.md: Compare dependency resolution performance.
   - mkdocstrings:
       handlers:
         python:
@@ -59,13 +111,15 @@ plugins:
             docstring_style: google
             show_source: false
             show_root_heading: true
+            show_signature_annotations: true
             separate_signature: true
             members_order: source
             filters: ["!^_"]
 
 markdown_extensions:
   - admonition
-  - pymdownx.highlight
+  - pymdownx.highlight:
+      pygments_lang_class: true
   - pymdownx.superfences:
       custom_fences:
         - name: mermaid

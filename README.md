@@ -14,7 +14,7 @@ Simple Dependency Injection library that uses Python type annotations.
 ---
 Documentation
 
-http://anydi.readthedocs.io/
+https://anydi.readthedocs.io/
 
 ---
 
@@ -267,6 +267,9 @@ urlpatterns = [
 ```
 
 ## Documentation
+
+Coding agents can use [llms.txt](https://anydi.readthedocs.io/llms.txt) to find individual Markdown
+guides or [llms-full.txt](https://anydi.readthedocs.io/llms-full.txt) to read all guides and the API reference.
 
 **Guides:**
 - [Getting started](https://anydi.readthedocs.io/en/stable/getting-started/)

@@ -243,6 +243,9 @@ urlpatterns = [
 
 ## Documentation
 
+Coding agents can use <a href="llms.txt">llms.txt</a> to find individual Markdown
+guides or <a href="llms-full.txt">llms-full.txt</a> to read all guides and the API reference.
+
 **Guides:**
 - [Getting started](getting-started.md)
 - [Core Concepts](concepts.md)
