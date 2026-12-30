@@ -345,6 +345,24 @@ def test_benchmark_request_batch_async(
     assert result == "hello world"
 
 
+def test_benchmark_mixed_request_batch_async(
+    benchmark: BenchmarkFixture, container_request: Container
+) -> None:
+    """An async entry point with a synchronous ten-level request graph."""
+
+    @container_request.provider(scope="request")
+    async def endpoint(app: Application) -> str:
+        return app.start()
+
+    async def resolve_batch() -> str:
+        for _ in range(100):
+            async with container_request.arequest_context():
+                result = await container_request.aresolve(str)
+        return result
+
+    assert benchmark(anyio.run, resolve_batch) == "hello world"
+
+
 def test_benchmark_inject_singleton(
     benchmark: BenchmarkFixture, container_singleton: Container
 ) -> None:

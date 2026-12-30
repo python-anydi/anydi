@@ -12,6 +12,7 @@ import anyio.to_thread
 import wrapt
 from typing_extensions import type_repr
 
+from ._async_lock import acquire_thread_lock, checkpoint
 from ._context import ResolutionSlot, _OverrideContext
 from ._provider import Provider
 from ._types import NOT_SET, is_async_context_manager, is_context_manager
@@ -59,6 +60,7 @@ class CompiledResolver:
     create: Any
     singleton: ResolutionSlot = _EMPTY_SLOT
     create_locked: Any = None
+    thread_only: bool = False
 
 
 def _factory_call(provider: Provider, name: str, args: list[str]) -> str:
@@ -71,6 +73,40 @@ def _factory_call(provider: Provider, name: str, args: list[str]) -> str:
 
 
 _MAX_INLINE_NODES = 24
+
+
+def _guard_creation(
+    lines: list[str], start: int, *, resource: bool = False, lookup: str | None = None
+) -> None:
+    """Guard the emitted parameters or factory only when filling a cache."""
+    body = lines[start:]
+    del lines[start:]
+    lines.append("    if store:")
+    if resource:
+        lines.extend(
+            (
+                "        inst = await context.begin_resource(_dependency_type)",
+                "        if inst is not _NOT_SET:",
+                "            return inst",
+                "    try:",
+            )
+        )
+        release = "context.end_resource(_dependency_type)"
+    else:
+        lines.extend(
+            (
+                "        lock = context.lock()",
+                "        if not lock.acquire(False):",
+                "            await _acquire_thread_lock(lock)",
+                "    try:",
+            )
+        )
+        if lookup is not None:
+            lines.append(f"        if store and (inst := {lookup}) is not _NOT_SET:")
+            lines.append("            return inst")
+        release = "lock.release()"
+    lines.extend("    " + line for line in body)
+    lines.extend(("    finally:", "        if store:", f"            {release}"))
 
 
 class _InlineCall:
@@ -90,6 +126,9 @@ class _InlineCall:
         self.is_async = is_async
         self.keys: list[Any] = []
         self.lines: list[str] = []
+        # Defer guards until the caller knows if it can lock the entire graph.
+        self.sync_writes: dict[int, tuple[str, str, str]] = {}
+        self.suspends = False
         self.names: dict[str, Any] = {}
         self.external: dict[str, Provider] = {}
         self.tail: Provider | None = None
@@ -99,6 +138,7 @@ class _InlineCall:
         tag = f"{self.index}_{len(self.external)}"
         name = f"_external_{tag}"
         self.external[name] = node
+        self.suspends = True
         await_ = "await " if self.is_async else ""
         call = f"{await_}{name}(container)"
         if self.provider.scope == "transient":
@@ -160,13 +200,12 @@ class _InlineCall:
 
         if not self.remaining and node.parameters:
             self.tail = node
+            self.suspends = True
             await_ = "await " if self.is_async else ""
             if not scoped:
                 return f"{await_}_tail_{self.index}(container)"
-            self.lines.append(
-                f"{indent}{value} = {await_}_tail_{self.index}"
-                "(container, context, True)"
-            )
+            args = "container, context" if self.is_async else "container, context, True"
+            self.lines.append(f"{indent}{value} = {await_}_tail_{self.index}({args})")
             return value
 
         args = self._emit_arguments(node, indent)
@@ -178,8 +217,50 @@ class _InlineCall:
         call = f"await {call}" if node.is_coroutine else call
         if not scoped:
             return call
-        self.lines.append(f"{indent}{value} = items[{key}] = {call}")
+        self._store(node, indent, value, key, call)
         return value
+
+    def _store(
+        self, node: Provider, indent: str, value: str, key: str, call: str
+    ) -> None:
+        if node.is_coroutine:
+            self.suspends = True
+        elif self.is_async:
+            self.sync_writes[len(self.lines)] = (indent, value, key)
+        self.lines.append(f"{indent}{value} = items[{key}] = {call}")
+
+    def emit_lines(self, guarded: bool) -> list[str]:
+        if guarded or not self.sync_writes:
+            return self.lines
+        if not self.suspends:
+            # One synchronous argument of a mixed graph can still be inlined
+            # under one lock, even when a sibling argument needs to await.
+            assert self.result is not None
+            return self._guard_inline(
+                "", self.result, f"_key_{self.index}_0", self.lines
+            )
+
+        # In a mixed branch an await may separate two cache writes.
+        lines = []
+        for i, line in enumerate(self.lines):
+            if i in self.sync_writes:
+                lines.extend(self._guard_inline(*self.sync_writes[i], [line]))
+            else:
+                lines.append(line)
+        return lines
+
+    @staticmethod
+    def _guard_inline(indent: str, value: str, key: str, body: list[str]) -> list[str]:
+        return [
+            f"{indent}lock = context.lock()",
+            f"{indent}if not lock.acquire(False):",
+            f"{indent}    await _acquire_thread_lock(lock)",
+            f"{indent}try:",
+            f"{indent}    if ({value} := items.get({key}, _NOT_SET)) is _NOT_SET:",
+            *("        " + line for line in body),
+            f"{indent}finally:",
+            f"{indent}    lock.release()",
+        ]
 
 
 CompiledDependencies = dict[int, tuple[Provider, CompiledResolver | _InlineCall]]
@@ -328,7 +409,7 @@ class Resolver:
                         tail = self.compile(call.tail, is_async=is_async)
                         call.names[f"_tail_{idx}"] = (
                             tail.resolve
-                            if provider.scope == "transient"
+                            if is_async or provider.scope == "transient"
                             else tail.create_locked
                         )
                     for name, child in call.external.items():
@@ -413,6 +494,29 @@ class Resolver:
             # KeyError or replace an existing standalone resolver.
             self._cache.setdefault(key, _EMPTY_SLOT)
 
+    def _synchronous_parameters(
+        self,
+        provider: Provider,
+        dependencies: CompiledDependencies,
+        with_override: bool,
+    ) -> bool:
+        """Can all cached children run without suspending under one thread lock?"""
+        for i, (dependency, child) in dependencies.items():
+            if isinstance(child, _InlineCall):
+                if child.suspends:
+                    return False
+                continue
+            param = provider.parameters[i]
+            if (
+                not child.thread_only
+                or with_override
+                or not param.shared_scope
+                or param.dependency_type in self._container.aliases
+                or dependency.scope != provider.scope
+            ):
+                return False
+        return True
+
     def _add_parameters(
         self,
         lines: list[str],
@@ -422,6 +526,7 @@ class Resolver:
         *,
         is_async: bool,
         with_override: bool,
+        guarded: bool,
     ) -> None:
         await_ = "await " if is_async else ""
         for idx, param in enumerate(provider.parameters):
@@ -470,7 +575,7 @@ class Resolver:
                     )
                     lines.append(f"{indent}else:")
                     indent += "    "
-                lines.extend(indent + line for line in compiled.lines)
+                lines.extend(indent + line for line in compiled.emit_lines(guarded))
                 lines.append(f"{indent}{arg} = {compiled.result}")
             else:
                 ns[f"_resolve_{idx}"] = compiled.resolve
@@ -478,6 +583,7 @@ class Resolver:
                     shared
                     and key not in self._container.aliases
                     and compiled.create_locked is not None
+                    and compiled.thread_only == guarded
                 ):
                     ns[f"_create_locked_{idx}"] = compiled.create_locked
                     lines.append(f"{indent}if store:")
@@ -540,6 +646,18 @@ class Resolver:
             create_lines.append("    items = context")
         elif scope != "transient":
             create_lines.append("    items = context._items")
+        factory = provider.factory
+        resource = provider.is_generator or (
+            provider.is_class
+            and (is_context_manager(factory) or is_async_context_manager(factory))
+        )
+        sync_params = (
+            is_async
+            and scope != "transient"
+            and self._synchronous_parameters(provider, dependencies, with_override)
+        )
+        thread_only = sync_params and not provider.is_async and not resource
+        start_params = len(create_lines)
         self._add_parameters(
             create_lines,
             ns,
@@ -547,9 +665,12 @@ class Resolver:
             dependencies,
             is_async=is_async,
             with_override=with_override,
+            guarded=sync_params,
         )
-
-        factory = provider.factory
+        if sync_params and not thread_only and dependencies:
+            # Release before entering the async factory or resource.
+            _guard_creation(create_lines, start_params)
+        start_factory = len(create_lines)
         if is_async and provider.is_async_generator:
             factory = contextlib.asynccontextmanager(factory)
             create_lines.append("    if context is None:")
@@ -621,6 +742,24 @@ class Resolver:
             else:
                 create_lines.append("        items[_dependency_type] = inst")
 
+        if scope != "transient":
+            if resource and not is_async:
+                create_lines[start_factory:start_factory] = [
+                    "    if store and context._opening is not None:",
+                    "        inst = context.wait_for_resource(_dependency_type)",
+                    "        if inst is not _NOT_SET:",
+                    "            return inst",
+                ]
+            elif is_async and not provider.is_async and not thread_only:
+                lookup = (
+                    "_slot.value"
+                    if scope == "singleton" and not with_override
+                    else "context.get(_dependency_type)"
+                )
+                _guard_creation(
+                    create_lines, start_factory, resource=resource, lookup=lookup
+                )
+
         # Wrap instance if in override mode (only for override version)
         if with_override:
             create_lines.append("    if override_mode:")
@@ -680,7 +819,17 @@ class Resolver:
                 )
             resolver_lines.append(f"    {hit}")
             resolver_lines.append("        return inst")
-            if is_async:
+            if thread_only:
+                resolver_lines.extend(
+                    (
+                        "    await _checkpoint()",
+                        "    lock = context.lock()",
+                        "    if not lock.acquire(False):",
+                        "        await _acquire_thread_lock(lock)",
+                        "    try:",
+                    )
+                )
+            elif is_async:
                 resolver_lines.extend(
                     (
                         "    lock = context.alock()",
@@ -689,6 +838,13 @@ class Resolver:
                     )
                 )
             else:
+                if resource:
+                    # Wait outside the scope lock whenever entry is already in
+                    # progress. The factory checks again for nested resolutions.
+                    resolver_lines.append("    if context._opening:")
+                    resolver_lines.append(
+                        "        context.wait_for_resource(_dependency_type)"
+                    )
                 resolver_lines.append("    with context.lock():")
             resolver_lines.append(f"        {hit}")
             resolver_lines.append("            return inst")
@@ -701,7 +857,8 @@ class Resolver:
                 indent="        ",
             )
             if is_async:
-                resolver_lines.extend(("    finally:", "        lock.release()"))
+                release = "release" if thread_only else "_release_owned"
+                resolver_lines.extend(("    finally:", f"        lock.{release}()"))
 
         create_resolver_lines = [
             f"{async_def}def _resolver_create(container, defaults=None):"
@@ -757,6 +914,8 @@ class Resolver:
         # Add async-specific namespace entries
         if is_async:
             ns["_run_sync"] = anyio.to_thread.run_sync
+            ns["_acquire_thread_lock"] = acquire_thread_lock
+            ns["_checkpoint"] = checkpoint
 
         exec(src, ns)
         resolver = ns["_resolver"]
@@ -770,6 +929,7 @@ class Resolver:
             creator,
             _EMPTY_SLOT if with_override else singleton,
             create_locked,
+            thread_only,
         )
 
     def _compile_from_context_resolver(
