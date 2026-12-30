@@ -117,7 +117,7 @@ plugins:
           - usage/project-checks.md: Check lifecycle guarantees, API compatibility, deprecations and agent instructions.
         Framework integrations:
           - extensions/fastapi.md: Inject dependencies into FastAPI endpoints.
-          - extensions/faststream.md: Inject dependencies into FastStream subscribers.
+          - extensions/faststream.md: Inject dependencies into FastStream 0.6 and 0.7 subscribers and choose a compatible Redis client.
           - extensions/typer.md: Inject services into Typer commands.
           - extensions/pydantic_settings.md: Register configuration from Pydantic settings.
           - extensions/django.md: Configure the container in Django.

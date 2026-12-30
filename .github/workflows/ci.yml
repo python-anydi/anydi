@@ -76,8 +76,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: oldest, resolution: lowest-direct, python: '3.11', pytest: '8'}
-          - {name: newest compatible, resolution: highest, python: '3.13', pytest: '9'}
+          - {name: oldest, resolution: lowest-direct, python: '3.11', pytest: '8', faststream: '0.6', redis: '5'}
+          - {name: newest compatible, resolution: highest, python: '3.13', pytest: '9', faststream: '0.7', redis: '8'}
+    services:
+      redis:
+        image: redis:8-alpine
+        ports:
+          - 6379/tcp
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 2s
+          --health-timeout 2s --health-retries 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -90,7 +98,11 @@ jobs:
         run: >-
           uv sync --all-extras --dev --resolution ${{ matrix.resolution }}
           --upgrade --upgrade-package "pytest==${{ matrix.pytest }}.*"
+          --upgrade-package "faststream==${{ matrix.faststream }}.*"
+          --upgrade-package "redis==${{ matrix.redis }}.*"
       - name: Run tests
+        env:
+          ANYDI_TEST_REDIS_URL: redis://127.0.0.1:${{ job.services.redis.ports[6379] }}
         run: |
           uv run --no-sync pytest tests
           uv run --no-sync pytest tests/ext/test_pytest_plugin.py -p anydi -p pytester

@@ -1,8 +1,10 @@
 import asyncio
+import os
 from collections.abc import AsyncIterator
+from uuid import uuid4
 
 import pytest
-from faststream.redis import RedisBroker, TestRedisBroker
+from faststream.redis import RedisBroker, RedisRouter, StreamSub, TestRedisBroker
 from pydantic import BaseModel
 
 import anydi.ext.faststream
@@ -181,6 +183,64 @@ async def test_request_scoped_dependency_with_provide_annotation(
         await br.publish("payment-2002", channel="request.process.provide")
 
     assert _request_context_results == ["payment-2002:test-123"]
+
+
+async def test_router_stream_uses_broker_container() -> None:
+    router = RedisRouter()
+    seen: list[RequestContext] = []
+
+    @router.subscriber(stream=StreamSub("jobs", group="workers", consumer="one"))
+    async def handle(message: str, ctx: Provide[RequestContext]) -> None:
+        seen.append(ctx)
+
+    broker = RedisBroker(middlewares=(RequestScopedMiddleware,))
+    broker.include_router(router)
+    services = Container()
+    expected = RequestContext("worker")
+    services.register(RequestContext, lambda: expected, scope="request")
+    anydi.ext.faststream.install(broker, services)
+
+    async with TestRedisBroker(broker) as br:
+        await br.publish("job", stream="jobs")
+    assert seen == [expected]
+
+
+async def test_redis_worker_releases_each_message_scope() -> None:
+    url = os.getenv("ANYDI_TEST_REDIS_URL")
+    if not url:
+        raise pytest.skip.Exception("Set ANYDI_TEST_REDIS_URL to test a Redis server")
+
+    queue = f"anydi-{uuid4().hex}"
+    broker = RedisBroker(url, middlewares=(RequestScopedMiddleware,))
+    services = Container()
+    received: list[tuple[str, RequestContext]] = []
+    closed: list[RequestContext] = []
+    done = asyncio.Event()
+
+    @services.provider(scope="request")
+    async def context() -> AsyncIterator[RequestContext]:
+        value = RequestContext("worker")
+        try:
+            yield value
+        finally:
+            closed.append(value)
+            if len(closed) == 2:
+                done.set()
+
+    @broker.subscriber(list=queue)
+    async def handle(message: str, ctx: Provide[RequestContext]) -> None:
+        received.append((message, ctx))
+
+    anydi.ext.faststream.install(broker, services)
+    async with broker:
+        await broker.start()
+        await broker.publish("first", list=queue)
+        await broker.publish("second", list=queue)
+        await asyncio.wait_for(done.wait(), timeout=10)
+
+    assert [message for message, _ in received] == ["first", "second"]
+    assert closed == [ctx for _, ctx in received]
+    assert closed[0] is not closed[1]
 
 
 async def test_concurrent_messages_inside_request() -> None:

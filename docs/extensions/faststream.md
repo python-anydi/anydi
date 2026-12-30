@@ -1,13 +1,29 @@
 # FastStream extension
 
-[`FastStream`](https://faststream.airt.ai/latest/) resolves dependencies with [`FastDepends`](https://github.com/Lancetnik/FastDepends), so `AnyDI` slots into it the same way as into `FastAPI`: use the `Provide[...]` annotation or the `Inject()` marker in place of `Depends`.
+Use `Provide[T]` or `Inject()` to inject a dependency into a
+[`FastStream`](https://faststream.airt.ai/latest/) subscriber. The extension
+supports `FastStream` 0.6 and 0.7.
 
-!!! warning "Version Requirement"
+## Redis setup
 
-    Only FastStream >= 0.6 is supported. There are breaking changes between FastStream 0.5 and 0.6 versions that make earlier versions incompatible with this extension.
+Install the `redis` extra for `FastStream` so your package manager selects
+a compatible Python client. For `redis-py` 8, use `FastStream` 0.7.5 or
+later in the 0.7 series.
 
-Here's an example of how to make them work together:
+```sh
+pip install anydi "faststream[redis]>=0.7.5,<0.8" "redis>=8,<9"
+```
 
+If you use `FastStream` 0.6, keep its compatible client. You can connect
+to a Redis 8 server over TCP with `redis-py` 5. With `FastStream` 0.6.7 and
+`redis-py` 5.3.1, use a `redis://` URL. The client rejects the
+`socket_keepalive` option on a Unix socket.
+
+## Inject a service
+
+Register your subscribers and include any routers before calling
+`anydi.ext.faststream.install()`. It checks the dependencies of each
+handler registered on the broker at that point.
 
 ```python
 from faststream.redis import RedisBroker
