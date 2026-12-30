@@ -1,9 +1,9 @@
 # Project checks and compatibility
 
-Use this guide with `AnyDI` 0.89.1. Match the documentation version to the
-version in your lockfile. The [reference](../reference.md) lists the public
-imports and signatures. The versioned `llms.txt` links to Markdown guides.
-Use `llms-full.txt` to read them together.
+Match the documentation version to the version in your lockfile.
+The [reference](../reference.md) lists the public imports and signatures.
+The versioned `llms.txt` links to Markdown guides. Use `llms-full.txt` to
+read them together.
 
 ## Before you deploy
 
@@ -61,17 +61,53 @@ free-threaded Python.
 
 ## Compatibility
 
-Use imports from `anydi` and documented integration modules. Modules whose
-names start with an underscore, resolver caches and generated code are internal.
-During the `0.x` series, check the release notes before a minor upgrade.
-Patch releases aim to preserve existing behavior. For applications moving
-from 0.88.0, enter each override before you create the tasks that need it.
+### What the public API covers
 
-The [inspection commands](cli.md) and `Diagnostic.to_dict()` use schema
-version 1. Read fields by name, ignore additional fields and check
-`schema_version` before processing a report. Treat unknown diagnostic codes as
-failures. Message wording, source lines and text formatting can change. The
-original `-o json` graph keeps its existing shape.
+Use the names in `anydi.__all__` and the methods and properties in the
+[reference](../reference.md). The contract includes the sync and async
+context managers, `context.get()` and `context.set()` on scoped contexts,
+and the documented imports and setup functions of the bundled integrations.
+Third-party frameworks control their own APIs and version requirements.
+
+You can rely on how you pass arguments, the defaults, whether a call needs
+`await`, and the documented results and exceptions. For example, pass the
+dependency type positionally in `container.resolve(Service)`. Use the keyword
+`scope` in `container.register(Service, scope="request")`.
+
+Modules whose names start with an underscore, generated resolver code, cache
+layouts and the internal classes that store registration metadata can change.
+Use the container's methods to update the registry. Import `Provider` from
+`anydi` when you supply definitions to the constructor.
+
+### Releases and deprecations
+
+Starting with `0.90.0`, the following rules apply to the public API.
+
+| Release | What to expect |
+| --- | --- |
+| Patch | Fixes preserve supported calls. Fixing a bug can change an incorrect result. |
+| Minor before `1.0` | New features and announced incompatible changes. Read the migration notes before upgrading. |
+| From `1.0` | Semantic versioning. Minor releases add compatible features. Incompatible changes require a major release. |
+
+When a Python API is deprecated, the release notes give the replacement and
+the earliest removal version. Calls to deprecated functions and methods emit
+`DeprecationWarning`. During `0.x`, the old API stays available through the
+minor series that announces the deprecation. For example, an API deprecated
+in `0.91.0` would remain available in every `0.91.x` patch. From `1.0`, it
+stays available until at least the next major release.
+
+Run `uv run pytest -W default::DeprecationWarning` before an upgrade to see
+warnings from the calls your tests exercise. Check the
+[release notes](https://github.com/python-anydi/anydi/releases) for migration
+steps. If you're upgrading from `0.88.0`, enter each override before you
+create the tasks that need it.
+
+### CLI compatibility
+
+The [inspection reports](cli.md#json-compatibility) and `Diagnostic.to_dict()`
+use schema version 1. The schema version changes independently of the package
+version. Tools can rely on the documented exit codes and diagnostic codes.
+Text output, message wording and source locations can change.
 
 ## Example instructions for coding agents
 

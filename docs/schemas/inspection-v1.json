@@ -1,0 +1,117 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AnyDI inspection report, version 1",
+  "description": "Use the command-specific definitions to require a success payload. Readers should ignore unknown fields.",
+  "$ref": "#/definitions/check",
+  "definitions": {
+    "names": {"type": "array", "items": {"type": "string"}},
+    "diagnostic": {
+      "type": "object",
+      "required": [
+        "schema_version", "code", "message", "dependency", "provider", "scope",
+        "parameter", "requires", "required_scope", "path", "file", "line"
+      ],
+      "properties": {
+        "schema_version": {"type": "integer", "const": 1},
+        "code": {"type": "string"},
+        "message": {"type": "string"},
+        "dependency": {"type": ["string", "null"]},
+        "provider": {"type": ["string", "null"]},
+        "scope": {"type": ["string", "null"]},
+        "parameter": {"type": ["string", "null"]},
+        "requires": {"type": ["string", "null"]},
+        "required_scope": {"type": ["string", "null"]},
+        "path": {"$ref": "#/definitions/names"},
+        "file": {"type": ["string", "null"]},
+        "line": {"type": ["integer", "null"]}
+      }
+    },
+    "relationships": {
+      "type": "object",
+      "required": ["direct", "transitive"],
+      "properties": {
+        "direct": {"$ref": "#/definitions/names"},
+        "transitive": {"$ref": "#/definitions/names"}
+      }
+    },
+    "provider": {
+      "type": "object",
+      "required": [
+        "id", "scope", "factory", "kind", "file", "line", "from_context",
+        "is_resource", "is_async", "registration_override", "instance_override",
+        "aliases", "parameters"
+      ],
+      "properties": {
+        "id": {"type": "string"},
+        "scope": {"type": "string"},
+        "factory": {"type": ["string", "null"]},
+        "kind": {"type": "string"},
+        "file": {"type": ["string", "null"]},
+        "line": {"type": ["integer", "null"]},
+        "from_context": {"type": "boolean"},
+        "is_resource": {"type": "boolean"},
+        "is_async": {"type": "boolean"},
+        "registration_override": {"type": "boolean"},
+        "instance_override": {"type": "boolean"},
+        "aliases": {"$ref": "#/definitions/names"},
+        "parameters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "type", "alias"],
+            "properties": {
+              "name": {"type": "string"},
+              "type": {"type": "string"},
+              "alias": {"type": ["string", "null"]}
+            }
+          }
+        }
+      }
+    },
+    "check": {
+      "type": "object",
+      "required": ["schema_version", "ok", "diagnostics"],
+      "properties": {
+        "schema_version": {"type": "integer", "const": 1},
+        "ok": {"type": "boolean"},
+        "diagnostics": {"type": "array", "items": {"$ref": "#/definitions/diagnostic"}},
+        "id": {"type": "string"},
+        "alias": {"type": ["string", "null"]},
+        "provider": {"$ref": "#/definitions/provider"},
+        "providers": {"type": "array", "items": {"$ref": "#/definitions/provider"}},
+        "dependencies": {"$ref": "#/definitions/relationships"},
+        "dependents": {"$ref": "#/definitions/relationships"},
+        "entry_points": {"$ref": "#/definitions/names"},
+        "unreachable": {"$ref": "#/definitions/names"}
+      },
+      "if": {"properties": {"ok": {"const": true}}},
+      "then": {"properties": {"diagnostics": {"maxItems": 0}}},
+      "else": {"properties": {"diagnostics": {"minItems": 1}}}
+    },
+    "explain": {
+      "allOf": [{"$ref": "#/definitions/check"}],
+      "if": {"properties": {"ok": {"const": true}}},
+      "then": {"required": ["id", "alias", "provider", "dependencies", "dependents"]}
+    },
+    "dependencies": {
+      "allOf": [{"$ref": "#/definitions/check"}],
+      "if": {"properties": {"ok": {"const": true}}},
+      "then": {"required": ["id", "dependencies"]}
+    },
+    "dependents": {
+      "allOf": [{"$ref": "#/definitions/check"}],
+      "if": {"properties": {"ok": {"const": true}}},
+      "then": {"required": ["id", "dependents"]}
+    },
+    "unreachable": {
+      "allOf": [{"$ref": "#/definitions/check"}],
+      "if": {"properties": {"ok": {"const": true}}},
+      "then": {"required": ["entry_points", "unreachable"]}
+    },
+    "snapshot": {
+      "allOf": [{"$ref": "#/definitions/check"}],
+      "if": {"properties": {"ok": {"const": true}}},
+      "then": {"required": ["providers"]}
+    }
+  }
+}

@@ -70,7 +70,15 @@ plugins:
 
         Compare `anydi myapp:container --snapshot` output before and after the
         change. Then run `anydi myapp:container --check --format json` and fix
-        any reported errors before starting the application.
+        any reported errors before starting the application. Check `schema_version`
+        before parsing a report. The CLI guide links to the version 1 JSON Schema.
+        Use `--snapshot` for versioned output. The original `-o json` graph
+        has a separate unversioned format.
+
+        Use public imports from `anydi` and documented integration modules.
+        Check the reference for positional and keyword arguments. Before
+        upgrading, read the compatibility and deprecation policy in the
+        project checks guide.
 
         Import `Container` and `Provide` from `anydi`. Register a function with
         `@container.provider(scope="singleton")` to share one instance.
@@ -104,7 +112,7 @@ plugins:
           - usage/modules.md: Group providers into reusable modules.
           - usage/testing.md: Override dependencies and isolate tests.
           - usage/cli.md: Validate containers in CI and inspect dependencies and dependents.
-          - usage/project-checks.md: Check lifecycle guarantees, API compatibility and agent instructions.
+          - usage/project-checks.md: Check lifecycle guarantees, API compatibility, deprecations and agent instructions.
         Framework integrations:
           - extensions/fastapi.md: Inject dependencies into FastAPI endpoints.
           - extensions/faststream.md: Inject dependencies into FastStream subscribers.
@@ -124,6 +132,7 @@ plugins:
             show_source: false
             show_root_heading: true
             show_signature_annotations: true
+            merge_init_into_class: true
             separate_signature: true
             members_order: source
             filters: ["!^_"]

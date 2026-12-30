@@ -72,6 +72,8 @@ class Provider:
 
 @dataclass(slots=True)
 class ProviderDef:
+    """Define a provider for the `providers` argument of `anydi.Container`."""
+
     dependency_type: Any = NOT_SET
     factory: Callable[..., Any] | NOT_SET = NOT_SET
     _: KW_ONLY

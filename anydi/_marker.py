@@ -133,8 +133,9 @@ if TYPE_CHECKING:
 else:
 
     class Provide(metaclass=_ProvideMeta):
-        pass
+        """Use `Provide[T]` to mark a parameter for injection of `T`."""
 
 
 def Inject() -> Any:
+    """Mark a parameter for injection by using `Inject()` as its default."""
     return _marker_cls()

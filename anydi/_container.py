@@ -62,7 +62,11 @@ P = ParamSpec("P")
 
 
 class Container:
-    """AnyDI is a dependency injection container."""
+    """Register providers and resolve their dependencies.
+
+    Pass `anydi.Provider` definitions in `providers`. The container registers
+    them before it loads `modules`. Call `build()` to validate the graph.
+    """
 
     def __init__(
         self,
@@ -357,7 +361,11 @@ class Container:
         override: bool = False,
         alias: Any = NOT_SET,
     ) -> Provider:
-        """Register a provider for the specified dependency type."""
+        """Register a provider and return its registration metadata.
+
+        Use `anydi.Provider` to supply a definition to the container constructor.
+        The metadata returned here describes the registered factory and scope.
+        """
         if self.ready and not override:
             raise RuntimeError(
                 "Cannot register providers after build() has been called. "
@@ -1107,6 +1115,7 @@ class Container:
         tags: Iterable[str] | None = None,
         ignore: PackageOrIterable | None = None,
     ) -> None:
+        """Scan packages or modules for injection points and providers."""
         self._scanner.scan(packages=packages, tags=tags, ignore=ignore)
 
     # == Build ==
