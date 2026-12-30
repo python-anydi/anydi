@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import contextlib
 import threading
+from collections.abc import Generator
 from contextvars import Token
+from functools import partial
 from types import TracebackType
 from typing import TYPE_CHECKING, Any, Self
 
@@ -16,12 +18,19 @@ if TYPE_CHECKING:
     from ._resolver import CompiledResolver
 
 
+async def _exit_sync_stack(stack: contextlib.ExitStack, *exc_info: Any) -> Any:
+    # A cancelled AnyIO scope can prevent the worker from starting at all.
+    with anyio.CancelScope(shield=True):
+        return await anyio.to_thread.run_sync(stack.__exit__, *exc_info)
+
+
 class _CloseOnce:
     """A finaliser that runs once, whichever closes it first."""
 
-    __slots__ = ("_done", "_exit")
+    __slots__ = ("_done", "_exit", "key")
 
-    def __init__(self, exit_: Any) -> None:
+    def __init__(self, exit_: Any, key: Any) -> None:
+        self.key = key
         self._exit = exit_
         self._done = False
 
@@ -46,9 +55,7 @@ class InstanceContext:
     """A context to store instances."""
 
     __slots__ = (
-        "_aclosers",
         "_async_lock",
-        "_async_stack",
         "_closers",
         "_items",
         "_lock",
@@ -57,12 +64,10 @@ class InstanceContext:
 
     def __init__(self) -> None:
         self._items: dict[Any, Any] = {}
-        self._stack: contextlib.ExitStack | None = None
-        self._async_stack: contextlib.AsyncExitStack | None = None
+        self._stack: list[_CloseOnce] | None = None
         self._lock: threading.RLock | None = None
         self._async_lock: AsyncRLock | None = None
         self._closers: dict[Any, _CloseOnce] | None = None
-        self._aclosers: dict[Any, _ACloseOnce] | None = None
 
     def get(self, key: Any, default: Any = NOT_SET) -> Any:
         """Get an instance from the context."""
@@ -76,35 +81,30 @@ class InstanceContext:
         self, cm: contextlib.AbstractContextManager[Any], key: Any = NOT_SET
     ) -> Any:
         """Enter the context."""
-        if self._stack is None:
-            self._stack = contextlib.ExitStack()
         instance = cm.__enter__()
-        closer = _CloseOnce(cm.__exit__)
-        self._stack.push(closer)
-        if key is not NOT_SET:
-            if self._closers is None:
-                self._closers = {}
-            self._closers[key] = closer
+        self._push(_CloseOnce(cm.__exit__, key))
         return instance
 
     async def aenter(
         self, cm: contextlib.AbstractAsyncContextManager[Any], key: Any = NOT_SET
     ) -> Any:
         """Enter the context asynchronously."""
-        if self._async_stack is None:
-            self._async_stack = contextlib.AsyncExitStack()
         instance = await cm.__aenter__()
-        closer = _ACloseOnce(cm.__aexit__)
-        self._async_stack.push_async_exit(closer)
-        if key is not NOT_SET:
-            if self._aclosers is None:
-                self._aclosers = {}
-            self._aclosers[key] = closer
+        self._push(_ACloseOnce(cm.__aexit__, key))
         return instance
+
+    def _push(self, closer: _CloseOnce) -> None:
+        if self._stack is None:
+            self._stack = []
+        self._stack.append(closer)
+        if closer.key is not NOT_SET:
+            if self._closers is None:
+                self._closers = {}
+            self._closers[closer.key] = closer
 
     def release(self, key: Any) -> None:
         """Close the instance's resource, if it has one, and forget it."""
-        if self._aclosers is not None and key in self._aclosers:
+        if self._closers and isinstance(self._closers.get(key), _ACloseOnce):
             raise RuntimeError(
                 f"The instance of {key} holds an asynchronous resource, which "
                 "only an asynchronous close can release. Close the context "
@@ -138,20 +138,27 @@ class InstanceContext:
         exc_type: type[BaseException] | None,
         exc_val: BaseException | None,
         exc_tb: TracebackType | None,
+        *,
+        since: int = 0,
     ) -> Any:
         """Exit the context."""
-        if self._async_stack is not None:
+        if not self._stack or len(self._stack) == since:
+            return False
+        closers = self._stack[since:]
+        if any(isinstance(closer, _ACloseOnce) for closer in closers):
             raise RuntimeError(
                 "This context holds asynchronous resources. Close it with "
                 "`aclose()`, or exit it with `async with`, so that they are "
                 "closed too."
             )
-        if self._stack is None:
-            return False
+        del self._stack[since:]
+        stack = contextlib.ExitStack()
+        for closer in closers:
+            stack.push(closer)
         try:
-            return self._stack.__exit__(exc_type, exc_val, exc_tb)
+            return stack.__exit__(exc_type, exc_val, exc_tb)
         finally:
-            self._forget_closed()
+            self._forget_closed(closers)
 
     def close(self) -> None:
         """Close the scoped context."""
@@ -166,37 +173,44 @@ class InstanceContext:
         exc_type: type[BaseException] | None,
         exc_val: BaseException | None,
         exc_tb: TracebackType | None,
+        *,
+        since: int = 0,
     ) -> bool:
         """Exit the context asynchronously."""
-        if self._stack is None and self._async_stack is None:
+        if not self._stack or len(self._stack) == since:
             return False
-        sync_exit = False
-        async_exit = False
-        if self._stack is not None:
-            sync_exit = await anyio.to_thread.run_sync(
-                self._stack.__exit__, exc_type, exc_val, exc_tb
-            )
-        if self._async_stack is not None:
-            async_exit = await self._async_stack.__aexit__(exc_type, exc_val, exc_tb)
-        self._forget_closed()
-        return bool(sync_exit) or bool(async_exit)
+        closers = self._stack[since:]
+        del self._stack[since:]
+        stack = contextlib.AsyncExitStack()
+        # Run consecutive synchronous exits in one worker call, keeping their
+        # place between asynchronous exits and preserving exception handling.
+        sync_stack = None
+        for closer in closers:
+            if isinstance(closer, _ACloseOnce):
+                stack.push_async_exit(closer)
+                sync_stack = None
+            else:
+                if sync_stack is None:
+                    sync_stack = contextlib.ExitStack()
+                    stack.push_async_exit(partial(_exit_sync_stack, sync_stack))
+                sync_stack.push(closer)
+        try:
+            return bool(await stack.__aexit__(exc_type, exc_val, exc_tb))
+        finally:
+            self._forget_closed(closers)
 
     async def aclose(self) -> None:
         """Close the scoped context asynchronously."""
         await self.__aexit__(None, None, None)
 
-    def _forget_closed(self) -> None:
-        """Drop the instances whose resources this context closed."""
-        if self._closers is not None:
-            for key in self._closers:
-                del self[key]
-            self._closers = None
-        if self._aclosers is not None:
-            for key in self._aclosers:
-                del self[key]
-            self._aclosers = None
-        self._stack = None
-        self._async_stack = None
+    def _forget_closed(self, closers: list[_CloseOnce]) -> None:
+        """Drop only the instances whose resources this context closed."""
+        if self._closers is None:
+            return
+        for closer in closers:
+            if self._closers.get(closer.key) is closer:
+                del self[closer.key]
+                del self._closers[closer.key]
 
     def lock(self) -> threading.RLock:
         """Acquire the context lock."""
@@ -231,6 +245,21 @@ class SingletonContext(InstanceContext):
     """Keep the slot alive across releases so compiled resolvers can reuse it."""
 
     __slots__ = ()
+
+    @contextlib.contextmanager
+    def startup(self) -> Generator[int, None, None]:
+        """Track the resources and instances that predate this startup."""
+        existing = {
+            key for key, slot in self._items.items() if slot.value is not NOT_SET
+        }
+        try:
+            yield len(self._stack) if self._stack else 0
+        except BaseException:
+            # A newly cached service may still point to a resource we just closed.
+            for key, slot in self._items.items():
+                if key not in existing:
+                    slot.value = NOT_SET
+            raise
 
     def slot(self, key: Any) -> ResolutionSlot:
         return self._items.setdefault(key, ResolutionSlot())
@@ -355,7 +384,7 @@ class ScopedContext:
         self._token = None
         self._context = None
         try:
-            if context._async_stack is None and context._stack is None:
+            if not context._stack:
                 return False
             return await context.__aexit__(exc_type, exc_val, exc_tb)
         finally:
