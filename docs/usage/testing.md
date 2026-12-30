@@ -92,6 +92,48 @@ Tasks can still share the same replacement object, singleton or request scope.
 Use a separate replacement in each task if your test mutates it. For separate
 request data, open an [isolated scope](scopes.md) inside each task.
 
+### Thread pools
+
+On Python 3.14, `sys.flags.thread_inherit_context` controls whether a new
+thread inherits the caller's context. Free-threaded builds enable this by
+default. A pool can start its first worker inside an override and reuse that
+worker after the block ends. The worker can still see the replacement.
+
+Choose a context for **each submission**. Use `copy_context().run` to pass
+the current bindings or `Context().run` to start with an empty context.
+
+```python
+from concurrent.futures import ThreadPoolExecutor
+from contextvars import Context, copy_context
+
+from anydi import Container
+
+
+class Client:
+    pass
+
+
+container = Container()
+container.register(Client, scope="singleton")
+container.build()
+replacement = Client()
+
+with container.test_mode(), ThreadPoolExecutor(max_workers=1) as pool:
+    original = container.resolve(Client)
+    with container.override(Client, replacement):
+        job = pool.submit(copy_context().run, container.resolve, Client)
+        assert job.result() is replacement
+        isolated = pool.submit(Context().run, container.resolve, Client)
+        assert isolated.result() is original
+
+    next_job = pool.submit(copy_context().run, container.resolve, Client)
+    assert next_job.result() is original
+```
+
+Copying a context also shares the active request scope. Wait for the worker
+before closing that scope. To give a job its own request-scoped instances,
+open `container.request_context()` inside the job in a fresh `Context()`.
+
 ### Overriding lazy references
 
 Dependencies obtained with [`container.ref()`](references.md) are overridden the same way. A reference always asks the container for the current instance. The override applies even if the reference was already used:

@@ -770,7 +770,7 @@ class Resolver:
         create_lines.append("    return inst")
 
         resolver_lines = [f"{async_def}def _resolver(container, context=None):"]
-        if scope != "transient":
+        if scope != "transient" and (scope != "singleton" or with_override):
             resolver_lines.append("    NOT_SET_ = _NOT_SET")
 
         if scope == "singleton":
@@ -803,6 +803,7 @@ class Resolver:
                 store=False,
             )
         else:
+            result = "inst"
             if with_override:
                 self._add_override_check(resolver_lines)
                 resolver_lines.append(
@@ -810,7 +811,8 @@ class Resolver:
                 )
                 hit = "if (inst := context.get(_dependency_type)) is not NOT_SET_:"
             elif scope == "singleton":
-                hit = "if (inst := _slot.value) is not NOT_SET_:"
+                hit = "if (entry := _slot.entry) is not None:"
+                result = "entry.value"
             else:
                 resolver_lines.append("    items = context._items")
                 hit = (
@@ -818,7 +820,7 @@ class Resolver:
                     "is not NOT_SET_:"
                 )
             resolver_lines.append(f"    {hit}")
-            resolver_lines.append("        return inst")
+            resolver_lines.append(f"        return {result}")
             if thread_only:
                 resolver_lines.extend(
                     (
@@ -847,7 +849,7 @@ class Resolver:
                     )
                 resolver_lines.append("    with context.lock():")
             resolver_lines.append(f"        {hit}")
-            resolver_lines.append("            return inst")
+            resolver_lines.append(f"            return {result}")
             self._add_create_call(
                 resolver_lines,
                 is_async=is_async,

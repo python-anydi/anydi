@@ -2,7 +2,7 @@ import asyncio
 import threading
 from collections.abc import AsyncIterator, Iterator
 from concurrent.futures import ThreadPoolExecutor
-from contextvars import Context
+from contextvars import Context, copy_context
 
 import pytest
 
@@ -154,6 +154,21 @@ def test_override_in_another_thread(container: Container) -> None:
         barrier.wait()
         assert future.result().value == "worker"
     assert seen is original
+
+
+def test_reused_worker_follows_each_submitted_context(container: Container) -> None:
+    with container.test_mode(), ThreadPoolExecutor(max_workers=1) as pool:
+
+        def resolve(context: Context) -> Repository:
+            return pool.submit(context.run, container.resolve, Repository).result(5)
+
+        original = container.resolve(Repository)
+        replacement = Repository("worker")
+        # A worker created here may inherit the override for its whole lifetime.
+        with container.override(Port, replacement):
+            assert resolve(copy_context()) is replacement
+            assert resolve(Context()) is original
+        assert resolve(copy_context()) is original
 
 
 @pytest.mark.parametrize("scope", ["singleton", "request"])

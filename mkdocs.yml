@@ -91,9 +91,10 @@ plugins:
         Open `container.request_context()` or `container.arequest_context()`
         for request-scoped dependencies. The Starlette, FastAPI and FastStream
         middleware open fresh scopes per connection or message. In tests, use
-        `container.override()`
-        inside `with container.test_mode():`. Child tasks inherit the overrides
-        active when you create them.
+        `container.override()` inside `with container.test_mode():`. Child tasks
+        inherit the overrides active when you create them. For thread pools,
+        submit each job with `copy_context().run` to propagate current bindings
+        or `Context().run` to start with an empty context.
       sections:
         Start here:
           - getting-started.md: Install AnyDI, register providers and inject a service.

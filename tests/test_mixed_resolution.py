@@ -1,6 +1,8 @@
 import asyncio
 import threading
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 
 import pytest
 
@@ -13,6 +15,65 @@ class Item: ...
 class Holder:
     def __init__(self, item: Item) -> None:
         self.item = item
+
+
+async def test_worker_sees_replaced_singleton_after_release_and_reset() -> None:
+    c = Container()
+    last = Item()
+    values = iter([None, (), last])
+    c.register(object, lambda: next(values), scope="singleton")
+    c.build()
+
+    with ThreadPoolExecutor(max_workers=1) as pool:
+
+        def read() -> object:
+            return pool.submit(c.resolve, object).result(timeout=5)
+
+        assert read() is None
+        assert read() is None
+        assert await c.aresolve(object) is None
+        c.release(object)
+        second = await c.aresolve(object)
+        assert second == ()
+        assert read() is second
+        c.reset()
+        assert read() is last
+        assert await c.aresolve(object) is last
+
+
+@pytest.mark.parametrize("scope", ["singleton", "request", "custom"])
+def test_threads_share_first_resource_and_close_once(scope: str) -> None:
+    c = Container()
+    c.register_scope("custom")
+    opened: list[Item] = []
+    closed: list[Item] = []
+    start = threading.Barrier(6, timeout=5)
+
+    @c.provider(scope=scope)
+    def item() -> Iterator[Item]:
+        value = Item()
+        opened.append(value)
+        try:
+            yield value
+        finally:
+            closed.append(value)
+
+    def worker() -> Item:
+        start.wait()
+        return c.resolve(Item)
+
+    c.build()
+    with c.scoped_context("custom" if scope == "custom" else "request"):
+        with ThreadPoolExecutor(max_workers=start.parties) as pool:
+            futures = [
+                pool.submit(copy_context().run, worker) for _ in range(start.parties)
+            ]
+            values = [future.result(timeout=5) for future in futures]
+        assert opened == [values[0]]
+        assert all(value is values[0] for value in values)
+        assert not closed
+    c.close()
+    assert closed == opened
 
 
 @pytest.mark.parametrize("scope", ["singleton", "request", "custom"])

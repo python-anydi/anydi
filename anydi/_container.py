@@ -846,9 +846,9 @@ class Container:
         except KeyError:
             pass
         else:
-            instance = slot.value
-            if instance is not NOT_SET:
-                return instance
+            entry = slot.entry
+            if entry is not None:
+                return entry.value
             if slot.resolve is not None:
                 return slot.resolve(self)
 
@@ -863,9 +863,9 @@ class Container:
         """Resolve an instance by dependency type asynchronously."""
         cached = self._resolver.async_cache.get(dependency_type)
         if cached is not None:
-            instance = cached.singleton.value
-            if instance is not NOT_SET:
-                return instance
+            entry = cached.singleton.entry
+            if entry is not None:
+                return entry.value
             return await cached.resolve(self)
 
         instance = self._resolver.get_inlined(dependency_type)
