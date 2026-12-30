@@ -10,6 +10,7 @@ from typing_extensions import type_repr
 
 from ._diagnostics import Diagnostic, location, name_of, provider_id
 from ._provider import Provider, ProviderKind
+from ._types import NOT_SET
 
 if TYPE_CHECKING:
     from ._container import Container
@@ -315,6 +316,7 @@ class GraphIndex:
         factory = None if provider.from_context else provider.factory
         file, line = location(factory)
         aliases = self.container.get_aliases_for(key)
+        override = self.container._resolver._get_override_for(key)
         return {
             "id": self.ids[key],
             "scope": provider.scope,
@@ -328,7 +330,7 @@ class GraphIndex:
             "is_resource": provider.is_resource,
             "is_async": provider.is_async,
             "registration_override": provider.is_override,
-            "instance_override": key in self.container._resolver._overrides,
+            "instance_override": override is not NOT_SET,
             "aliases": sorted(self.aliases[alias] for alias in aliases),
             "parameters": [
                 {

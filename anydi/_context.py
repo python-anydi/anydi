@@ -7,6 +7,7 @@ from contextvars import Token
 from functools import partial
 from types import TracebackType
 from typing import TYPE_CHECKING, Any, Self
+from weakref import WeakKeyDictionary
 
 import anyio.to_thread
 
@@ -27,9 +28,10 @@ async def _exit_sync_stack(stack: contextlib.ExitStack, *exc_info: Any) -> Any:
 class _CloseOnce:
     """A finaliser that runs once, whichever closes it first."""
 
-    __slots__ = ("_done", "_exit", "key")
+    __slots__ = ("_done", "_exit", "key", "owner")
 
     def __init__(self, exit_: Any, key: Any) -> None:
+        self.owner: InstanceContext | None = None
         self.key = key
         self._exit = exit_
         self._done = False
@@ -59,15 +61,31 @@ class InstanceContext:
         "_closers",
         "_items",
         "_lock",
+        "_overlays",
         "_stack",
     )
 
     def __init__(self) -> None:
         self._items: dict[Any, Any] = {}
+        self._overlays: WeakKeyDictionary[Any, InstanceContext] | None = None
         self._stack: list[_CloseOnce] | None = None
         self._lock: threading.RLock | None = None
         self._async_lock: AsyncRLock | None = None
         self._closers: dict[Any, _CloseOnce] | None = None
+
+    def for_override(self, binding: Any, key: Any) -> InstanceContext:
+        """Keep cold dependent values local to their binding and original scope."""
+        overlay = self._overlays.get(binding) if self._overlays else None
+        if overlay is not None and key in overlay:
+            return overlay
+        if key in self:
+            return self
+        if overlay is not None:
+            return overlay
+        with self.lock():
+            if self._overlays is None:
+                self._overlays = WeakKeyDictionary()
+            return self._overlays.setdefault(binding, _OverrideContext(self))
 
     def get(self, key: Any, default: Any = NOT_SET) -> Any:
         """Get an instance from the context."""
@@ -205,12 +223,11 @@ class InstanceContext:
 
     def _forget_closed(self, closers: list[_CloseOnce]) -> None:
         """Drop only the instances whose resources this context closed."""
-        if self._closers is None:
-            return
         for closer in closers:
-            if self._closers.get(closer.key) is closer:
-                del self[closer.key]
-                del self._closers[closer.key]
+            owner = closer.owner or self
+            if owner._closers and owner._closers.get(closer.key) is closer:
+                del owner[closer.key]
+                del owner._closers[closer.key]
 
     def lock(self) -> threading.RLock:
         """Acquire the context lock."""
@@ -223,6 +240,29 @@ class InstanceContext:
         if self._async_lock is None:
             self._async_lock = AsyncRLock()
         return self._async_lock
+
+
+class _OverrideContext(InstanceContext):
+    """Keep cleanup in acquisition order on the original scope's stack."""
+
+    __slots__ = ("parent",)
+
+    def __init__(self, parent: InstanceContext) -> None:
+        super().__init__()
+        self.parent = parent
+
+    def lock(self) -> threading.RLock:
+        return self.parent.lock()
+
+    def alock(self) -> AsyncRLock:
+        return self.parent.alock()
+
+    def _push(self, closer: _CloseOnce) -> None:
+        if self.parent._stack is None:
+            self.parent._stack = []
+        self._stack = self.parent._stack
+        closer.owner = self
+        super()._push(closer)
 
 
 class ResolutionSlot:
@@ -252,6 +292,11 @@ class SingletonContext(InstanceContext):
         existing = {
             key for key, slot in self._items.items() if slot.value is not NOT_SET
         }
+        overlay_keys = (
+            {ctx: set(ctx._items) for ctx in self._overlays.values()}
+            if self._overlays
+            else {}
+        )
         try:
             yield len(self._stack) if self._stack else 0
         except BaseException:
@@ -259,6 +304,10 @@ class SingletonContext(InstanceContext):
             for key, slot in self._items.items():
                 if key not in existing:
                     slot.value = NOT_SET
+            if self._overlays:
+                for ctx in self._overlays.values():
+                    for key in ctx._items.keys() - overlay_keys.get(ctx, set()):
+                        del ctx[key]
             raise
 
     def slot(self, key: Any) -> ResolutionSlot:

@@ -2,6 +2,7 @@ import json
 import subprocess
 import sys
 from collections.abc import Iterator
+from contextvars import Context
 from pathlib import Path
 from typing import Annotated, Any
 from unittest.mock import patch
@@ -184,6 +185,8 @@ def test_graph_queries(capsys: pytest.CaptureFixture[str]) -> None:
         explanation = run_cli(c, capsys, "--explain", "Port")
         assert "do-not-export" not in json.dumps(explanation)
         assert explanation["provider"]["instance_override"]
+        other = Context().run(run_cli, c, capsys, "--explain", "Port")
+        assert not other["provider"]["instance_override"]
         assert explanation["provider"]["kind"] == "class"
         assert explanation["alias"] == f"{__name__}.Port"
     assert explanation["id"] == f"{__name__}.Repository"

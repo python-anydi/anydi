@@ -39,7 +39,11 @@ A reference takes whatever `resolve()` takes, including [named providers](provid
 
 ## Caching
 
-Singleton instances are cached inside the reference. The cache is dropped when the container state changes: on `override()`, `reset()`, `release()`, provider re-registration or container close.
+A reference caches singleton instances. The container invalidates this cache
+when you call `reset()`, call `release()`, register a provider again or close
+the container. After the first `override()`, references on that container use
+the resolver on every access so each task sees its own binding. The container
+still caches singleton instances.
 
 Scoped dependencies, both `request` and custom scopes, are never cached. The reference resolves them on every access, so instances never leak between contexts.
 

@@ -103,7 +103,9 @@ class Container:
         self._pending_refs: list[Any] = []
 
         # Test mode (enables override support for all resolutions)
-        self._test_mode = False
+        self._test_mode_enabled = False
+        self._local_test_mode = ContextVar("anydi_test_mode", default=False)
+        self._cache_refs = True
 
         # Register default scopes
         self.register_scope("request")
@@ -930,7 +932,8 @@ class Container:
         if provider.scope == "transient":
             return False
         context = self._get_instance_context(provider.scope)
-        return dependency_type in context
+        key = provider.dependency_type
+        return key in self._resolver.instance_context(key, context)
 
     def release(self, dependency_type: Any, /) -> None:
         """Release an instance by dependency type."""
@@ -938,7 +941,8 @@ class Container:
         if provider.scope == "transient":
             return None
         context = self._get_instance_context(provider.scope)
-        context.release(dependency_type)
+        key = provider.dependency_type
+        self._resolver.instance_context(key, context).release(key)
         self._invalidate_refs()
 
     def reset(self) -> None:
@@ -953,7 +957,9 @@ class Container:
             except LookupError:
                 continue
             try:
-                context.release(dependency_type)
+                self._resolver.instance_context(dependency_type, context).release(
+                    dependency_type
+                )
             except Exception as exc:  # the rest still resets
                 failure = failure or exc
         if failure is not None:
@@ -1377,27 +1383,28 @@ class Container:
 
     # == Testing / Override Support ==
 
+    @property
+    def _test_mode(self) -> bool:
+        return self._test_mode_enabled or self._local_test_mode.get()
+
     def enable_test_mode(self) -> None:
-        """Enable test mode for override support on all resolutions."""
-        self._test_mode = True
-        self._resolver.refresh_mode()
+        """Enable test mode for all users of the container."""
+        self._resolver.enable_context_caches()
+        self._test_mode_enabled = True
 
     def disable_test_mode(self) -> None:
-        """Disable test mode for override support on all resolutions."""
-        self._test_mode = False
-        self._resolver.refresh_mode()
+        """Disable container-wide test mode."""
+        self._test_mode_enabled = False
 
     @contextlib.contextmanager
     def test_mode(self) -> Generator[None, None, None]:
-        if self._test_mode:
-            yield
-            return
-
-        self.enable_test_mode()
+        """Enable test mode in the current execution context."""
+        self._resolver.enable_context_caches()
+        token = self._local_test_mode.set(True)
         try:
             yield
         finally:
-            self.disable_test_mode()
+            self._local_test_mode.reset(token)
 
     @contextlib.contextmanager
     def override(
@@ -1425,13 +1432,16 @@ class Container:
             raise LookupError(
                 f"The provider `{type_repr(dependency_type)}` is not registered."
             )
-        self._resolver.add_override(dependency_type, instance)
-        self._invalidate_refs()
+        # A reference can be shared by tasks that inherited different overrides.
+        # Once this container uses overrides, consult its resolver on each read.
+        if self._cache_refs:
+            self._cache_refs = False
+            self._invalidate_refs()
+        token = self._resolver.add_override(dependency_type, instance)
         try:
             yield
         finally:
-            self._resolver.remove_override(dependency_type)
-            self._invalidate_refs()
+            self._resolver.remove_override(token)
 
 
 def import_container(container_path: str) -> Container:

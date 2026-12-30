@@ -82,7 +82,8 @@ plugins:
         `Provide[T]` and call the function with `container.run()`.
         Open `container.request_context()` or `container.arequest_context()`
         for request-scoped dependencies. In tests, use `container.override()`
-        inside `with container.test_mode():`.
+        inside `with container.test_mode():`. Child tasks inherit the overrides
+        active when you create them.
       sections:
         Start here:
           - getting-started.md: Install AnyDI, register providers and inject a service.
