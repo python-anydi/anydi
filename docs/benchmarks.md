@@ -273,7 +273,8 @@ covers the changes from `0.94.0` to `0.95.0`.
 ## Overlapping FastAPI requests
 
 In this [local run](assets/load.json), each row covers 10,000 requests on
-`CPython 3.14.7` on macOS arm64 with `AnyDI` at commit `1144c94`.
+`CPython 3.14.7` on macOS arm64 with `AnyDI 0.97.0`.
+The package code matches [the measured commit](https://github.com/python-anydi/anydi/commit/1144c9425a3c340c17e4b577b68b1beaac1a1fcb).
 Each worker runs on the same event loop and waits for its response before
 sending the next request. The in-process `HTTPX` client skips network I/O.
 
@@ -304,7 +305,7 @@ The [seven paired runs](assets/pressure.json) compare the median time to
 create one `Container.ref()` per distinct singleton. Each sample starts a
 new process. The timer excludes provider registration, build and first access.
 
-| References | `0.96.0` | `1144c94` |
+| References | `0.96.0` | `0.97.0` |
 | ---: | ---: | ---: |
 | 6 | 33.9 µs | 33.4 µs |
 | 100 | 169 µs | 129 µs |
@@ -328,6 +329,6 @@ The counts include the shared `Config` resolver.
 
 Distinct keyword names change the generated code. In this example the
 access order evicts each entry before the second pass reaches it.
-Both versions showed the same counts. Run
-`make benchmark-pressure VERSIONS="0.96.0 checkout"` with the local
-`0.96.0` tag to compare your checkout.
+Both versions showed the same counts. With both tags available locally,
+run `make benchmark-pressure VERSIONS="0.96.0 0.97.0"` to repeat the
+comparison. Replace `0.97.0` with `checkout` to test your working tree.
