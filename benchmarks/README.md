@@ -115,7 +115,10 @@ Use `uv run --locked --group benchmarks python -m benchmarks.runtime --rounds 1`
 for a quick local run.
 
 The ten-class chain covers the first resolution after build, cache hits,
-transient construction and async request scopes. FastAPI uses an in-process
+transient construction and async request scopes. The runner times repeated
+`start()` and `astart()` calls with warm singletons and no resources to open.
+It measures an empty async request, a cache hit inside an open request and
+two lookups in a fresh request separately. FastAPI uses an in-process
 HTTPX client. The startup tests use balanced trees with 100, 1,000 and
 10,000 providers. Each non-root class takes its parent as its only argument.
 Graph generation, container registration, validation and the first call are

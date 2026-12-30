@@ -416,7 +416,11 @@ class ScopedContext:
         self._container = container
         self._scope = scope
         self._isolated = isolated
-        self._var = container._get_scoped_context_var(scope)
+        self._var = (
+            container._scoped_context["request"]
+            if scope == "request"
+            else container._get_scoped_context_var(scope)
+        )
         self._context: InstanceContext | None = None
         self._token: Token[InstanceContext] | None = None
 
@@ -434,9 +438,11 @@ class ScopedContext:
 
     def __enter__(self) -> InstanceContext:
         context = self._enter()
-        if self._token is not None:
+        if self._token is not None and (
+            events := self._container._scope_events.get(self._scope)
+        ):
             try:
-                for dependency_type in self._container._scope_events[self._scope]:
+                for dependency_type in events:
                     self._container.resolve(dependency_type)
             except BaseException as exc:
                 # Python skips `__exit__` when `__enter__` raises.
@@ -465,9 +471,11 @@ class ScopedContext:
 
     async def __aenter__(self) -> InstanceContext:
         context = self._enter()
-        if self._token is not None:
+        if self._token is not None and (
+            events := self._container._scope_events.get(self._scope)
+        ):
             try:
-                for dependency_type in self._container._scope_events[self._scope]:
+                for dependency_type in events:
                     await self._container.aresolve(dependency_type)
             except BaseException as exc:
                 # Python skips `__aexit__` when `__aenter__` raises.

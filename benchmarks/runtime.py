@@ -93,6 +93,15 @@ async def lookups(calls: int, requests: int, cached_calls: int) -> dict[str, flo
     with register(GRAPH) as container:
         container.build()
         app = container.resolve(Application)
+        # This graph has live singletons but no resources to start.
+        start = perf_counter_ns()
+        for _ in range(calls):
+            container.start()
+        result["start_no_resources_ns"] = (perf_counter_ns() - start) / calls
+        start = perf_counter_ns()
+        for _ in range(calls):
+            await container.astart()
+        result["astart_no_resources_ns"] = (perf_counter_ns() - start) / calls
         start = perf_counter_ns()
         for _ in range(cached_calls):
             cached = container.resolve(Application)
@@ -117,6 +126,16 @@ async def lookups(calls: int, requests: int, cached_calls: int) -> dict[str, flo
         container.build()
         async with container.arequest_context():
             first = await container.aresolve(Application)
+            start = perf_counter_ns()
+            for _ in range(calls):
+                cached = await container.aresolve(Application)
+            result["async_scoped_cached_ns"] = (perf_counter_ns() - start) / calls
+            assert cached is first
+        start = perf_counter_ns()
+        for _ in range(calls):
+            async with container.arequest_context():
+                pass
+        result["async_empty_request_ns"] = (perf_counter_ns() - start) / calls
         start = perf_counter_ns()
         for _ in range(requests):
             async with container.arequest_context():
