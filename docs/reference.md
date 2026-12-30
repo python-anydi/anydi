@@ -1,6 +1,9 @@
 # Reference
 
-Everything `AnyDI` exports, with the docstrings from the source.
+Import the names on this page from `anydi`. A `/` in a signature marks the
+parameters before it as positional only. Pass parameters after a bare `*`
+by keyword. See [compatibility](usage/project-checks.md#compatibility) for
+the versioning and deprecation policy.
 
 ## Container
 

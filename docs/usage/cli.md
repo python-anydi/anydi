@@ -148,6 +148,36 @@ default values, override instances and raw import exception messages.
 Use the same working directory to compare snapshots. Keep using `-o json`
 for the original graph format shown below.
 
+### JSON compatibility
+
+Use the [version 1 JSON Schema](../schemas/inspection-v1.json) for inspection
+commands. The root validates the common report. To require the result fields
+for one command, select its definition in the same schema document. For
+example, `#/definitions/explain` checks the result of `--explain`.
+
+| Definition | Required fields on success in addition to `schema_version`, `ok` and `diagnostics` |
+| --- | --- |
+| `check` | None |
+| `explain` | `id`, `alias`, `provider`, `dependencies`, `dependents` |
+| `dependencies` | `id`, `dependencies` |
+| `dependents` | `id`, `dependents` |
+| `unreachable` | `entry_points`, `unreachable` |
+| `snapshot` | `providers` |
+
+On success `diagnostics` is empty. On failure `ok` is false and `diagnostics`
+contains at least one entry. Use `#/definitions/diagnostic` for one entry
+or the result of `Diagnostic.to_dict()`. Invalid arguments exit with status
+`2` before the CLI writes a report.
+
+Check `schema_version` before reading the result. Within a schema version,
+existing fields keep their types and meanings. A release can add fields and
+diagnostic codes. Ignore unfamiliar fields and treat unknown error codes as
+failures. Removing a required field or changing its type requires a new schema
+version.
+
+The [original JSON graph](#json) from `-o json` has its own unversioned
+format. Use `--snapshot` when you need versioned provider records.
+
 ## Output formats
 
 ### Tree (Default)

@@ -10,6 +10,8 @@ from urllib.parse import urljoin
 
 import pytest
 
+import anydi
+
 ROOT = Path(__file__).resolve().parents[2]
 BASE = "https://anydi.readthedocs.io/en/latest/"
 
@@ -33,6 +35,8 @@ def test_llms_exports(tmp_path: Path) -> None:
     assert "anydi myapp:container --explain UserService" in intro
     assert "anydi myapp:container --snapshot" in intro
     assert "anydi myapp:container --check --format json" in intro
+    assert "schema_version" in intro
+    assert "deprecation" in intro
     assert set(links) == {
         BASE + path.relative_to(tmp_path).with_suffix(".md").as_posix()
         for path in tmp_path.rglob("index.html")
@@ -50,8 +54,20 @@ def test_llms_exports(tmp_path: Path) -> None:
 
     assert "::: anydi." not in full
     reference = (tmp_path / "reference/index.md").read_text()
+    exports = re.findall(r"^## anydi\.(\w+)", reference, re.MULTILINE)
+    assert set(exports) == set(anydi.__all__)
+    for name in ("Container", "Diagnostic", "Provider"):
+        assert f"\n{name}(" in reference
+    container = reference.split("## anydi.Container\n", 1)[1].split("\n## ", 1)[0]
+    members = re.findall(r"^### (\w+)", container, re.MULTILINE)
+    assert set(members) == {
+        name for name in vars(anydi.Container) if not name.startswith("_")
+    }
     assert "aresolve (async)" in reference
     assert "aresolve(dependency_type: TypeForm[T]) -> T" in reference
     cli = (tmp_path / "usage/cli/index.md").read_text()
+    schema = "schemas/inspection-v1.json"
+    assert BASE + schema in cli
+    assert (tmp_path / schema).read_bytes() == (ROOT / "docs" / schema).read_bytes()
     assert "```mermaid\n" in cli
     assert "Ubuntu/Debian\n\n```shell\napt install graphviz" in cli
