@@ -160,9 +160,15 @@ class Container:
 
     def start(self) -> None:
         """Start the singleton context."""
-        # Resolve all singleton resources
-        for dependency_type in self._resources.get("singleton", []):
-            self.resolve(dependency_type)
+        context = self._singleton_context
+        with context.startup() as checkpoint:
+            try:
+                for dependency_type in self._resources.get("singleton", []):
+                    self.resolve(dependency_type)
+            except BaseException as exc:
+                self._invalidate_refs()
+                context.__exit__(type(exc), exc, exc.__traceback__, since=checkpoint)
+                raise
 
     def close(self) -> None:
         """Close the singleton context."""
@@ -186,8 +192,17 @@ class Container:
 
     async def astart(self) -> None:
         """Start the singleton context asynchronously."""
-        for dependency_type in self._resources.get("singleton", []):
-            await self.aresolve(dependency_type)
+        context = self._singleton_context
+        with context.startup() as checkpoint:
+            try:
+                for dependency_type in self._resources.get("singleton", []):
+                    await self.aresolve(dependency_type)
+            except BaseException as exc:
+                self._invalidate_refs()
+                await context.__aexit__(
+                    type(exc), exc, exc.__traceback__, since=checkpoint
+                )
+                raise
 
     async def aclose(self) -> None:
         """Close the singleton context asynchronously."""

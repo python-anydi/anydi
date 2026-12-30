@@ -35,8 +35,10 @@ container = Container()
 def database_provider() -> Iterator[DatabaseConnection]:
     db = DatabaseConnection(name="postgres")
     db.connect()
-    yield db
-    db.disconnect()
+    try:
+        yield db
+    finally:
+        db.disconnect()
 
 
 # Start all resources
@@ -88,8 +90,10 @@ container = Container()
 async def async_database_provider() -> AsyncIterator[AsyncDatabase]:
     db = AsyncDatabase(name="postgres")
     await db.connect()
-    yield db
-    await db.disconnect()
+    try:
+        yield db
+    finally:
+        await db.disconnect()
 
 
 async def main() -> None:
@@ -108,7 +112,26 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-In this example, the `async_database_provider` function returns an async iterator that yields an `AsyncDatabase` object. The `.astart()` method is called when the resource is created. The `.aclose()` method is called when the resource is released.
+Here, `container.astart()` runs the provider up to `yield`. When you call
+`container.aclose()`, the provider resumes and awaits `db.disconnect()`.
+
+## Startup and cleanup
+
+Finish `start()` or `astart()` before other threads or tasks use the container.
+If startup fails, `AnyDI` closes the resources that opened during that attempt
+and drops the singleton instances it cached along the way. Resources you opened
+before startup stay open. You can retry startup after fixing the cause.
+
+Each context closes resources in reverse order. For example, if an async client
+uses a sync connection, `AnyDI` closes the client first. Use `async with` or
+`aclose()` when a context holds async resources. If one cleanup raises, the
+remaining cleanups still run. Closing the context again skips resources it
+already closed.
+
+Put cleanup in a `finally` block around `yield` so it runs when the caller
+raises or the task gets cancelled. If you use an `AnyIO` cancel scope, protect
+awaits in your cleanup with `anyio.CancelScope(shield=True)`. An active
+cancellation can otherwise interrupt the next await.
 
 ## Resource events
 
@@ -148,8 +171,10 @@ def http_client() -> HTTPClient:
 @container.provider(scope="singleton")
 def http_client_lifespan(client: HTTPClient) -> Iterator[None]:
     client.start()
-    yield
-    client.close()
+    try:
+        yield
+    finally:
+        client.close()
 
 
 # Resolve the client (not started yet)
