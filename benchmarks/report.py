@@ -21,6 +21,7 @@ NAMES = {
     "kink": "Kink",
     "lagom": "Lagom",
     "rodi": "Rodi",
+    "wireup": "Wireup",
 }
 REQUEST_NOTE = (
     "Dependency Injector uses ContextLocalSingleton in a fresh "

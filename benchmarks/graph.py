@@ -92,3 +92,24 @@ GRAPH: tuple[type, ...] = (
     Facade,
     Application,
 )
+
+
+def manual_application() -> Application:
+    handler = Handler(Controller(UseCase(Service(Repository(Config())))))
+    return Application(Facade(Gateway(Middleware(handler))))
+
+
+def provider_tree(size: int) -> tuple[type, ...]:
+    """Each service depends on its parent in a balanced binary tree."""
+
+    def service(index: int, parent_type: type) -> type:
+        def init(self, parent):
+            self.parent = parent
+
+        init.__annotations__ = {"parent": parent_type}
+        return type(f"Service{index}", (), {"__init__": init})
+
+    nodes: list[type] = [Config]
+    for i in range(1, size):
+        nodes.append(service(i, nodes[(i - 1) // 2]))
+    return tuple(nodes)

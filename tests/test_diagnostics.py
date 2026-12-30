@@ -1,8 +1,9 @@
 import json
 import subprocess
 import sys
-from collections.abc import Iterator
+from collections.abc import AsyncIterator, Iterator
 from contextvars import Context
+from dataclasses import replace
 from pathlib import Path
 from typing import Annotated, Any
 from unittest.mock import patch
@@ -41,6 +42,33 @@ def make_graph() -> Container:
     container.register(Repository, alias=Port)
     container.register(Database)
     return container
+
+
+def test_linking_preserves_metadata_and_detaches_removed_defaults() -> None:
+    container = Container()
+    fallback = Database()
+
+    @container.provider(scope="request", override=True)
+    async def resource(db: Database = fallback) -> AsyncIterator[str]:
+        yield str(db)
+
+    original = container.providers[str]
+    (parameter,) = original.parameters
+    database = container.register(Database, scope="request")
+    assert container.check() == ()
+    assert container.providers[str] is original
+    assert parameter.provider is None
+
+    container.build()
+    linked = container.providers[str]
+    expected = replace(parameter, provider=database, shared_scope=True)
+    assert linked == replace(original, parameters=(expected,))
+
+    container.unregister(Database)
+    container.rebuild()
+    assert container.providers[str] == original
+    assert linked.parameters[0].provider is database
+    assert container.providers[str].parameters[0].default is fallback
 
 
 def test_collect_independent_errors_and_preserve_build_exception() -> None:
