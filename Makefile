@@ -1,4 +1,4 @@
-.PHONY: help lint fmt test benchmark-frameworks benchmark-overhead benchmark-scaling
+.PHONY: help lint fmt test benchmark-frameworks benchmark-overhead benchmark-scaling benchmark-runtime
 .DEFAULT_GOAL := help
 
 help:
@@ -27,3 +27,6 @@ benchmark-overhead: ## Measure overhead for AnyDI and four popular frameworks
 
 benchmark-scaling: ## Compare total construction times at six chain lengths
 	uv run --locked --group benchmarks python -m benchmarks.scaling
+
+benchmark-runtime: ## Measure startup, peak memory, resolution and FastAPI throughput
+	uv run --locked --group benchmarks python -m benchmarks.runtime $(VERSIONS)

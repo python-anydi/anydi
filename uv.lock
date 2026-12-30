@@ -46,6 +46,7 @@ benchmarks = [
     { name = "lagom" },
     { name = "pytest-benchmark" },
     { name = "rodi" },
+    { name = "wireup" },
 ]
 dev = [
     { name = "fastapi" },
@@ -90,6 +91,7 @@ benchmarks = [
     { name = "lagom", specifier = ">=2.7.7" },
     { name = "pytest-benchmark", specifier = ">=5.3.1" },
     { name = "rodi", specifier = ">=2.1.0" },
+    { name = "wireup", specifier = ">=2.14.0" },
 ]
 dev = [
     { name = "fastapi", specifier = ">=0.100.0" },
@@ -1596,6 +1598,18 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/76/51/24f5c0587fcf736826a8cfc2a9f0e419d55a5aee647e1f2e7316f18bf04c/wcwidth-0.9.6-cp315-cp315t-win_amd64.whl", hash = "sha256:ace2d1ec80464ae5bd0e4413da13e2abc8ed170dbc0fc1c08455bfc6be12d6e4", size = 626592, upload-time = "2026-12-03T15:41:26.738Z" },
     { url = "https://files.pythonhosted.org/packages/30/66/0ce6bba4510e5306ebcef710bfa1d2a47064edd54c3ebf215f83ba0a5a7f/wcwidth-0.9.6-cp315-cp315t-win_arm64.whl", hash = "sha256:0b5a38cef327b072e608a27f2bbe6a5110c3ebe5e9afc353122dc8129d788b93", size = 625207, upload-time = "2026-12-03T15:41:28.293Z" },
     { url = "https://files.pythonhosted.org/packages/d0/fa/11b9b721d6e4026b4552b5f344e1c115b08684bfb42824d790c060434799/wcwidth-0.9.6-py3-none-any.whl", hash = "sha256:a1e564ff7fc57c735e8d798048c2be7ccad6f6e8caa5e2e44979ec56b98aa85c", size = 329650, upload-time = "2026-12-03T15:41:29.774Z" },
+]
+
+[[package]]
+name = "wireup"
+version = "2.14.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/cd/c0/af945be35ad28dde257563817784b4493c50ab39c63e59e1d9fc600a40a2/wireup-2.14.0.tar.gz", hash = "sha256:8811f35303670d8fae748592b68b28684e5d099f396ad5a311d6502af57e9f08", size = 1620055, upload-time = "2026-12-10T13:42:08.816Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/4d/98/5567d2ceac5b33916a442876a0077fec39806f01295d7a40b85b373821a7/wireup-2.14.0-py3-none-any.whl", hash = "sha256:c946db5993f6c6c2b615fde6b0cf15b5340dbeff7e184a5f4c833248499b3641", size = 65680, upload-time = "2026-12-10T13:42:12.118Z" },
 ]
 
 [[package]]

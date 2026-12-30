@@ -18,26 +18,20 @@ from benchmarks import BATCH_SIZE
 from benchmarks.frameworks import BUILDERS
 from benchmarks.graph import (
     GRAPH,
-    Application,
     Config,
     Controller,
-    Facade,
     Gateway,
     Handler,
     Middleware,
     Repository,
     Service,
     UseCase,
+    manual_application,
 )
 
 PROCESSES = 9
 WARMUP = 2_000
 COMPARISON = Path(__file__).parents[1] / "docs" / "assets" / "frameworks.json"
-
-
-def manual_application():
-    handler = Handler(Controller(UseCase(Service(Repository(Config())))))
-    return Application(Facade(Gateway(Middleware(handler))))
 
 
 # Explicit constructors keep reflection and loops out of the Python baseline.

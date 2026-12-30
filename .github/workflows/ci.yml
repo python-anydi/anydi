@@ -131,4 +131,5 @@ jobs:
       - name: Validate framework comparisons
         run: >-
           uv run --locked --group benchmarks pytest
-          benchmarks/frameworks.py benchmarks/scaling.py --benchmark-disable
+          benchmarks/frameworks.py benchmarks/scaling.py benchmarks/runtime.py
+          --benchmark-disable

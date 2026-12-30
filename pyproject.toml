@@ -63,6 +63,7 @@ benchmarks = [
     "lagom>=2.7.7",
     "pytest-benchmark>=5.3.1",
     "rodi>=2.1.0",
+    "wireup>=2.14.0",
 ]
 dev = [
     "ty>=1.5.0",

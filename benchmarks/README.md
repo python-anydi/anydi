@@ -13,7 +13,7 @@ relative to the interquartile ranges, repeat the run before drawing conclusions.
 For a quick correctness check without timing, run
 
 ```sh
-uv run --locked --group benchmarks pytest benchmarks/frameworks.py benchmarks/scaling.py --benchmark-disable
+uv run --locked --group benchmarks pytest benchmarks/frameworks.py benchmarks/scaling.py benchmarks/runtime.py --benchmark-disable
 ```
 
 All cases use the same synchronous chain of ten classes from `Config` to
@@ -78,3 +78,32 @@ without timing the workloads again, run
 uv run --locked --group benchmarks python -m benchmarks.scaling --overhead --render docs/assets/scaling-overhead.json
 uv run --locked --group benchmarks python -m benchmarks.scaling --render docs/assets/scaling.json
 ```
+
+## AnyDI startup and requests
+
+Run `make benchmark-runtime` to measure the current checkout. To compare it
+with released source trees, fetch the corresponding Git tags and run
+
+```sh
+make benchmark-runtime VERSIONS="0.84.0 0.88.0 0.89.0 0.90.0 checkout"
+```
+
+The runner extracts only `anydi/` from each local tag into a temporary directory.
+All workers use the same interpreter, dependencies and benchmark code. Each
+round rotates the starting version. Each version runs in a fresh process.
+The command prints medians and saves all samples to `.benchmarks/runtime.json`.
+Use `uv run --locked --group benchmarks python -m benchmarks.runtime --rounds 1`
+for a quick local run.
+
+The ten-class chain covers the first resolution after build, cache hits,
+transient construction and async request scopes. FastAPI uses an in-process
+HTTPX client. The startup tests use balanced trees with 100, 1,000 and
+10,000 providers. Each non-root class takes its parent as its only argument.
+Graph generation, container registration, validation and the first call are
+separate steps. A separate pass enables tracemalloc during registration and
+build. See [the methodology](../docs/benchmarks.md#startup-and-requests).
+
+CI runs a small correctness check with `pytest benchmarks/runtime.py`.
+CodSpeed measures first resolution, build and both successful and failing
+checks in `tests/test_benchmarks.py`. The build and first resolution
+benchmarks create a fresh container outside each timed operation.

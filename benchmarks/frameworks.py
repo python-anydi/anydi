@@ -5,7 +5,7 @@ from contextlib import ExitStack
 from contextvars import Context, ContextVar
 from functools import cache
 from itertools import pairwise
-from typing import Any, cast
+from typing import Any, Literal, cast
 from unittest.mock import patch
 
 import dishka
@@ -16,6 +16,7 @@ import kink
 import lagom
 import pytest
 import rodi
+import wireup
 from dependency_injector import providers
 from pytest_benchmark.fixture import BenchmarkFixture
 
@@ -248,6 +249,34 @@ def fast_depends_di(scope: str, stack: ExitStack, graph: Graph) -> Workload:
     return build
 
 
+def wireup_di(scope: str, stack: ExitStack, graph: Graph) -> Workload:
+    root = graph[-1]
+    lifetime: Literal["singleton", "transient", "scoped"] = "singleton"
+    if scope == "request":
+        lifetime = "scoped"
+    elif scope == "transient":
+        lifetime = "transient"
+
+    # Wireup decorates classes in place. Scaling reuses them at several depths.
+    with ExitStack() as registrations:
+        for cls in graph:
+            wireup.injectable(cls, lifetime=lifetime)
+            registrations.callback(delattr, cls, "__wireup_registration__")
+        container = wireup.create_sync_container(injectables=list(graph))
+    stack.callback(container.close)
+    if scope == "request":
+
+        def request():
+            with container.enter_scope() as child:
+                return child.get(root), child.get(root)
+
+        return request
+    if scope == "transient":
+        child = stack.enter_context(container.enter_scope())
+        return lambda: child.get(root)
+    return lambda: container.get(root)
+
+
 def nodes(app: Application) -> Iterator[Any]:
     """Walk the linear graph outside the timed section, down to Config."""
     node: Any = app
@@ -268,6 +297,7 @@ BUILDERS: dict[str, Builder] = {
     "kink": kink_di,
     "lagom": lagom_di,
     "rodi": rodi_di,
+    "wireup": wireup_di,
 }
 CONTAINERS = [pytest.param(build, id=name) for name, build in BUILDERS.items()]
 
