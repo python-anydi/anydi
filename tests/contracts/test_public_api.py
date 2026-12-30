@@ -27,7 +27,8 @@ def _signature(name: str, obj: Any) -> str:
         prefix = "class "
     elif inspect.iscoroutinefunction(obj):
         prefix = "async "
-    return f"{prefix}{name}{shape}"
+    # typing-extensions 4.15 wraps the sentinel name in angle brackets.
+    return f"{prefix}{name}{shape}".replace("=<NOT_SET>", "=NOT_SET")
 
 
 def _core() -> Iterator[str]:
