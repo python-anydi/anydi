@@ -215,7 +215,7 @@ class TestGlobalRef:
         for _ in range(100):
             global_ref(Service)
 
-        assert _global._dependency_types == [Service]
+        assert list(_global._dependency_types) == [Service]
 
 
 class TestGlobalRefValidation:
