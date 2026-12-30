@@ -28,6 +28,11 @@ def test_llms_exports(tmp_path: Path) -> None:
     full = (tmp_path / "llms-full.txt").read_text()
     links = re.findall(r"^- \[.*?\]\((.*?)\)", index, re.MULTILINE)
     assert index.startswith("# AnyDI\n")
+    intro = index.split("\n## ", 1)[0]
+    assert "anydi myapp:container --dependents UserService" in intro
+    assert "anydi myapp:container --explain UserService" in intro
+    assert "anydi myapp:container --snapshot" in intro
+    assert "anydi myapp:container --check --format json" in intro
     assert set(links) == {
         BASE + path.relative_to(tmp_path).with_suffix(".md").as_posix()
         for path in tmp_path.rglob("index.html")

@@ -39,6 +39,7 @@ nav:
     - Modules: usage/modules.md
     - Testing: usage/testing.md
     - CLI: usage/cli.md
+    - Project checks and compatibility: usage/project-checks.md
   - Extensions:
     - FastAPI: extensions/fastapi.md
     - FastStream: extensions/faststream.md
@@ -61,6 +62,15 @@ plugins:
         Install `anydi` for Python 3.11+. Match the documentation version to
         the installed package. For all guides and API signatures in one
         request, read `llms-full.txt` alongside this file.
+
+        Before changing a provider, run `anydi myapp:container --dependents UserService`
+        to see which providers use it. Run `anydi myapp:container --explain UserService`
+        to inspect the selected factory, scope and aliases. Replace `myapp:container`
+        and `UserService` with your container path and dependency type.
+
+        Compare `anydi myapp:container --snapshot` output before and after the
+        change. Then run `anydi myapp:container --check --format json` and fix
+        any reported errors before starting the application.
 
         Import `Container` and `Provide` from `anydi`. Register a function with
         `@container.provider(scope="singleton")` to share one instance.
@@ -92,7 +102,8 @@ plugins:
           - usage/global-container.md: Use global_ref() without importing the container.
           - usage/modules.md: Group providers into reusable modules.
           - usage/testing.md: Override dependencies and isolate tests.
-          - usage/cli.md: Inspect the dependency graph from the command line.
+          - usage/cli.md: Validate containers in CI and inspect dependencies and dependents.
+          - usage/project-checks.md: Check lifecycle guarantees, API compatibility and agent instructions.
         Framework integrations:
           - extensions/fastapi.md: Inject dependencies into FastAPI endpoints.
           - extensions/faststream.md: Inject dependencies into FastStream subscribers.

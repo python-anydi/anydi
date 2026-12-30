@@ -18,6 +18,7 @@ from typing import (
 
 from typing_extensions import type_repr
 
+from ._diagnostics import Diagnostic, location, name_of
 from ._marker import Marker, is_marker
 
 if TYPE_CHECKING:
@@ -32,6 +33,9 @@ class Injector:
 
     def __init__(self, container: Container) -> None:
         self.container = container
+        # Only direct synchronous injection requires a synchronous path.
+        # Framework adapters may await dependencies even for sync endpoints.
+        self.dependencies: dict[Any, bool] = {}
         self._cache: dict[Callable[..., Any], Callable[..., Any]] = {}
 
     def inject(self, call: Callable[P, T]) -> Callable[P, T]:
@@ -75,6 +79,8 @@ class Injector:
             )
             if should_inject:
                 injected_params[parameter.name] = dependency_type
+                if not inspect.iscoroutinefunction(call):
+                    self.dependencies[dependency_type] = True
         return injected_params
 
     def validate_parameter(
@@ -97,12 +103,26 @@ class Injector:
         parameter.default.dependency_type = dependency_type
 
         if not self.container.has_provider_for(dependency_type):
-            raise LookupError(
+            error = LookupError(
                 f"`{type_repr(call)}` has an unknown dependency parameter "
                 f"`{parameter.name}` with an annotation of "
                 f"`{type_repr(dependency_type)}`."
             )
 
+            file, line = location(call)
+            error.__dict__["diagnostic"] = Diagnostic(
+                "MISSING_DEPENDENCY",
+                "Register the injected dependency.",
+                dependency=name_of(call),
+                parameter=parameter.name,
+                requires=name_of(dependency_type),
+                path=(name_of(call), name_of(dependency_type)),
+                file=file,
+                line=line,
+            )
+            raise error
+
+        self.dependencies.setdefault(dependency_type, False)
         return dependency_type, True, marker
 
     @staticmethod

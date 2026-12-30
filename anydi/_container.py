@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import contextlib
+import copy
 import importlib
 import inspect
 import logging
@@ -29,6 +30,14 @@ from typing_extensions import TypeForm, type_repr
 
 from ._context import InstanceContext, ScopedContext, SingletonContext
 from ._decorators import is_provided
+from ._diagnostics import (
+    Diagnostic,
+    ValidationPaths,
+    location,
+    name_of,
+    provider_id,
+    report,
+)
 from ._generics import build_typevar_map, resolve_typevars
 from ._graph import Graph
 from ._injector import Injector
@@ -499,6 +508,7 @@ class Container:
                 is_async_generator=False,
                 is_async=False,
                 is_resource=False,
+                is_override=override,
             )
         else:
             # Regular provider registration
@@ -600,6 +610,7 @@ class Container:
                 is_async_generator=is_async_generator,
                 is_async=is_coroutine or is_async_generator,
                 is_resource=is_resource,
+                is_override=override,
             )
 
         self._set_provider(provider)
@@ -809,19 +820,7 @@ class Container:
             )
 
         # Replace provider with resolved version
-        resolved_provider = Provider(
-            factory=provider.factory,
-            scope=provider.scope,
-            dependency_type=provider.dependency_type,
-            parameters=tuple(resolved_params),
-            is_class=provider.is_class,
-            is_coroutine=provider.is_coroutine,
-            is_generator=provider.is_generator,
-            is_async_generator=provider.is_async_generator,
-            is_async=provider.is_async,
-            is_resource=provider.is_resource,
-            from_context=provider.from_context,
-        )
+        resolved_provider = replace(provider, parameters=tuple(resolved_params))
         self._providers[provider.dependency_type] = resolved_provider
 
         return resolved_provider
@@ -969,11 +968,17 @@ class Container:
         self._validate_ref(dependency_type)
         return cast(T, Ref(self, dependency_type, cache=cache))
 
-    def _validate_ref(self, dependency_type: Any) -> None:
+    def _validate_ref(
+        self,
+        dependency_type: Any,
+        errors: list[Diagnostic] | None = None,
+        *,
+        reference: bool = True,
+    ) -> None:
         """Validate that a dependency can be referenced."""
         # A reference needs an instance to refer to, a transient scope has none
-        if self._get_ref_scope(dependency_type) == "transient":
-            raise TypeError(
+        if reference and self._get_ref_scope(dependency_type) == "transient":
+            exc = TypeError(
                 f"The dependency `{type_repr(dependency_type)}` cannot be "
                 "referenced: it has a `transient` scope, so every access would "
                 "create a new instance. Register it as a singleton if it is "
@@ -982,14 +987,24 @@ class Container:
                 "per call."
             )
 
-        seen: set[Any] = set()
-        stack: list[Any] = [dependency_type]
+            target = self._providers.get(self._resolve_alias(dependency_type))
+            if target is None:
+                raise exc
+            report(
+                errors,
+                exc,
+                "TRANSIENT_REFERENCE",
+                "Reference a cached provider instead of a transient.",
+                target,
+                path=(provider_id(target),),
+            )
+            return
 
+        root = self._resolve_alias(dependency_type)
+        parents: dict[Any, Any] = {}
+        stack: list[Any] = [root]
         while stack:
-            canonical = self._resolve_alias(stack.pop())
-            if canonical in seen:
-                continue
-            seen.add(canonical)
+            canonical = stack.pop()
 
             provider = self._providers.get(canonical)
             # Providers registered later are re-validated by build()
@@ -1000,15 +1015,31 @@ class Container:
             if provider.is_async and not (
                 provider.is_resource and provider.scope == "singleton"
             ):
-                raise TypeError(
-                    f"The dependency `{type_repr(dependency_type)}` cannot be "
-                    f"referenced: the provider `{provider}` is asynchronous and "
-                    "cannot be resolved in synchronous mode. Make the provider "
-                    "synchronous and move the asynchronous setup into a singleton "
-                    "resource."
+                path = [provider_id(provider)]
+                while canonical in parents:
+                    canonical = parents[canonical]
+                    path.append(provider_id(self._providers[canonical]))
+                report(
+                    errors,
+                    TypeError(
+                        f"The dependency `{type_repr(dependency_type)}` cannot be "
+                        f"referenced: the provider `{provider}` is asynchronous and "
+                        "cannot be resolved in synchronous mode. Make the provider "
+                        "synchronous and move the asynchronous setup into a singleton "
+                        "resource."
+                    ),
+                    "ASYNC_DEPENDENCY",
+                    "Use asynchronous resolution for this provider.",
+                    provider,
+                    path=tuple(reversed(path)),
                 )
+                continue
 
-            stack.extend(param.dependency_type for param in provider.parameters)
+            for param in provider.parameters:
+                child = self._resolve_alias(param.dependency_type)
+                if child != root and child not in parents:
+                    parents[child] = canonical
+                    stack.append(child)
 
     def _get_ref_scope(self, dependency_type: Any) -> Scope | None:
         """Get the scope of a referenced dependency, if it is known yet."""
@@ -1080,13 +1111,76 @@ class Container:
             raise RuntimeError("Container has already been built")
 
         self._register_provided_dependencies()
-        self._resolve_provider_dependencies()
-        self._validate_scope_compatibility()
+        self._validate_graph()
 
         for dependency_type in self._pending_refs:
             self._validate_ref(dependency_type)
 
         self._ready = True
+
+    def check(self, *, sync_entry_points: Iterable[Any] = ()) -> tuple[Diagnostic, ...]:
+        """Check registered providers without running factories or locking registration.
+
+        Pass dependency types in `sync_entry_points` to validate paths you intend
+        to resolve synchronously. An empty tuple means no errors were found.
+        """
+        roots = tuple(sync_entry_points)
+        try:
+            view = self._inspection(roots)
+        except (ValueError, TypeError, LookupError, NameError) as exc:
+            diagnostic = getattr(exc, "diagnostic", None)
+            if isinstance(diagnostic, Diagnostic):
+                return (diagnostic,)
+            raise
+        return view._check(roots)
+
+    def _inspection(self, roots: Iterable[Any] = ()) -> Self:
+        # Discovery can register decorated classes. Keep all registry changes
+        # on the inspection copy, even when the original has already been built.
+        view = copy.copy(self)
+        view._ready = False
+        view._providers = self._providers.copy()
+        view._aliases = self._aliases.copy()
+        view._aliases_by_canonical = defaultdict(
+            set,
+            {
+                key: aliases.copy()
+                for key, aliases in self._aliases_by_canonical.items()
+            },
+        )
+        view._register_provided_dependencies(
+            (*self._pending_refs, *self._injector.dependencies, *roots)
+        )
+        return view
+
+    def _check(self, sync_entry_points: Iterable[Any]) -> tuple[Diagnostic, ...]:
+        errors: list[Diagnostic] = []
+        sync = set(sync_entry_points)
+        sync.update(
+            k for k, required in self._injector.dependencies.items() if required
+        )
+        points = sync.union(self._pending_refs, self._injector.dependencies)
+        for key in points:
+            if not self.is_registered(key):
+                name = name_of(key)
+                errors.append(
+                    Diagnostic(
+                        "MISSING_DEPENDENCY",
+                        "Register the entry point.",
+                        dependency=name,
+                        path=(name,),
+                    )
+                )
+        self._validate_graph(errors)
+        for key in self._pending_refs:
+            self._validate_ref(key, errors)
+        for key in sync.difference(self._pending_refs):
+            self._validate_ref(key, errors, reference=False)
+        return tuple(
+            sorted(
+                dict.fromkeys(errors), key=lambda d: (d.path, d.code, d.parameter or "")
+            )
+        )
 
     def rebuild(self) -> None:
         """Rebuild the container by re-validating the complete dependency graph."""
@@ -1112,26 +1206,48 @@ class Container:
             **kwargs,
         )
 
-    def _register_provided_dependencies(self) -> None:
+    def _register_provided_dependencies(self, roots: Iterable[Any] = ()) -> None:
         """Discover decorated dependencies and aliases before linking providers."""
-        pending = deque(self._providers.values())
+        pending = deque(roots)
+        for provider in self._providers.values():
+            pending.extend(param.dependency_type for param in provider.parameters)
         while pending:
-            provider = pending.popleft()
-            for param in provider.parameters:
-                dependency_type = param.dependency_type
-                if self.is_registered(dependency_type):
-                    continue
-                if inspect.isclass(dependency_type) and is_provided(dependency_type):
-                    metadata = dependency_type.__provided__
+            key = pending.popleft()
+            if self.is_registered(key):
+                continue
+            if inspect.isclass(key) and is_provided(key):
+                metadata = key.__provided__
+                try:
                     dependency = self.register(
-                        dependency_type,
+                        key,
                         scope=metadata["scope"],
                         from_context=metadata.get("from_context", False),
                         alias=metadata.get("alias"),
                     )
-                    pending.append(dependency)
+                except (ValueError, TypeError, LookupError, NameError) as exc:
+                    file, line = location(key)
+                    name = name_of(key)
+                    exc.__dict__["diagnostic"] = Diagnostic(
+                        "INVALID_PROVIDER",
+                        "Check provider signatures, aliases and scopes.",
+                        dependency=name,
+                        provider=name,
+                        scope=metadata["scope"],
+                        path=(name,),
+                        file=file,
+                        line=line,
+                    )
+                    raise
+                pending.extend(p.dependency_type for p in dependency.parameters)
 
-    def _resolve_provider_dependencies(self) -> None:
+    def _validate_graph(self, errors: list[Diagnostic] | None = None) -> None:
+        paths = ValidationPaths(self._providers, self._aliases)
+        self._resolve_provider_dependencies(paths, errors)
+        self._validate_scope_compatibility(paths, errors)
+
+    def _resolve_provider_dependencies(
+        self, paths: ValidationPaths, errors: list[Diagnostic] | None
+    ) -> None:
         """Link providers in dependency order, rejecting cycles along the way."""
         resolved: set[Any] = set()
         path: dict[Any, int] = {}
@@ -1144,10 +1260,19 @@ class Container:
                 cycle = list(path)[path[dependency_type] :]
                 cycle.append(dependency_type)
                 cycle_path = " -> ".join(str(self._providers[key]) for key in cycle)
-                raise ValueError(
-                    f"Circular dependency detected: {cycle_path}. "
-                    f"Please restructure your dependencies to break the cycle."
+                report(
+                    errors,
+                    ValueError(
+                        f"Circular dependency detected: {cycle_path}. "
+                        f"Please restructure your dependencies to break the cycle."
+                    ),
+                    "CYCLIC_DEPENDENCY",
+                    "Break the circular dependency.",
+                    self._providers[cycle[-2]],
+                    path=tuple(provider_id(self._providers[key]) for key in cycle),
+                    requires=provider_id(provider),
                 )
+                return provider
 
             path[dependency_type] = len(path)
             parameters: list[ProviderParameter] = []
@@ -1159,15 +1284,28 @@ class Container:
                             replace(param, provider=None, shared_scope=False)
                         )
                         continue
-                    raise LookupError(
-                        f"The provider `{provider}` depends on "
-                        f"`{param.name}` of type "
-                        f"`{type_repr(param.dependency_type)}`, which has not been "
-                        f"registered or set. To resolve this, ensure that "
-                        f"`{param.name}` is registered before calling build(), "
-                        f"or register it with `from_context=True` if it should be "
-                        f"provided via scoped context."
+                    report(
+                        errors,
+                        LookupError(
+                            f"The provider `{provider}` depends on "
+                            f"`{param.name}` of type "
+                            f"`{type_repr(param.dependency_type)}`, which has not been "
+                            f"registered or set. To resolve this, ensure that "
+                            f"`{param.name}` is registered before calling build(), "
+                            f"or register it with `from_context=True` if it should be "
+                            f"provided via scoped context."
+                        ),
+                        "MISSING_DEPENDENCY",
+                        "Register the required dependency or supply it from context.",
+                        provider,
+                        parameter=param.name,
+                        requires=name_of(param.dependency_type),
+                        path=(
+                            *paths.to(dependency_type),
+                            name_of(param.dependency_type),
+                        ),
                     )
+                    continue
 
                 dependency = visit(canonical)
                 parameters.append(
@@ -1191,7 +1329,9 @@ class Container:
         for dependency_type in self._providers:
             visit(dependency_type)
 
-    def _validate_scope_compatibility(self) -> None:
+    def _validate_scope_compatibility(
+        self, paths: ValidationPaths, errors: list[Diagnostic] | None
+    ) -> None:
         """Validate that all dependencies have compatible scopes."""
         for provider in self._providers.values():
             scope = provider.scope
@@ -1215,11 +1355,24 @@ class Container:
 
                 # Validate scope compatibility
                 if scope_hierarchy and dep_scope not in scope_hierarchy:
-                    raise ValueError(
-                        f"The provider `{provider}` with a `{scope}` scope "
-                        f"cannot depend on `{param.provider}` with a "
-                        f"`{dep_scope}` scope. Please ensure all providers are "
-                        f"registered with matching scopes."
+                    report(
+                        errors,
+                        ValueError(
+                            f"The provider `{provider}` with a `{scope}` scope "
+                            f"cannot depend on `{param.provider}` with a "
+                            f"`{dep_scope}` scope. Please ensure all providers are "
+                            f"registered with matching scopes."
+                        ),
+                        "INVALID_SCOPE",
+                        "Choose compatible scopes for the provider and its dependency.",
+                        provider,
+                        parameter=param.name,
+                        requires=provider_id(param.provider),
+                        required_scope=dep_scope,
+                        path=(
+                            *paths.to(provider.dependency_type),
+                            provider_id(param.provider),
+                        ),
                     )
 
     # == Testing / Override Support ==

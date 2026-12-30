@@ -58,6 +58,7 @@ class Provider:
     is_async_generator: bool
     is_async: bool
     is_resource: bool
+    is_override: bool = False
 
     def __repr__(self) -> str:
         dep_repr = type_repr(self.dependency_type)

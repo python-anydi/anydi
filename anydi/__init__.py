@@ -2,6 +2,7 @@
 
 from ._container import Container, import_container
 from ._decorators import injectable, provided, provider, request, singleton, transient
+from ._diagnostics import Diagnostic
 from ._global import (
     create_global_container,
     get_global_container,
@@ -17,6 +18,7 @@ from ._types import Scope
 
 __all__ = [
     "Container",
+    "Diagnostic",
     "Inject",
     "Module",
     "Provide",
