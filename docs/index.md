@@ -44,7 +44,8 @@ time per operation. Shorter bars are faster.
 
 ![Singleton, transient and scoped resolution times for ten Python DI frameworks](assets/frameworks.svg)
 
-[See the full results and methodology](benchmarks.md)
+[See the full results and methodology](benchmarks.md) or
+[compare startup, memory and async requests](benchmarks.md#startup-and-requests).
 
 ## Installation
 

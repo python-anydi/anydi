@@ -46,9 +46,10 @@ from the committed data, run
 uv run --locked --group benchmarks python -m benchmarks.report docs/assets/frameworks.json
 ```
 
-To label a development build, append `--anydi-label "$NEXT_VERSION (next)"`
-with `NEXT_VERSION` set to the upcoming version. Only the SVG label changes.
-The HTML details and JSON retain the installed version.
+For a development build, record the full commit hash in the top-level
+`anydi_commit` field of each JSON file before rendering. The chart and HTML
+report then identify the checkout alongside the installed package version.
+You can override the SVG label with `--anydi-label`.
 
 To update the documentation from a new full run, copy the JSON and SVG to
 `docs/assets/` and the HTML to `docs/assets/benchmarks.html`. Check the
@@ -101,10 +102,10 @@ CI checks correctness only.
 ## AnyDI startup and requests
 
 Run `make benchmark-runtime` to measure the current checkout. To compare it
-with released source trees, fetch the corresponding Git tags and run
+with a release, fetch the corresponding Git tag and run
 
 ```sh
-make benchmark-runtime VERSIONS="0.84.0 0.88.0 0.89.0 0.90.0 checkout"
+uv run --locked --group benchmarks python -m benchmarks.runtime --rounds 8 0.94.0 checkout
 ```
 
 The runner extracts only `anydi/` from each local tag into a temporary directory.
@@ -114,8 +115,22 @@ The command prints medians and saves all samples to `.benchmarks/runtime.json`.
 Use `uv run --locked --group benchmarks python -m benchmarks.runtime --rounds 1`
 for a quick local run.
 
+To chart two versions, run `python -m benchmarks.report --runtime` in the
+benchmark environment. The first version supplies the baseline. Each row
+compares medians. To regenerate the published chart from the committed data, run
+
+```sh
+uv run --locked --group benchmarks python -m benchmarks.report --runtime docs/assets/runtime.json
+```
+
+Copy `.benchmarks/runtime.svg` and the matching JSON to `docs/assets/`
+when you refresh the results. CI checks that the chart matches the data.
+
 The ten-class chain covers the first resolution after build, cache hits,
-transient construction and async request scopes. FastAPI uses an in-process
+transient construction and async request scopes. The runner times repeated
+`start()` and `astart()` calls with warm singletons and no resources to open.
+It measures an empty async request, a cache hit inside an open request and
+two lookups in a fresh request separately. FastAPI uses an in-process
 HTTPX client. The startup tests use balanced trees with 100, 1,000 and
 10,000 providers. Each non-root class takes its parent as its only argument.
 Graph generation, container registration, validation and the first call are

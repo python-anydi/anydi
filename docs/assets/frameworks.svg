@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="940" height="920" viewBox="0 0 940 920" role="img" aria-labelledby="title description">
   <title id="title">Dependency resolution by framework</title>
-  <desc id="description">Estimated time per 100,000 operations on CPython 3.13.8. Each group shows singleton, transient and scoped times in that order. Shorter is faster. The logarithmic axis uses milliseconds.</desc>
+  <desc id="description">Estimated time per 100,000 operations on CPython 3.14.7. Each group shows singleton, transient and scoped times in that order. Shorter is faster. The logarithmic axis uses milliseconds.</desc>
   <style>
     text { font: 15px system-ui, sans-serif; fill: #22354c; font-variant-numeric: tabular-nums }
     .heading { font-size: 24px; font-weight: 720; fill: #14283b }
@@ -11,7 +11,7 @@
   </style>
   <rect width="940" height="920" rx="14" fill="#f8fafc"/>
   <text class="heading" x="24" y="37">Dependency resolution by framework</text>
-  <text class="note" x="916" y="35" text-anchor="end">CPython 3.13.8 · macOS arm64</text>
+  <text class="note" x="916" y="35" text-anchor="end">CPython 3.14.7 · macOS arm64</text>
   <text x="24" y="66">Time per 100,000 operations · Estimated from the median time per operation · Shorter is faster</text>
   <rect x="24" y="89" width="22" height="11" rx="2" fill="#4265bf"/>
   <text x="54" y="100">Singleton</text>
@@ -26,96 +26,94 @@
   <rect x="10" y="654" width="920" height="72" rx="6" fill="#eef2f7"/>
   <rect x="10" y="798" width="920" height="72" rx="6" fill="#eef2f7"/>
   <text class="note" x="24" y="136">Log scale (ms)</text>
-  <line x1="287.75" y1="148" x2="287.75" y2="871" stroke="#cfd9e4" stroke-dasharray="3 4"/>
-  <text class="note" x="287.75" y="136" text-anchor="middle">10</text>
-  <line x1="360.03" y1="148" x2="360.03" y2="871" stroke="#cfd9e4" stroke-dasharray="3 4"/>
-  <text class="note" x="360.03" y="136" text-anchor="middle">30</text>
-  <line x1="439.25" y1="148" x2="439.25" y2="871" stroke="#cfd9e4" stroke-dasharray="3 4"/>
-  <text class="note" x="439.25" y="136" text-anchor="middle">100</text>
-  <line x1="511.53" y1="148" x2="511.53" y2="871" stroke="#cfd9e4" stroke-dasharray="3 4"/>
-  <text class="note" x="511.53" y="136" text-anchor="middle">300</text>
-  <line x1="590.75" y1="148" x2="590.75" y2="871" stroke="#cfd9e4" stroke-dasharray="3 4"/>
-  <text class="note" x="590.75" y="136" text-anchor="middle">1,000</text>
-  <line x1="663.03" y1="148" x2="663.03" y2="871" stroke="#cfd9e4" stroke-dasharray="3 4"/>
-  <text class="note" x="663.03" y="136" text-anchor="middle">3,000</text>
-  <line x1="742.25" y1="148" x2="742.25" y2="871" stroke="#cfd9e4" stroke-dasharray="3 4"/>
-  <text class="note" x="742.25" y="136" text-anchor="middle">10,000</text>
-  <line x1="814.53" y1="148" x2="814.53" y2="871" stroke="#cfd9e4" stroke-dasharray="3 4"/>
-  <text class="note" x="814.53" y="136" text-anchor="middle">30,000</text>
+  <line x1="298.57" y1="148" x2="298.57" y2="871" stroke="#cfd9e4" stroke-dasharray="3 4"/>
+  <text class="note" x="298.57" y="136" text-anchor="middle">10</text>
+  <line x1="381.18" y1="148" x2="381.18" y2="871" stroke="#cfd9e4" stroke-dasharray="3 4"/>
+  <text class="note" x="381.18" y="136" text-anchor="middle">30</text>
+  <line x1="471.71" y1="148" x2="471.71" y2="871" stroke="#cfd9e4" stroke-dasharray="3 4"/>
+  <text class="note" x="471.71" y="136" text-anchor="middle">100</text>
+  <line x1="554.3199999999999" y1="148" x2="554.3199999999999" y2="871" stroke="#cfd9e4" stroke-dasharray="3 4"/>
+  <text class="note" x="554.3199999999999" y="136" text-anchor="middle">300</text>
+  <line x1="644.86" y1="148" x2="644.86" y2="871" stroke="#cfd9e4" stroke-dasharray="3 4"/>
+  <text class="note" x="644.86" y="136" text-anchor="middle">1,000</text>
+  <line x1="727.47" y1="148" x2="727.47" y2="871" stroke="#cfd9e4" stroke-dasharray="3 4"/>
+  <text class="note" x="727.47" y="136" text-anchor="middle">3,000</text>
+  <line x1="818.0" y1="148" x2="818.0" y2="871" stroke="#cfd9e4" stroke-dasharray="3 4"/>
+  <text class="note" x="818.0" y="136" text-anchor="middle">10,000</text>
   <g transform="translate(0 150)">
     <text class="name" x="24" y="32">AnyDI</text>
-    <text class="note" x="24" y="52">v0.90.0</text>
+    <text class="note" x="24" y="52">v0.94.0 + 2f2a283</text>
     <g transform="translate(212 10)">
       <title>AnyDI · Singleton · 8.8 ms</title>
-      <rect width="67.37" height="12" rx="2" fill="#4265bf"/>
-      <text class="value normal" x="76.37" y="11">8.8 ms</text>
+      <rect width="76.94" height="12" rx="2" fill="#4265bf"/>
+      <text class="value normal" x="85.94" y="11">8.8 ms</text>
     </g>
     <g transform="translate(212 30)">
-      <title>AnyDI · Transient · 61.4 ms</title>
-      <rect width="195.14" height="12" rx="2" fill="#00836c"/>
-      <text class="value best" x="204.14" y="11">61.4 ms</text>
+      <title>AnyDI · Transient · 65.3 ms</title>
+      <rect width="227.69" height="12" rx="2" fill="#00836c"/>
+      <text class="value best" x="236.69" y="11">65.3 ms</text>
     </g>
     <g transform="translate(212 50)">
-      <title>AnyDI · Scoped · 213.8 ms</title>
-      <rect width="277.24" height="12" rx="2" fill="#c37015"/>
-      <text class="value best" x="286.24" y="11">213.8 ms</text>
+      <title>AnyDI · Scoped · 176.6 ms</title>
+      <rect width="302.47" height="12" rx="2" fill="#c37015"/>
+      <text class="value best" x="311.47" y="11">176.6 ms</text>
     </g>
   </g>
   <g transform="translate(0 222)">
     <text class="name" x="24" y="32">Dependency Injector</text>
     <text class="note" x="24" y="52">v4.49.1</text>
     <g transform="translate(212 10)">
-      <title>Dependency Injector · Singleton · 7.7 ms</title>
-      <rect width="58.54" height="12" rx="2" fill="#4265bf"/>
-      <text class="value best" x="67.53999999999999" y="11">7.7 ms</text>
+      <title>Dependency Injector · Singleton · 8.7 ms</title>
+      <rect width="76.39" height="12" rx="2" fill="#4265bf"/>
+      <text class="value best" x="85.39" y="11">8.7 ms</text>
     </g>
     <g transform="translate(212 30)">
-      <title>Dependency Injector · Transient · 323.2 ms</title>
-      <rect width="304.43" height="12" rx="2" fill="#00836c"/>
-      <text class="value normal" x="313.43" y="11">323.2 ms</text>
+      <title>Dependency Injector · Transient · 379.5 ms</title>
+      <rect width="360.0" height="12" rx="2" fill="#00836c"/>
+      <text class="value normal" x="369.0" y="11">379.5 ms</text>
     </g>
     <g transform="translate(212 50)">
-      <title>Dependency Injector · Scoped · 2.10 s</title>
-      <rect width="427.54" height="12" rx="2" fill="#c37015"/>
-      <text class="value normal" x="436.54" y="11">2.10 s</text>
+      <title>Dependency Injector · Scoped · 2.06 s</title>
+      <rect width="487.13" height="12" rx="2" fill="#c37015"/>
+      <text class="value normal" x="496.13" y="11">2.06 s</text>
     </g>
   </g>
   <g transform="translate(0 294)">
     <text class="name" x="24" y="32">Dishka</text>
     <text class="note" x="24" y="52">v1.10.1</text>
     <g transform="translate(212 10)">
-      <title>Dishka · Singleton · 30.6 ms</title>
-      <rect width="149.35" height="12" rx="2" fill="#4265bf"/>
-      <text class="value normal" x="158.35" y="11">30.6 ms</text>
+      <title>Dishka · Singleton · 27.4 ms</title>
+      <rect width="162.34" height="12" rx="2" fill="#4265bf"/>
+      <text class="value normal" x="171.34" y="11">27.4 ms</text>
     </g>
     <g transform="translate(212 30)">
-      <title>Dishka · Transient · 99.8 ms</title>
-      <rect width="227.12" height="12" rx="2" fill="#00836c"/>
-      <text class="value normal" x="236.12" y="11">99.8 ms</text>
+      <title>Dishka · Transient · 103.7 ms</title>
+      <rect width="262.42" height="12" rx="2" fill="#00836c"/>
+      <text class="value normal" x="271.42" y="11">103.7 ms</text>
     </g>
     <g transform="translate(212 50)">
-      <title>Dishka · Scoped · 218.0 ms</title>
-      <rect width="278.51" height="12" rx="2" fill="#c37015"/>
-      <text class="value normal" x="287.51" y="11">218.0 ms</text>
+      <title>Dishka · Scoped · 188.5 ms</title>
+      <rect width="307.38" height="12" rx="2" fill="#c37015"/>
+      <text class="value normal" x="316.38" y="11">188.5 ms</text>
     </g>
   </g>
   <g transform="translate(0 366)">
     <text class="name" x="24" y="32">FastDepends</text>
     <text class="note" x="24" y="52">v3.0.8</text>
     <g transform="translate(212 10)">
-      <title>FastDepends · Singleton · 285.4 ms</title>
-      <rect width="296.25" height="12" rx="2" fill="#4265bf"/>
-      <text class="value normal" x="305.25" y="11">285.4 ms</text>
+      <title>FastDepends · Singleton · 341.5 ms</title>
+      <rect width="352.07" height="12" rx="2" fill="#4265bf"/>
+      <text class="value normal" x="361.07" y="11">341.5 ms</text>
     </g>
     <g transform="translate(212 30)">
-      <title>FastDepends · Transient · 1.36 s</title>
-      <rect width="399.16" height="12" rx="2" fill="#00836c"/>
-      <text class="value normal" x="408.16" y="11">1.36 s</text>
+      <title>FastDepends · Transient · 1.51 s</title>
+      <rect width="463.91" height="12" rx="2" fill="#00836c"/>
+      <text class="value normal" x="472.91" y="11">1.51 s</text>
     </g>
     <g transform="translate(212 50)">
-      <title>FastDepends · Scoped · 1.62 s</title>
-      <rect width="410.66" height="12" rx="2" fill="#c37015"/>
-      <text class="value normal" x="419.66" y="11">1.62 s</text>
+      <title>FastDepends · Scoped · 1.72 s</title>
+      <rect width="473.47" height="12" rx="2" fill="#c37015"/>
+      <text class="value normal" x="482.47" y="11">1.72 s</text>
     </g>
   </g>
   <g transform="translate(0 438)">
@@ -123,113 +121,113 @@
     <text class="note" x="24" y="52">v5.6.0</text>
     <g transform="translate(212 10)">
       <title>Inject · Singleton · 14.7 ms</title>
-      <rect width="100.91" height="12" rx="2" fill="#4265bf"/>
-      <text class="value normal" x="109.91" y="11">14.7 ms</text>
+      <rect width="115.29" height="12" rx="2" fill="#4265bf"/>
+      <text class="value normal" x="124.29" y="11">14.7 ms</text>
     </g>
     <g transform="translate(212 30)">
-      <title>Inject · Transient · 148.3 ms</title>
-      <rect width="253.19" height="12" rx="2" fill="#00836c"/>
-      <text class="value normal" x="262.19" y="11">148.3 ms</text>
+      <title>Inject · Transient · 164.6 ms</title>
+      <rect width="297.18" height="12" rx="2" fill="#00836c"/>
+      <text class="value normal" x="306.18" y="11">164.6 ms</text>
     </g>
     <g transform="translate(212 50)">
-      <title>Inject · Scoped · 296.9 ms</title>
-      <rect width="298.84" height="12" rx="2" fill="#c37015"/>
-      <text class="value normal" x="307.84" y="11">296.9 ms</text>
+      <title>Inject · Scoped · 320.9 ms</title>
+      <rect width="347.38" height="12" rx="2" fill="#c37015"/>
+      <text class="value normal" x="356.38" y="11">320.9 ms</text>
     </g>
   </g>
   <g transform="translate(0 510)">
     <text class="name" x="24" y="32">Injector</text>
     <text class="note" x="24" y="52">v0.24.0</text>
     <g transform="translate(212 10)">
-      <title>Injector · Singleton · 106.8 ms</title>
-      <rect width="231.6" height="12" rx="2" fill="#4265bf"/>
-      <text class="value normal" x="240.6" y="11">106.8 ms</text>
+      <title>Injector · Singleton · 112.0 ms</title>
+      <rect width="268.21" height="12" rx="2" fill="#4265bf"/>
+      <text class="value normal" x="277.21" y="11">112.0 ms</text>
     </g>
     <g transform="translate(212 30)">
-      <title>Injector · Transient · 11.16 s</title>
-      <rect width="537.46" height="12" rx="2" fill="#00836c"/>
-      <text class="value normal" x="546.46" y="11">11.16 s</text>
+      <title>Injector · Transient · 8.60 s</title>
+      <rect width="594.7" height="12" rx="2" fill="#00836c"/>
+      <text class="value normal" x="603.7" y="11">8.60 s</text>
     </g>
     <g transform="translate(212 50)">
-      <title>Injector · Scoped · 11.40 s</title>
-      <rect width="538.87" height="12" rx="2" fill="#c37015"/>
-      <text class="value normal" x="547.87" y="11">11.40 s</text>
+      <title>Injector · Scoped · 8.95 s</title>
+      <rect width="597.69" height="12" rx="2" fill="#c37015"/>
+      <text class="value normal" x="606.69" y="11">8.95 s</text>
     </g>
   </g>
   <g transform="translate(0 582)">
     <text class="name" x="24" y="32">Kink</text>
     <text class="note" x="24" y="52">v0.9.0</text>
     <g transform="translate(212 10)">
-      <title>Kink · Singleton · 20.3 ms</title>
-      <rect width="122.25" height="12" rx="2" fill="#4265bf"/>
-      <text class="value normal" x="131.25" y="11">20.3 ms</text>
+      <title>Kink · Singleton · 18.3 ms</title>
+      <rect width="131.93" height="12" rx="2" fill="#4265bf"/>
+      <text class="value normal" x="140.93" y="11">18.3 ms</text>
     </g>
     <g transform="translate(212 30)">
-      <title>Kink · Transient · 147.0 ms</title>
-      <rect width="252.58" height="12" rx="2" fill="#00836c"/>
-      <text class="value normal" x="261.58000000000004" y="11">147.0 ms</text>
+      <title>Kink · Transient · 141.9 ms</title>
+      <rect width="286.02" height="12" rx="2" fill="#00836c"/>
+      <text class="value normal" x="295.02" y="11">141.9 ms</text>
     </g>
     <g transform="translate(212 50)">
-      <title>Kink · Scoped · 361.3 ms</title>
-      <rect width="311.77" height="12" rx="2" fill="#c37015"/>
-      <text class="value normal" x="320.77" y="11">361.3 ms</text>
+      <title>Kink · Scoped · 317.5 ms</title>
+      <rect width="346.59" height="12" rx="2" fill="#c37015"/>
+      <text class="value normal" x="355.59" y="11">317.5 ms</text>
     </g>
   </g>
   <g transform="translate(0 654)">
     <text class="name" x="24" y="32">Lagom</text>
     <text class="note" x="24" y="52">v2.7.7</text>
     <g transform="translate(212 10)">
-      <title>Lagom · Singleton · 14.7 ms</title>
-      <rect width="101.17" height="12" rx="2" fill="#4265bf"/>
-      <text class="value normal" x="110.17" y="11">14.7 ms</text>
+      <title>Lagom · Singleton · 23.5 ms</title>
+      <rect width="150.7" height="12" rx="2" fill="#4265bf"/>
+      <text class="value normal" x="159.7" y="11">23.5 ms</text>
     </g>
     <g transform="translate(212 30)">
-      <title>Lagom · Transient · 1.29 s</title>
-      <rect width="395.63" height="12" rx="2" fill="#00836c"/>
-      <text class="value normal" x="404.63" y="11">1.29 s</text>
+      <title>Lagom · Transient · 1.71 s</title>
+      <rect width="473.14" height="12" rx="2" fill="#00836c"/>
+      <text class="value normal" x="482.14" y="11">1.71 s</text>
     </g>
     <g transform="translate(212 50)">
-      <title>Lagom · Scoped · 2.29 s</title>
-      <rect width="433.36" height="12" rx="2" fill="#c37015"/>
-      <text class="value normal" x="442.36" y="11">2.29 s</text>
+      <title>Lagom · Scoped · 3.13 s</title>
+      <rect width="518.6" height="12" rx="2" fill="#c37015"/>
+      <text class="value normal" x="527.6" y="11">3.13 s</text>
     </g>
   </g>
   <g transform="translate(0 726)">
     <text class="name" x="24" y="32">Rodi</text>
     <text class="note" x="24" y="52">v2.1.0</text>
     <g transform="translate(212 10)">
-      <title>Rodi · Singleton · 29.3 ms</title>
-      <rect width="146.53" height="12" rx="2" fill="#4265bf"/>
-      <text class="value normal" x="155.53" y="11">29.3 ms</text>
+      <title>Rodi · Singleton · 30.2 ms</title>
+      <rect width="169.71" height="12" rx="2" fill="#4265bf"/>
+      <text class="value normal" x="178.71" y="11">30.2 ms</text>
     </g>
     <g transform="translate(212 30)">
-      <title>Rodi · Transient · 199.7 ms</title>
-      <rect width="272.75" height="12" rx="2" fill="#00836c"/>
-      <text class="value normal" x="281.75" y="11">199.7 ms</text>
+      <title>Rodi · Transient · 205.2 ms</title>
+      <rect width="313.77" height="12" rx="2" fill="#00836c"/>
+      <text class="value normal" x="322.77" y="11">205.2 ms</text>
     </g>
     <g transform="translate(212 50)">
-      <title>Rodi · Scoped · 294.9 ms</title>
-      <rect width="298.4" height="12" rx="2" fill="#c37015"/>
-      <text class="value normal" x="307.4" y="11">294.9 ms</text>
+      <title>Rodi · Scoped · 276.5 ms</title>
+      <rect width="336.19" height="12" rx="2" fill="#c37015"/>
+      <text class="value normal" x="345.19" y="11">276.5 ms</text>
     </g>
   </g>
   <g transform="translate(0 798)">
     <text class="name" x="24" y="32">Wireup</text>
     <text class="note" x="24" y="52">v2.14.0</text>
     <g transform="translate(212 10)">
-      <title>Wireup · Singleton · 11.6 ms</title>
-      <rect width="85.66" height="12" rx="2" fill="#4265bf"/>
-      <text class="value normal" x="94.66" y="11">11.6 ms</text>
+      <title>Wireup · Singleton · 11.7 ms</title>
+      <rect width="98.43" height="12" rx="2" fill="#4265bf"/>
+      <text class="value normal" x="107.43" y="11">11.7 ms</text>
     </g>
     <g transform="translate(212 30)">
-      <title>Wireup · Transient · 146.9 ms</title>
-      <rect width="252.56" height="12" rx="2" fill="#00836c"/>
-      <text class="value normal" x="261.56" y="11">146.9 ms</text>
+      <title>Wireup · Transient · 160.9 ms</title>
+      <rect width="295.49" height="12" rx="2" fill="#00836c"/>
+      <text class="value normal" x="304.49" y="11">160.9 ms</text>
     </g>
     <g transform="translate(212 50)">
-      <title>Wireup · Scoped · 355.9 ms</title>
-      <rect width="310.77" height="12" rx="2" fill="#c37015"/>
-      <text class="value normal" x="319.77" y="11">355.9 ms</text>
+      <title>Wireup · Scoped · 277.8 ms</title>
+      <rect width="336.55" height="12" rx="2" fill="#c37015"/>
+      <text class="value normal" x="345.55" y="11">277.8 ms</text>
     </g>
   </g>
   <text class="note" x="24" y="901">Bold values show the lowest median in each scenario. Timings include any extra caching and scope management.</text>

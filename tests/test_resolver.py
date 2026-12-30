@@ -13,6 +13,33 @@ from anydi._types import NOT_SET as ANYDI_NOT_SET
 
 
 class TestResolver:
+    @pytest.mark.parametrize("scope", ["request", "custom"])
+    async def test_warm_scoped_alias_follows_active_context(self, scope: str) -> None:
+        class Port: ...
+
+        class Service(Port): ...
+
+        container = Container()
+        container.register_scope("custom")
+        container.register(Service, scope=scope, alias=Port)
+        container.build()
+        async with container.ascoped_context(scope) as outer:
+            first = await container.aresolve(Service)
+            outer.set(Port, Service())
+            assert await container.aresolve(Port) is first
+            async with container.ascoped_context(scope, isolated=True):
+                inner = await container.aresolve(Port)
+                assert inner is not first
+                assert await container.aresolve(Service) is inner
+            assert await container.aresolve(Port) is first
+            with container.test_mode(), container.override(Port, inner):
+                assert await container.aresolve(Service) is inner
+            assert await container.aresolve(Port) is first
+            container.release(Port)
+            assert await container.aresolve(Service) is not first
+        with pytest.raises(LookupError, match="has not been started"):
+            await container.aresolve(Port)
+
     async def test_rebuild_keeps_singleton_but_drops_compiled_factory(self) -> None:
         class Service:
             pass
@@ -392,10 +419,11 @@ class TestResolver:
             return str(value)
 
         async with container.arequest_context() as context:
-            acquire = mocker.spy(context.alock(), "acquire")
+            lock = context.alock()
+            acquire = mocker.spy(type(lock), "acquire")
             assert await container.aresolve(str) == "42"
             assert await container.aresolve(int) == 42
-            acquire.assert_called_once()
+            acquire.assert_called_once_with(lock)
 
     async def test_concurrent_create_and_resolve_share_dependency(self) -> None:
         class Session:

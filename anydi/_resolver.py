@@ -61,6 +61,7 @@ class CompiledResolver:
     singleton: ResolutionSlot = _EMPTY_SLOT
     create_locked: Any = None
     thread_only: bool = False
+    scoped: tuple[ContextVar[InstanceContext], Any] | None = None
 
 
 def _factory_call(provider: Provider, name: str, args: list[str]) -> str:
@@ -331,6 +332,7 @@ class Resolver:
             self.async_cache = _ContextCache(
                 self, self._async_cache, self._async_override_cache
             )
+            self._container._async_cache = self.async_cache
             sync_cache = _ContextCache(self, self._cache, self._override_cache)
             self._container._sync_cache = sync_cache
             self.sync_cache = sync_cache
@@ -908,10 +910,12 @@ class Resolver:
         )
 
         # For custom scopes, cache the ContextVar to avoid dictionary lookups
+        scoped = None
         if scope not in ("singleton", "transient"):
-            ns["_scoped_context_var"] = self._container._get_scoped_context_var(  # type: ignore[reportPrivateUsage]
-                scope
-            )
+            var = self._container._get_scoped_context_var(scope)
+            ns["_scoped_context_var"] = var
+            if is_async and not with_override:
+                scoped = (var, provider.dependency_type)
 
         # Add async-specific namespace entries
         if is_async:
@@ -932,6 +936,7 @@ class Resolver:
             _EMPTY_SLOT if with_override else singleton,
             create_locked,
             thread_only,
+            scoped,
         )
 
     def _compile_from_context_resolver(

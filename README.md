@@ -47,7 +47,8 @@ time per operation. Shorter bars are faster.
 
 ![Singleton, transient and scoped resolution times for ten Python DI frameworks](https://raw.githubusercontent.com/python-anydi/anydi/main/docs/assets/frameworks.svg)
 
-[See the full results and methodology](https://github.com/python-anydi/anydi/blob/main/docs/benchmarks.md)
+[See the full results and methodology](https://github.com/python-anydi/anydi/blob/main/docs/benchmarks.md) or
+[compare startup, memory and async requests](https://github.com/python-anydi/anydi/blob/main/docs/benchmarks.md#startup-and-requests).
 
 ## Installation
 

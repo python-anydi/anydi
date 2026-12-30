@@ -48,6 +48,40 @@ def container() -> Container:
 class TestContainerRegistration:
     """Tests for container Registration functionality."""
 
+    def test_constructor_parameters(self, container: Container) -> None:
+        class Client:
+            def __init__(self, /, value: "int", *, timeout: float = 1.5) -> None:
+                self.options = (value, timeout)
+
+        container.register(int, lambda: 7)
+        container.register(Client)
+        container.build()
+        assert container.resolve(Client).options == (7, 1.5)
+        assert container.create(Client, timeout=2.5).options == (7, 2.5)
+
+    def test_custom_constructor_signatures(self, container: Container) -> None:
+        class Meta(type):
+            def __call__(cls, token: str) -> Any:
+                return super().__call__(len(token))
+
+        class Client(metaclass=Meta):
+            def __init__(self, size: int) -> None:
+                self.size = size
+
+        class Service:
+            __signature__ = inspect.Signature()
+
+            def __init__(self, size: int = 0) -> None:
+                self.size = size
+
+        container.register(str, lambda: "abc")
+        container.register(int, lambda: 42)
+        container.register(Client)
+        container.register(Service)
+        container.build()
+        assert container.resolve(Client).size == 3
+        assert container.resolve(Service).size == 0
+
     def test_register_provider(self, container: Container) -> None:
         def provider_call() -> str:
             return "test"

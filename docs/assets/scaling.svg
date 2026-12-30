@@ -9,7 +9,7 @@
   </style>
   <rect width="920" height="478" rx="14" fill="#f8fafc"/>
   <text class="title" x="30" y="39">Time to build 100,000 dependency chains</text>
-  <text class="caption" x="890" y="38" text-anchor="end">CPython 3.13.8</text>
+  <text class="caption" x="890" y="38" text-anchor="end">CPython 3.14.7</text>
   <text x="30" y="68">Lower is faster · Median of 18 runs · Shading shows the middle half of runs</text>
   <line x1="84" y1="402.0" x2="636" y2="402.0" stroke="#dce4ec"/>
   <text class="caption" x="68" y="407.0" text-anchor="end">0 ms</text>
@@ -32,107 +32,107 @@
   <text x="360" y="459" text-anchor="middle">New objects per chain</text>
   <g color="#52657b">
     <title>Plain Python</title>
-    <polygon fill="currentColor" opacity=".22" points="84.0,388.27 145.33,379.37 268.0,361.33 390.67,344.43 513.33,327.92 636.0,308.84 636.0,290.47 513.33,318.4 390.67,340.8 268.0,359.26 145.33,378.99 84.0,387.9 "/>
-    <polyline fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-dasharray="7 5" points="84.0,388.08 145.33,379.24 268.0,360.1 390.67,344.03 513.33,327.21 636.0,306.07"/>
-    <circle cx="84.0" cy="388.08" r="4" fill="currentColor"/>
-    <circle cx="145.33" cy="379.24" r="4" fill="currentColor"/>
-    <circle cx="268.0" cy="360.1" r="4" fill="currentColor"/>
-    <circle cx="390.67" cy="344.03" r="4" fill="currentColor"/>
-    <circle cx="513.33" cy="327.21" r="4" fill="currentColor"/>
-    <circle cx="636.0" cy="306.07" r="4" fill="currentColor"/>
+    <polygon fill="currentColor" opacity=".22" points="84.0,390.77 145.33,381.83 268.0,363.01 390.67,346.11 513.33,329.67 636.0,309.7 636.0,305.78 513.33,324.22 390.67,342.55 268.0,361.57 145.33,381.24 84.0,390.41 "/>
+    <polyline fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-dasharray="7 5" points="84.0,390.66 145.33,381.55 268.0,362.2 390.67,345.42 513.33,328.11 636.0,307.31"/>
+    <circle cx="84.0" cy="390.66" r="4" fill="currentColor"/>
+    <circle cx="145.33" cy="381.55" r="4" fill="currentColor"/>
+    <circle cx="268.0" cy="362.2" r="4" fill="currentColor"/>
+    <circle cx="390.67" cy="345.42" r="4" fill="currentColor"/>
+    <circle cx="513.33" cy="328.11" r="4" fill="currentColor"/>
+    <circle cx="636.0" cy="307.31" r="4" fill="currentColor"/>
   </g>
   <g color="#00765f">
     <title>AnyDI</title>
-    <polygon fill="currentColor" opacity=".22" points="84.0,374.51 145.33,364.04 268.0,347.39 390.67,328.89 513.33,312.47 636.0,296.28 636.0,285.64 513.33,308.98 390.67,326.65 268.0,345.2 145.33,361.97 84.0,373.66 "/>
-    <polyline fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"  points="84.0,374.26 145.33,363.67 268.0,346.63 390.67,327.99 513.33,311.07 636.0,295.79"/>
-    <circle cx="84.0" cy="374.26" r="4" fill="currentColor"/>
-    <circle cx="145.33" cy="363.67" r="4" fill="currentColor"/>
-    <circle cx="268.0" cy="346.63" r="4" fill="currentColor"/>
-    <circle cx="390.67" cy="327.99" r="4" fill="currentColor"/>
-    <circle cx="513.33" cy="311.07" r="4" fill="currentColor"/>
-    <circle cx="636.0" cy="295.79" r="4" fill="currentColor"/>
+    <polygon fill="currentColor" opacity=".22" points="84.0,375.83 145.33,365.97 268.0,349.3 390.67,331.82 513.33,315.01 636.0,295.91 636.0,289.42 513.33,308.42 390.67,329.0 268.0,347.2 145.33,365.03 84.0,374.76 "/>
+    <polyline fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"  points="84.0,375.32 145.33,365.49 268.0,348.44 390.67,330.71 513.33,312.88 636.0,290.88"/>
+    <circle cx="84.0" cy="375.32" r="4" fill="currentColor"/>
+    <circle cx="145.33" cy="365.49" r="4" fill="currentColor"/>
+    <circle cx="268.0" cy="348.44" r="4" fill="currentColor"/>
+    <circle cx="390.67" cy="330.71" r="4" fill="currentColor"/>
+    <circle cx="513.33" cy="312.88" r="4" fill="currentColor"/>
+    <circle cx="636.0" cy="290.88" r="4" fill="currentColor"/>
   </g>
   <g color="#3b60bd">
     <title>Dishka</title>
-    <polygon fill="currentColor" opacity=".22" points="84.0,348.57 145.33,333.84 268.0,305.92 390.67,279.86 513.33,253.91 636.0,228.66 636.0,222.41 513.33,250.53 390.67,274.4 268.0,304.14 145.33,330.6 84.0,345.23 "/>
-    <polyline fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"  points="84.0,347.6 145.33,333.11 268.0,305.52 390.67,278.73 513.33,252.71 636.0,227.01"/>
-    <circle cx="84.0" cy="347.6" r="4" fill="currentColor"/>
-    <circle cx="145.33" cy="333.11" r="4" fill="currentColor"/>
-    <circle cx="268.0" cy="305.52" r="4" fill="currentColor"/>
-    <circle cx="390.67" cy="278.73" r="4" fill="currentColor"/>
-    <circle cx="513.33" cy="252.71" r="4" fill="currentColor"/>
-    <circle cx="636.0" cy="227.01" r="4" fill="currentColor"/>
+    <polygon fill="currentColor" opacity=".22" points="84.0,353.06 145.33,338.42 268.0,312.17 390.67,284.16 513.33,257.57 636.0,229.06 636.0,226.43 513.33,254.77 390.67,280.1 268.0,309.23 145.33,336.55 84.0,351.81 "/>
+    <polyline fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"  points="84.0,352.69 145.33,337.99 268.0,311.55 390.67,281.7 513.33,256.15 636.0,227.59"/>
+    <circle cx="84.0" cy="352.69" r="4" fill="currentColor"/>
+    <circle cx="145.33" cy="337.99" r="4" fill="currentColor"/>
+    <circle cx="268.0" cy="311.55" r="4" fill="currentColor"/>
+    <circle cx="390.67" cy="281.7" r="4" fill="currentColor"/>
+    <circle cx="513.33" cy="256.15" r="4" fill="currentColor"/>
+    <circle cx="636.0" cy="227.59" r="4" fill="currentColor"/>
   </g>
   <g color="#bb5813">
-    <title>Wireup</title>
-    <polygon fill="currentColor" opacity=".22" points="84.0,375.15 145.33,349.12 268.0,295.72 390.67,245.38 513.33,196.51 636.0,147.53 636.0,137.84 513.33,191.64 390.67,242.09 268.0,293.0 145.33,347.28 84.0,374.67 "/>
-    <polyline fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"  points="84.0,374.86 145.33,348.1 268.0,294.71 390.67,244.27 513.33,195.64 636.0,144.11"/>
-    <circle cx="84.0" cy="374.86" r="4" fill="currentColor"/>
-    <circle cx="145.33" cy="348.1" r="4" fill="currentColor"/>
-    <circle cx="268.0" cy="294.71" r="4" fill="currentColor"/>
-    <circle cx="390.67" cy="244.27" r="4" fill="currentColor"/>
-    <circle cx="513.33" cy="195.64" r="4" fill="currentColor"/>
-    <circle cx="636.0" cy="144.11" r="4" fill="currentColor"/>
+    <title>Kink</title>
+    <polygon fill="currentColor" opacity=".22" points="84.0,379.66 145.33,359.09 268.0,308.15 390.67,256.68 513.33,207.97 636.0,157.33 636.0,147.59 513.33,198.42 390.67,249.87 268.0,304.96 145.33,357.25 84.0,378.81 "/>
+    <polyline fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"  points="84.0,379.33 145.33,358.01 268.0,306.05 390.67,253.51 513.33,205.59 636.0,151.12"/>
+    <circle cx="84.0" cy="379.33" r="4" fill="currentColor"/>
+    <circle cx="145.33" cy="358.01" r="4" fill="currentColor"/>
+    <circle cx="268.0" cy="306.05" r="4" fill="currentColor"/>
+    <circle cx="390.67" cy="253.51" r="4" fill="currentColor"/>
+    <circle cx="513.33" cy="205.59" r="4" fill="currentColor"/>
+    <circle cx="636.0" cy="151.12" r="4" fill="currentColor"/>
   </g>
   <g color="#8645b1">
-    <title>Kink</title>
-    <polygon fill="currentColor" opacity=".22" points="84.0,377.26 145.33,356.87 268.0,302.47 390.67,251.27 513.33,200.91 636.0,149.74 636.0,142.01 513.33,194.06 390.67,245.58 268.0,298.74 145.33,355.8 84.0,376.59 "/>
-    <polyline fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"  points="84.0,377.0 145.33,356.65 268.0,302.1 390.67,249.99 513.33,199.45 636.0,144.23"/>
-    <circle cx="84.0" cy="377.0" r="4" fill="currentColor"/>
-    <circle cx="145.33" cy="356.65" r="4" fill="currentColor"/>
-    <circle cx="268.0" cy="302.1" r="4" fill="currentColor"/>
-    <circle cx="390.67" cy="249.99" r="4" fill="currentColor"/>
-    <circle cx="513.33" cy="199.45" r="4" fill="currentColor"/>
-    <circle cx="636.0" cy="144.23" r="4" fill="currentColor"/>
+    <title>Wireup</title>
+    <polygon fill="currentColor" opacity=".22" points="84.0,375.7 145.33,347.46 268.0,290.97 390.67,233.94 513.33,181.6 636.0,122.91 636.0,115.93 513.33,175.35 390.67,229.43 268.0,287.41 145.33,346.16 84.0,374.57 "/>
+    <polyline fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"  points="84.0,375.44 145.33,346.63 268.0,289.65 390.67,230.85 513.33,177.37 636.0,119.73"/>
+    <circle cx="84.0" cy="375.44" r="4" fill="currentColor"/>
+    <circle cx="145.33" cy="346.63" r="4" fill="currentColor"/>
+    <circle cx="268.0" cy="289.65" r="4" fill="currentColor"/>
+    <circle cx="390.67" cy="230.85" r="4" fill="currentColor"/>
+    <circle cx="513.33" cy="177.37" r="4" fill="currentColor"/>
+    <circle cx="636.0" cy="119.73" r="4" fill="currentColor"/>
   </g>
   <g color="#a8264b">
     <title>Inject</title>
-    <polygon fill="currentColor" opacity=".22" points="84.0,378.96 145.33,357.8 268.0,300.71 390.67,247.81 513.33,194.73 636.0,142.21 636.0,133.37 513.33,184.82 390.67,243.65 268.0,298.41 145.33,356.04 84.0,378.03 "/>
-    <polyline fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"  points="84.0,378.76 145.33,357.37 268.0,299.49 390.67,245.87 513.33,189.47 636.0,139.92"/>
-    <circle cx="84.0" cy="378.76" r="4" fill="currentColor"/>
-    <circle cx="145.33" cy="357.37" r="4" fill="currentColor"/>
-    <circle cx="268.0" cy="299.49" r="4" fill="currentColor"/>
-    <circle cx="390.67" cy="245.87" r="4" fill="currentColor"/>
-    <circle cx="513.33" cy="189.47" r="4" fill="currentColor"/>
-    <circle cx="636.0" cy="139.92" r="4" fill="currentColor"/>
+    <polygon fill="currentColor" opacity=".22" points="84.0,379.37 145.33,354.77 268.0,295.41 390.67,238.52 513.33,178.06 636.0,127.06 636.0,114.33 513.33,166.62 390.67,232.96 268.0,291.6 145.33,352.59 84.0,378.27 "/>
+    <polyline fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"  points="84.0,378.75 145.33,353.91 268.0,294.92 390.67,234.84 513.33,175.61 636.0,120.24"/>
+    <circle cx="84.0" cy="378.75" r="4" fill="currentColor"/>
+    <circle cx="145.33" cy="353.91" r="4" fill="currentColor"/>
+    <circle cx="268.0" cy="294.92" r="4" fill="currentColor"/>
+    <circle cx="390.67" cy="234.84" r="4" fill="currentColor"/>
+    <circle cx="513.33" cy="175.61" r="4" fill="currentColor"/>
+    <circle cx="636.0" cy="120.24" r="4" fill="currentColor"/>
   </g>
   <rect x="658" y="112" width="246" height="280" rx="10" fill="white" stroke="#dce4ec"/>
   <text x="674" y="141" font-weight="600">Median at 10 objects</text>
   <line x1="674" y1="155" x2="888" y2="155" stroke="#dce4ec"/>
-  <g color="#a8264b" transform="translate(674 178)">
-    <line x2="26" stroke="currentColor" stroke-width="3" />
-    <circle cx="13" r="4" fill="currentColor"/>
-    <text class="series" x="35" y="6">Inject</text>
-    <text class="series" x="214" y="6" text-anchor="end">152.9 ms</text>
-  </g>
-  <g color="#bb5813" transform="translate(674 216)">
+  <g color="#8645b1" transform="translate(674 178)">
     <line x2="26" stroke="currentColor" stroke-width="3" />
     <circle cx="13" r="4" fill="currentColor"/>
     <text class="series" x="35" y="6">Wireup</text>
-    <text class="series" x="214" y="6" text-anchor="end">150.4 ms</text>
+    <text class="series" x="214" y="6" text-anchor="end">164.7 ms</text>
   </g>
-  <g color="#8645b1" transform="translate(674 254)">
+  <g color="#a8264b" transform="translate(674 216)">
+    <line x2="26" stroke="currentColor" stroke-width="3" />
+    <circle cx="13" r="4" fill="currentColor"/>
+    <text class="series" x="35" y="6">Inject</text>
+    <text class="series" x="214" y="6" text-anchor="end">164.4 ms</text>
+  </g>
+  <g color="#bb5813" transform="translate(674 254)">
     <line x2="26" stroke="currentColor" stroke-width="3" />
     <circle cx="13" r="4" fill="currentColor"/>
     <text class="series" x="35" y="6">Kink</text>
-    <text class="series" x="214" y="6" text-anchor="end">150.4 ms</text>
+    <text class="series" x="214" y="6" text-anchor="end">146.3 ms</text>
   </g>
   <g color="#3b60bd" transform="translate(674 292)">
     <line x2="26" stroke="currentColor" stroke-width="3" />
     <circle cx="13" r="4" fill="currentColor"/>
     <text class="series" x="35" y="6">Dishka</text>
-    <text class="series" x="214" y="6" text-anchor="end">102.1 ms</text>
+    <text class="series" x="214" y="6" text-anchor="end">101.7 ms</text>
   </g>
   <g color="#00765f" transform="translate(674 330)">
     <line x2="26" stroke="currentColor" stroke-width="3" />
     <circle cx="13" r="4" fill="currentColor"/>
     <text class="series" x="35" y="6">AnyDI</text>
-    <text class="series" x="214" y="6" text-anchor="end">62.0 ms</text>
+    <text class="series" x="214" y="6" text-anchor="end">64.8 ms</text>
   </g>
   <g color="#52657b" transform="translate(674 368)">
     <line x2="26" stroke="currentColor" stroke-width="3" stroke-dasharray="7 5"/>
     <circle cx="13" r="4" fill="currentColor"/>
     <text class="series" x="35" y="6">Plain Python</text>
-    <text class="series" x="214" y="6" text-anchor="end">56.0 ms</text>
+    <text class="series" x="214" y="6" text-anchor="end">55.2 ms</text>
   </g>
 </svg>

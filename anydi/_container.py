@@ -60,6 +60,31 @@ T = TypeVar("T", bound=Any)
 P = ParamSpec("P")
 
 
+def _factory_parameters(
+    factory: Callable[..., Any],
+) -> tuple[Iterable[inspect.Parameter], Any]:
+    # For a plain class the signature is its own __init__ without the receiver.
+    # Leave inheritance, metaclasses and custom signatures to inspect.
+    if type(factory) is type and len(factory.__mro__) == 2:
+        attrs = vars(factory)
+        init = attrs.get("__init__")
+        if (
+            isinstance(init, types.FunctionType)
+            and init.__code__.co_argcount
+            and "__new__" not in attrs
+            and "__signature__" not in attrs
+            and "__wrapped__" not in attrs
+            and not hasattr(init, "__signature__")
+            and not hasattr(init, "__wrapped__")
+            and not hasattr(init, "__text_signature__")
+        ):
+            params = iter(inspect.signature(init, eval_str=True).parameters.values())
+            next(params)
+            return params, factory
+    signature = inspect.signature(factory, eval_str=True)
+    return signature.parameters.values(), signature.return_annotation
+
+
 class Container:
     """Register providers and resolve their dependencies.
 
@@ -91,6 +116,7 @@ class Container:
         # Components
         self._resolver = Resolver(self)
         self._sync_cache = self._resolver.sync_cache
+        self._async_cache = self._resolver.async_cache
         self._injector = Injector(self)
         self._modules = ModuleRegistrar(self)
         self._scanner = Scanner(self)
@@ -174,10 +200,13 @@ class Container:
 
     def start(self) -> None:
         """Start the singleton context."""
+        resources = self._resources.get("singleton")
+        if not resources:
+            return
         context = self._singleton_context
         with context.startup() as checkpoint:
             try:
-                for dependency_type in self._resources.get("singleton", []):
+                for dependency_type in resources:
                     self.resolve(dependency_type)
             except BaseException as exc:
                 self._invalidate_refs()
@@ -206,10 +235,13 @@ class Container:
 
     async def astart(self) -> None:
         """Start the singleton context asynchronously."""
+        resources = self._resources.get("singleton")
+        if not resources:
+            return
         context = self._singleton_context
         with context.startup() as checkpoint:
             try:
-                for dependency_type in self._resources.get("singleton", []):
+                for dependency_type in resources:
                     await self.aresolve(dependency_type)
             except BaseException as exc:
                 self._invalidate_refs()
@@ -378,8 +410,9 @@ class Container:
         )
 
         # Register aliases if specified
-        for alias_type in to_list(alias):
-            self.alias(alias_type, provider.dependency_type)
+        if alias is not NOT_SET:
+            for alias_type in to_list(alias):
+                self.alias(alias_type, provider.dependency_type)
 
         return provider
 
@@ -521,7 +554,6 @@ class Container:
             )
         else:
             # Regular provider registration
-            name = type_repr(factory)
             kind = ProviderKind.from_call(factory)
             is_class = kind == ProviderKind.CLASS
             is_coroutine = kind == ProviderKind.COROUTINE
@@ -531,15 +563,15 @@ class Container:
 
             if scope == "transient" and is_resource:
                 raise TypeError(
-                    f"The resource provider `{name}` is attempting to register "
-                    "with a transient scope, which is not allowed."
+                    f"The resource provider `{type_repr(factory)}` is attempting "
+                    "to register with a transient scope, which is not allowed."
                 )
 
-            signature = inspect.signature(factory, eval_str=True)
+            params, return_type = _factory_parameters(factory)
 
             # Detect dependency_type from factory or return annotation
             if dependency_type is NOT_SET:
-                dependency_type = factory if is_class else signature.return_annotation
+                dependency_type = factory if is_class else return_type
                 if dependency_type is inspect.Signature.empty:
                     dependency_type = None
 
@@ -549,7 +581,7 @@ class Container:
                 args = get_args(dependency_type)
                 if not args:
                     raise TypeError(
-                        f"Cannot use `{name}` resource type annotation "
+                        f"Cannot use `{type_repr(factory)}` resource type annotation "
                         "without actual type argument."
                     )
                 dependency_type = args[0]
@@ -557,7 +589,9 @@ class Container:
                     dependency_type = type(f"Event_{uuid.uuid4().hex}", (Event,), {})
 
             if is_none_type(dependency_type):
-                raise TypeError(f"Missing `{name}` provider return annotation.")
+                raise TypeError(
+                    f"Missing `{type_repr(factory)}` provider return annotation."
+                )
 
             if dependency_type in self._providers and not override:
                 raise LookupError(
@@ -573,16 +607,16 @@ class Container:
                 build_typevar_map(cast(type[Any], factory)) if is_class else {}
             )
 
-            for param in signature.parameters.values():
+            for param in params:
                 if param.annotation is inspect.Parameter.empty:
                     raise TypeError(
-                        f"Missing provider `{name}` "
+                        f"Missing provider `{type_repr(factory)}` "
                         f"dependency `{param.name}` annotation."
                     )
                 if param.kind == inspect.Parameter.POSITIONAL_ONLY:
                     raise TypeError(
                         f"Positional-only parameters "
-                        f"are not allowed in the provider `{name}`."
+                        f"are not allowed in the provider `{type_repr(factory)}`."
                     )
 
                 has_default = param.default is not inspect.Parameter.empty
@@ -602,8 +636,6 @@ class Container:
                         name=param.name,
                         default=default,
                         has_default=has_default,
-                        provider=None,  # Lazy - will be resolved in build()
-                        shared_scope=False,  # Lazy - will be computed in build()
                     )
                 )
 
@@ -861,11 +893,24 @@ class Container:
 
     async def aresolve(self, dependency_type: TypeForm[T], /) -> T:
         """Resolve an instance by dependency type asynchronously."""
-        cached = self._resolver.async_cache.get(dependency_type)
-        if cached is not None:
+        try:
+            cached = self._async_cache[dependency_type]
+        except KeyError:
+            pass
+        else:
             entry = cached.singleton.entry
             if entry is not None:
                 return entry.value
+            # Only normal scoped resolvers can skip the coroutine on a hit.
+            # Fetch the current context on every call, including after nesting.
+            if cached.scoped is not None:
+                var, key = cached.scoped
+                context = var.get(None)
+                if context is not None:
+                    items = context._items
+                    if items and (instance := items.get(key, NOT_SET)) is not NOT_SET:
+                        return instance
+                    return await cached.resolve(self, context)
             return await cached.resolve(self)
 
         instance = self._resolver.get_inlined(dependency_type)
@@ -1190,8 +1235,13 @@ class Container:
     def _register_provided_dependencies(self, roots: Iterable[Any] = ()) -> None:
         """Discover decorated dependencies and aliases before linking providers."""
         pending = deque(roots)
-        for provider in self._providers.values():
-            pending.extend(param.dependency_type for param in provider.parameters)
+        providers = self._providers
+        aliases = self._aliases
+        for provider in providers.values():
+            for param in provider.parameters:
+                key = param.dependency_type
+                if key not in providers and key not in aliases:
+                    pending.append(key)
         while pending:
             key = pending.popleft()
             if self.is_registered(key):
@@ -1230,74 +1280,84 @@ class Container:
         self, paths: ValidationPaths, errors: list[Diagnostic] | None
     ) -> None:
         """Link providers in dependency order, rejecting cycles along the way."""
-        resolved: set[Any] = set()
+        # A shallow copy avoids growing a visited set during traversal.
+        pending = self._providers.copy()
         path: dict[Any, int] = {}
+        for key in self._providers:
+            if key in pending:
+                self._link_provider(key, pending, path, paths, errors)
 
-        def visit(dependency_type: Any) -> Provider:
-            provider = self._providers[dependency_type]
-            if dependency_type in resolved:
-                return provider
-            if dependency_type in path:
-                cycle = list(path)[path[dependency_type] :]
-                cycle.append(dependency_type)
-                cycle_path = " -> ".join(str(self._providers[key]) for key in cycle)
-                report(
-                    errors,
-                    ValueError(
-                        f"Circular dependency detected: {cycle_path}. "
-                        f"Please restructure your dependencies to break the cycle."
-                    ),
-                    "CYCLIC_DEPENDENCY",
-                    "Break the circular dependency.",
-                    self._providers[cycle[-2]],
-                    path=tuple(provider_id(self._providers[key]) for key in cycle),
-                    requires=provider_id(provider),
-                )
-                return provider
-
-            path[dependency_type] = len(path)
-            parameters: list[ProviderParameter] = []
-            for param in provider.parameters:
-                canonical = self._resolve_alias(param.dependency_type)
-                if canonical not in self._providers:
-                    if param.has_default:
-                        parameters.append(param.bind(None, provider.scope))
-                        continue
-                    report(
-                        errors,
-                        LookupError(
-                            f"The provider `{provider}` depends on "
-                            f"`{param.name}` of type "
-                            f"`{type_repr(param.dependency_type)}`, which has not been "
-                            f"registered or set. To resolve this, ensure that "
-                            f"`{param.name}` is registered before calling build(), "
-                            f"or register it with `from_context=True` if it should be "
-                            f"provided via scoped context."
-                        ),
-                        "MISSING_DEPENDENCY",
-                        "Register the required dependency or supply it from context.",
-                        provider,
-                        parameter=param.name,
-                        requires=name_of(param.dependency_type),
-                        path=(
-                            *paths.to(dependency_type),
-                            name_of(param.dependency_type),
-                        ),
-                    )
-                    continue
-
-                dependency = visit(canonical)
-                parameters.append(param.bind(dependency, provider.scope))
-
-            del path[dependency_type]
-            resolved.add(dependency_type)
-            if parameters:
-                provider = provider.with_parameters(tuple(parameters))
-                self._providers[dependency_type] = provider
+    def _link_provider(
+        self,
+        dependency_type: Any,
+        pending: dict[Any, Provider],
+        path: dict[Any, int],
+        paths: ValidationPaths,
+        errors: list[Diagnostic] | None,
+    ) -> Provider:
+        provider = pending[dependency_type]
+        if dependency_type in path:
+            cycle = list(path)[path[dependency_type] :]
+            cycle.append(dependency_type)
+            cycle_path = " -> ".join(str(self._providers[key]) for key in cycle)
+            report(
+                errors,
+                ValueError(
+                    f"Circular dependency detected: {cycle_path}. "
+                    f"Please restructure your dependencies to break the cycle."
+                ),
+                "CYCLIC_DEPENDENCY",
+                "Break the circular dependency.",
+                self._providers[cycle[-2]],
+                path=tuple(provider_id(self._providers[key]) for key in cycle),
+                requires=provider_id(provider),
+            )
             return provider
 
-        for dependency_type in self._providers:
-            visit(dependency_type)
+        path[dependency_type] = len(path)
+        parameters: list[ProviderParameter] = []
+        for param in provider.parameters:
+            canonical = self._aliases.get(param.dependency_type, param.dependency_type)
+            dependency = self._providers.get(canonical)
+            if dependency is None:
+                if param.has_default:
+                    parameters.append(param.bind(None, provider.scope))
+                    continue
+                report(
+                    errors,
+                    LookupError(
+                        f"The provider `{provider}` depends on "
+                        f"`{param.name}` of type "
+                        f"`{type_repr(param.dependency_type)}`, which has not been "
+                        f"registered or set. To resolve this, ensure that "
+                        f"`{param.name}` is registered before calling build(), "
+                        f"or register it with `from_context=True` if it should be "
+                        f"provided via scoped context."
+                    ),
+                    "MISSING_DEPENDENCY",
+                    "Register the required dependency or supply it from context.",
+                    provider,
+                    parameter=param.name,
+                    requires=name_of(param.dependency_type),
+                    path=(
+                        *paths.to(dependency_type),
+                        name_of(param.dependency_type),
+                    ),
+                )
+                continue
+
+            if canonical in pending:
+                dependency = self._link_provider(
+                    canonical, pending, path, paths, errors
+                )
+            parameters.append(param.bind(dependency, provider.scope))
+
+        del path[dependency_type]
+        del pending[dependency_type]
+        if parameters:
+            provider = provider.with_parameters(tuple(parameters))
+            self._providers[dependency_type] = provider
+        return provider
 
     def _validate_scope_compatibility(
         self, paths: ValidationPaths, errors: list[Diagnostic] | None

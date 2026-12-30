@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="654" viewBox="0 0 940 654" role="img" aria-labelledby="title description">
+  <title id="title">AnyDI startup and async requests</title>
+  <desc id="description">Median time and peak memory for {{ versions[0] }} and {{ versions[1] }}. Each row uses the first version as its baseline. Smaller values are better.</desc>
+  <style>
+    text { font: 16px system-ui, sans-serif; fill: #22354c; font-variant-numeric: tabular-nums }
+    .heading { font-size: 24px; font-weight: 720; fill: #14283b }
+    .note { font-size: 14px; fill: #52657b }
+    .label { font-weight: 650 }
+    .lower { fill: #00765f }
+    .higher { fill: #a74b13 }
+  </style>
+  <rect width="940" height="654" rx="14" fill="#f8fafc"/>
+  <text class="heading" x="24" y="39">AnyDI startup and async requests</text>
+  <text class="note" text-anchor="end" x="916" y="37">CPython {{ python }} · {{ count }} runs per version</text>
+  <text x="24" y="70">Each row compares medians against {{ versions[0] }}. Shorter bars are better.</text>
+  <rect x="261" y="95" width="20" height="10" rx="2" fill="#7792c9"/>
+  <text x="290" y="106">{{ versions[0] }}</text>
+  <rect x="390" y="95" width="20" height="10" rx="2" fill="#00836c"/>
+  <text x="419" y="106">{{ versions[1] }}</text>
+  <g text-anchor="end">
+    <text class="label" x="640" y="106">{{ versions[0] }}</text>
+    <text class="label" x="784" y="106">{{ versions[1] }}</text>
+    <text class="label" x="916" y="106">Change</text>
+  </g>
+  {% for heading in [size ~ ' providers', 'Async resolution in a chain of ten objects'] %}
+  <rect x="12" y="{{ 124 + loop.index0 * 260 }}" width="916" height="36" rx="5" fill="#e7edf5"/>
+  <text class="label" x="24" y="{{ 148 + loop.index0 * 260 }}">{{ heading }}</text>
+  {% endfor %}
+  {% for row in rows %}
+  <g transform="translate(0 {{ 188 + loop.index0 * 55 + (40 if loop.index0 >= 4 else 0) }})">
+    <text x="24" y="5">{{ row.label }}</text>
+    <rect x="261" y="-13" width="{{ scale|round(2) }}" height="10" rx="2" fill="#7792c9"/>
+    <rect x="261" y="3" width="{{ (row.ratio * scale)|round(2) }}" height="10" rx="2" fill="#00836c"/>
+    <g text-anchor="end">
+      <text x="640" y="5">{{ row.times[0] }}</text>
+      <text x="784" y="5">{{ row.times[1] }}</text>
+      <text class="label {{ 'lower' if row.ratio <= 1 else 'higher' }}" x="916" y="5">{{ row.change }}</text>
+    </g>
+    <line x1="24" y1="27" x2="916" y2="27" stroke="#dce4ec"/>
+  </g>
+  {% endfor %}
+</svg>

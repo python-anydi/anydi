@@ -46,6 +46,8 @@ async def checkpoint() -> None:
 
 
 class AsyncRLock:
+    __slots__ = ("_asyncio", "_count", "_lock", "_owner")
+
     def __init__(self) -> None:
         self._lock: asyncio.Lock | anyio.Lock | None = None
         self._owner: asyncio.Task[Any] | anyio.TaskInfo | None = None
