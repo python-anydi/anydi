@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import contextlib
 import threading
+from _thread import RLock
 from collections.abc import Generator
 from contextvars import Token
 from functools import partial
@@ -11,7 +12,7 @@ from weakref import WeakKeyDictionary
 
 import anyio.to_thread
 
-from ._async_lock import AsyncRLock
+from ._async_lock import AsyncRLock, acquire_thread_lock
 from ._types import NOT_SET
 
 if TYPE_CHECKING:
@@ -61,6 +62,7 @@ class InstanceContext:
         "_closers",
         "_items",
         "_lock",
+        "_opening",
         "_overlays",
         "_stack",
     )
@@ -72,6 +74,7 @@ class InstanceContext:
         self._lock: threading.RLock | None = None
         self._async_lock: AsyncRLock | None = None
         self._closers: dict[Any, _CloseOnce] | None = None
+        self._opening: dict[Any, tuple[int, threading.Lock]] | None = None
 
     def for_override(self, binding: Any, key: Any) -> InstanceContext:
         """Keep cold dependent values local to their binding and original scope."""
@@ -229,10 +232,48 @@ class InstanceContext:
                 del owner[closer.key]
                 del owner._closers[closer.key]
 
+    async def begin_resource(self, key: Any) -> Any:
+        """Reserve a resource under the scope lock before yielding to its entry."""
+        lock = self.lock()
+        await acquire_thread_lock(lock)
+        try:
+            instance = self.get(key)
+            if instance is NOT_SET:
+                if self._opening is None:
+                    self._opening = {}
+                done = threading.Lock()
+                done.acquire()
+                self._opening[key] = (threading.get_ident(), done)
+            return instance
+        finally:
+            lock.release()
+
+    def end_resource(self, key: Any) -> None:
+        # A synchronous waiter can hold the scope lock. Signal it directly.
+        assert self._opening is not None
+        self._opening.pop(key)[1].release()
+
+    def wait_for_resource(self, key: Any) -> Any:
+        """Wait for async entry from another thread and recheck the cache."""
+        pending = self._opening.get(key) if self._opening else None
+        if pending is not None:
+            owner, done = pending
+            if owner == threading.get_ident():
+                raise RuntimeError(
+                    "This resource is opening on the current event loop. "
+                    "Use `await container.aresolve(...)` to wait for it."
+                )
+            with done:
+                pass
+        return self.get(key)
+
     def lock(self) -> threading.RLock:
         """Acquire the context lock."""
         if self._lock is None:
-            self._lock = threading.RLock()
+            lock = RLock()
+            # Another thread may have installed a lock during construction.
+            if self._lock is None:
+                self._lock = lock
         return self._lock
 
     def alock(self) -> AsyncRLock:

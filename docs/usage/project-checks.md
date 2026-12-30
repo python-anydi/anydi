@@ -1,6 +1,6 @@
 # Project checks and compatibility
 
-Use this guide with `AnyDI` 0.89.0. Match the documentation version to the
+Use this guide with `AnyDI` 0.89.1. Match the documentation version to the
 version in your lockfile. The [reference](../reference.md) lists the public
 imports and signatures. The versioned `llms.txt` links to Markdown guides.
 Use `llms-full.txt` to read them together.
@@ -43,6 +43,17 @@ Child tasks inherit [test overrides](testing.md#nested-overrides-and-parallel-te
 when you create them. Keep synchronous and asynchronous startup
 and shutdown paired. See [resource management](providers/resources.md) for
 cancellation and cleanup.
+
+### Concurrent resolution
+
+Since `0.89.1`, a worker thread calling `resolve()` and a task calling
+`aresolve()` share the first successful result of a synchronous provider in
+the same singleton or scoped context. If creation fails, another caller can
+retry. Use `create()` or `acreate()` when you need a fresh instance.
+
+Use `await container.aresolve(...)` on the event loop. If you call `resolve()`
+there while the same loop is opening a resource, it raises `RuntimeError`.
+Waiting synchronously would prevent the resource from finishing.
 
 These guarantees do not cover concurrent registry mutations, simultaneous
 startup and shutdown, sharing async resources across event loops, or
