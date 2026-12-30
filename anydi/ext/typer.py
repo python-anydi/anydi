@@ -11,6 +11,7 @@ except ImportError:  # pragma: no cover - CI installs it
 import asyncio
 import concurrent.futures
 import contextlib
+import contextvars
 import functools
 import inspect
 from collections.abc import Awaitable, Callable
@@ -27,24 +28,33 @@ __all__ = ["install"]
 try:
     import sniffio
 except ImportError:  # pragma: no cover
-    # Without sniffio only asyncio can be detected, as anyio itself does
-    def _in_async_context() -> bool:
-        """Check whether an event loop is already running in this thread."""
-        try:
-            asyncio.get_running_loop()
-        except RuntimeError:
-            return False
-        return True
+    sniffio = None
 
-else:
 
-    def _in_async_context() -> bool:
-        """Check whether an event loop is already running in this thread."""
+def _in_async_context() -> bool:
+    if sniffio is not None:
         try:
             sniffio.current_async_library()
         except sniffio.AsyncLibraryNotFoundError:
             return False
         return True
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        return False
+    return True
+
+
+def _run_async(callback: Callable[[], Awaitable[Any]]) -> Any:
+    if not _in_async_context():
+        return anyio.run(callback)
+
+    # Overrides follow the caller, but the worker starts its own event loop.
+    context = contextvars.copy_context()
+    if sniffio is not None:
+        context.run(sniffio.current_async_library_cvar.set, None)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=1) as executor:
+        return executor.submit(context.run, anyio.run, callback).result()
 
 
 def _wrap_async_callback_no_injection(callback: Callable[..., Any]) -> Any:
@@ -52,12 +62,7 @@ def _wrap_async_callback_no_injection(callback: Callable[..., Any]) -> Any:
 
     @functools.wraps(callback)
     def async_no_injection_wrapper(*args: Any, **kwargs: Any) -> Any:
-        if _in_async_context():
-            # We're in an async context, run anyio.run() in a separate thread
-            with concurrent.futures.ThreadPoolExecutor() as executor:
-                future = executor.submit(anyio.run, callback, *args, **kwargs)
-                return future.result()
-        return anyio.run(callback, *args, **kwargs)
+        return _run_async(functools.partial(callback, *args, **kwargs))
 
     return async_no_injection_wrapper
 
@@ -84,17 +89,12 @@ def _wrap_async_callback_with_injection(
                         await stack.enter_async_context(container)
                     else:
                         await stack.enter_async_context(
-                            container.ascoped_context(scope)
+                            container.ascoped_context(scope, isolated=True)
                         )
 
                 return await container.run(callback, *args, **kwargs)
 
-        if _in_async_context():
-            # We're in an async context, run anyio.run() in a separate thread
-            with concurrent.futures.ThreadPoolExecutor() as executor:
-                future = executor.submit(anyio.run, _run)
-                return future.result()
-        return anyio.run(_run)
+        return _run_async(_run)
 
     # Update the wrapper's signature to only show non-injected parameters to Typer
     async_wrapper.__signature__ = sig.replace(parameters=non_injected_params)  # type: ignore
@@ -152,7 +152,7 @@ def _process_callback(callback: Callable[..., Any], container: Container) -> Any
                 if scope == "singleton":
                     stack.enter_context(container)
                 else:
-                    stack.enter_context(container.scoped_context(scope))
+                    stack.enter_context(container.scoped_context(scope, isolated=True))
 
             return container.run(callback, *args, **kwargs)
 

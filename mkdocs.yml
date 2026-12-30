@@ -89,7 +89,9 @@ plugins:
         application boundary. For injection, annotate a parameter with
         `Provide[T]` and call the function with `container.run()`.
         Open `container.request_context()` or `container.arequest_context()`
-        for request-scoped dependencies. In tests, use `container.override()`
+        for request-scoped dependencies. The Starlette, FastAPI and FastStream
+        middleware open fresh scopes per connection or message. In tests, use
+        `container.override()`
         inside `with container.test_mode():`. Child tasks inherit the overrides
         active when you create them.
       sections:

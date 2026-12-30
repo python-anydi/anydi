@@ -1,3 +1,6 @@
+import asyncio
+from collections.abc import AsyncIterator
+
 import pytest
 from faststream.redis import RedisBroker, TestRedisBroker
 from pydantic import BaseModel
@@ -178,3 +181,87 @@ async def test_request_scoped_dependency_with_provide_annotation(
         await br.publish("payment-2002", channel="request.process.provide")
 
     assert _request_context_results == ["payment-2002:test-123"]
+
+
+async def test_concurrent_messages_inside_request() -> None:
+    broker = RedisBroker(middlewares=(RequestScopedMiddleware,))
+    services = Container()
+    seen: list[RequestContext] = []
+    closed: list[RequestContext] = []
+    both_started = asyncio.Barrier(2)
+
+    @services.provider(scope="request")
+    async def context() -> AsyncIterator[RequestContext]:
+        value = RequestContext("test")
+        try:
+            yield value
+        finally:
+            closed.append(value)
+
+    @broker.subscriber("nested")
+    async def handle(message: str, ctx: Provide[RequestContext]) -> None:
+        seen.append(ctx)
+        await both_started.wait()
+        assert await services.aresolve(RequestContext) is ctx
+
+    anydi.ext.faststream.install(broker, services)
+    async with TestRedisBroker(broker) as br, services.arequest_context():
+        parent = await services.aresolve(RequestContext)
+        await asyncio.wait_for(
+            asyncio.gather(
+                br.publish("first", channel="nested"),
+                br.publish("second", channel="nested"),
+            ),
+            timeout=5,
+        )
+        assert len(set(seen)) == 2
+        assert parent not in seen
+        assert set(closed) == set(seen)
+        assert await services.aresolve(RequestContext) is parent
+    assert closed[-1] is parent
+    assert len(closed) == 3
+
+
+@pytest.mark.parametrize("cancel", [True, False])
+async def test_failed_message_releases_its_resource(cancel: bool) -> None:
+    broker = RedisBroker(middlewares=(RequestScopedMiddleware,))
+    services = Container()
+    started = asyncio.Event()
+    closed: list[RequestContext] = []
+
+    @services.provider(scope="request")
+    async def context() -> AsyncIterator[RequestContext]:
+        value = RequestContext("test")
+        try:
+            yield value
+        finally:
+            await asyncio.sleep(0)
+            closed.append(value)
+
+    @broker.subscriber("fail")
+    async def handle(message: str, ctx: Provide[RequestContext]) -> None:
+        started.set()
+        if cancel:
+            await asyncio.Event().wait()
+        raise ValueError("handler failed")
+
+    anydi.ext.faststream.install(broker, services)
+    async with TestRedisBroker(broker) as br, services.arequest_context():
+        parent = await services.aresolve(RequestContext)
+        if cancel:
+            task = asyncio.create_task(br.publish("test", channel="fail"))
+            await asyncio.wait_for(started.wait(), timeout=5)
+            task.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await task
+        else:
+            with pytest.raises(ValueError, match="handler failed"):
+                await br.publish("test", channel="fail")
+            # TestRedisBroker also delivers the handler error to its waiter.
+            with pytest.raises(ValueError, match="handler failed"):
+                await handle.wait_call(timeout=5)
+        assert len(closed) == 1
+        assert parent not in closed
+        assert await services.aresolve(RequestContext) is parent
+    assert closed[-1] is parent
+    assert len(closed) == 2

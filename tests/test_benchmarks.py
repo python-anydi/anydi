@@ -553,3 +553,31 @@ def test_benchmark_check(benchmark: BenchmarkFixture, valid: bool) -> None:
         assert len(diagnostics) == 2
         assert all(error.code == "MISSING_DEPENDENCY" for error in diagnostics)
     assert not container.ready
+
+
+def test_benchmark_http_request_scope(benchmark: BenchmarkFixture) -> None:
+    from starlette.types import Message, Receive, Scope, Send
+
+    from anydi.ext.starlette.middleware import RequestScopedMiddleware
+
+    container = Container()
+    for cls in GRAPH:
+        container.register(cls, scope="request")
+    container.build()
+
+    async def app(scope: Scope, receive: Receive, send: Send) -> None:
+        await container.aresolve(Application)
+
+    async def receive() -> Message:
+        raise AssertionError("Unexpected read")
+
+    async def send(message: Message) -> None:
+        raise AssertionError("Unexpected write")
+
+    middleware = RequestScopedMiddleware(app, container)
+
+    async def run_batch() -> None:
+        for _ in range(100):
+            await middleware({"type": "http"}, receive, send)
+
+    benchmark(anyio.run, run_batch)

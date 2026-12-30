@@ -4,6 +4,7 @@ import importlib.util
 import inspect
 import logging
 from collections.abc import Generator
+from contextlib import ExitStack
 from typing import TYPE_CHECKING, Annotated, Any, cast, get_args, get_origin
 
 import pytest
@@ -73,10 +74,13 @@ def pytest_unconfigure(config: pytest.Config) -> None:
     for container in config.stash.get(_ACTIVATED, []):
         container.disable_test_mode()
     if _REPLACED_GLOBAL in config.stash:
-        reset_global_container()
-        previous = config.stash[_REPLACED_GLOBAL]
-        if previous is not None:
-            set_global_container(previous)
+        _restore_global(config.stash[_REPLACED_GLOBAL])
+
+
+def _restore_global(previous: Container | None) -> None:
+    reset_global_container()
+    if previous is not None:
+        set_global_container(previous)
 
 
 class _AnydiPlugin:
@@ -97,20 +101,28 @@ class _AnydiPlugin:
         self, fixturedef: pytest.FixtureDef[Any], request: SubRequest
     ) -> Generator[None]:
         """Enable test mode on a container provided by a `container` fixture."""
+        if fixturedef.argname != "container":
+            yield
+            return
+        # Register first so the fixture's own teardown still sees its container.
+        cleanup = ExitStack()
+        request.addfinalizer(cleanup.close)
         yield
-        if fixturedef.argname != "container" or fixturedef.cached_result is None:
+        if fixturedef.cached_result is None:
             return
         container = fixturedef.cached_result[0]
         if not isinstance(container, Container):
             return
         if container is request.config.stash.get(CONTAINER, None):
             return
-        container.enable_test_mode()
-        # Let global references resolve against the container under test,
-        # without introducing a global container the application never used
-        if uses_global_container():
+        if not container._test_mode:
+            container.enable_test_mode()
+            cleanup.callback(container.disable_test_mode)
+        previous = get_global_container_or_none()
+        if uses_global_container() and previous is not container:
             reset_global_container()
             set_global_container(container)
+            cleanup.callback(_restore_global, previous)
 
     @pytest.fixture(scope="session")
     def container(self, request: pytest.FixtureRequest) -> Container:

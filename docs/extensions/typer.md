@@ -253,7 +253,14 @@ python app.py user delete 123
 
 ## Automatic scope context management
 
-The Typer extension manages scope contexts for commands automatically. When you use dependencies with different scopes (singleton, request, or custom), the contexts are started and cleaned up automatically.
+For each injected command or callback, the `Typer` extension opens the
+scopes its dependencies and resources need. Request and custom scopes start
+fresh even when you invoke the command from an active scope. The extension
+exits those scopes when the callback finishes or raises.
+
+If you invoke an async command from a running event loop, the extension
+starts a separate event loop in a worker thread. The worker inherits active
+test overrides. Avoid passing resources tied to the caller's event loop.
 
 ```python
 from typing import Annotated

@@ -51,7 +51,7 @@ class RequestScopedMiddleware(BaseMiddleware):
     async def consume_scope(
         self, call_next: AsyncFuncAny, msg: StreamMessage[AnyMsg]
     ) -> Any:
-        async with self.container.arequest_context():
+        async with self.container.ascoped_context("request", isolated=True):
             return await call_next(msg)
 
 

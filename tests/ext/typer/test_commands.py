@@ -580,3 +580,44 @@ def test_sync_command_with_injection_standalone() -> None:
     result = runner.invoke(app, [])
     assert result.exit_code == 0
     assert "Message: Sync command test" in result.stdout
+
+
+async def test_override_in_running_loop(
+    app: typer.Typer, runner: CliRunner, container: Container
+) -> None:
+    with container.test_mode(), container.override(str, instance="Hola"):
+        result = runner.invoke(app, ["async-hello"])
+        assert result.exit_code == 0, result.exception
+        assert "Hola, async stranger!" in result.stdout
+    assert "Hello, async stranger!" in runner.invoke(app, ["async-hello"]).stdout
+
+
+def test_async_command_options_without_injection(runner: CliRunner) -> None:
+    app = typer.Typer()
+
+    @app.command()
+    async def hello(name: str = "world") -> None:
+        typer.echo(name)
+
+    anydi.ext.typer.install(app, Container())
+    result = runner.invoke(app, ["--name", "Ada"])
+    assert result.exit_code == 0, result.exception
+    assert result.stdout.strip() == "Ada"
+
+
+def test_command_inside_existing_request(runner: CliRunner) -> None:
+    container = Container()
+    app = typer.Typer()
+    seen: list[object] = []
+    container.register(object, lambda: object(), scope="request")
+
+    @app.command()
+    def show(obj: Provide[object]) -> None:
+        seen.append(obj)
+
+    anydi.ext.typer.install(app, container)
+    with container.request_context():
+        parent = container.resolve(object)
+        assert runner.invoke(app, []).exit_code == 0
+        assert seen[0] is not parent
+        assert container.resolve(object) is parent
