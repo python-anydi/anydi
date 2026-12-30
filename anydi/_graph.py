@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import json
+from collections import defaultdict
 from typing import TYPE_CHECKING, Any, Literal
 
 from typing_extensions import type_repr
 
-from ._provider import Provider
+from ._diagnostics import Diagnostic, location, name_of, provider_id
+from ._provider import Provider, ProviderKind
 
 if TYPE_CHECKING:
     from ._container import Container
@@ -21,10 +23,10 @@ class Graph:
 
     def _get_aliases_for(self, dependency_type: Any) -> list[str]:
         """Get list of alias names that point to a dependency type."""
-        return [
+        return sorted(
             type_repr(alias).rsplit(".", 1)[-1]
             for alias in self._container.get_aliases_for(dependency_type)
-        ]
+        )
 
     def draw(
         self,
@@ -225,3 +227,123 @@ class Graph:
         if from_context:
             return f"{scope}/context"
         return scope
+
+
+class GraphIndex:
+    """Index the existing container graph in both directions for CLI queries."""
+
+    def __init__(self, container: Container) -> None:
+        self.container = container
+        self.names: dict[str, list[Any]] = defaultdict(list)
+        self.forward: dict[Any, set[Any]] = defaultdict(set)
+        self.reverse: dict[Any, set[Any]] = defaultdict(set)
+        self.ids = {key: provider_id(p) for key, p in container.providers.items()}
+        self.aliases = {alias: name_of(alias) for alias in container.aliases}
+        for key, name in (self.ids | self.aliases).items():
+            self.names[name].append(key)
+        # Repeated local classes and opaque Annotated metadata may share a
+        # qualified name. Retain the ambiguous lookup and expose distinct IDs.
+        for name, keys in list(self.names.items()):
+            if len(keys) > 1:
+                for number, key in enumerate(keys, 1):
+                    identifier = f"{name}#{number}"
+                    mapping = self.aliases if key in self.aliases else self.ids
+                    mapping[key] = identifier
+                    self.names[identifier] = [key]
+        for key, provider in container.providers.items():
+            for param in provider.parameters:
+                child = container._resolve_alias(param.dependency_type)
+                if child in self.ids:
+                    self.forward[key].add(child)
+                    self.reverse[child].add(key)
+
+    def select(self, name: str) -> Any:
+        matches = self.names.get(name) or [
+            key
+            for full, keys in self.names.items()
+            if full.rsplit(".", 1)[-1] == name
+            for key in keys
+        ]
+        if len(matches) == 1:
+            return matches[0]
+        if not matches:
+            diagnostic = Diagnostic(
+                "UNKNOWN_PROVIDER", "No provider matches this name."
+            )
+        else:
+            candidates = sorted(
+                self.aliases[key] if key in self.aliases else self.ids[key]
+                for key in matches
+            )
+            diagnostic = Diagnostic(
+                "AMBIGUOUS_PROVIDER",
+                "Use a qualified name. Matches include " + ", ".join(candidates),
+            )
+        error = LookupError(diagnostic.message)
+        error.__dict__["diagnostic"] = diagnostic
+        raise error
+
+    def _walk(self, roots: list[Any], *, reverse: bool = False) -> set[Any]:
+        edges = self.reverse if reverse else self.forward
+        visited = set(roots)
+        pending = list(roots)
+        while pending:
+            for child in edges[pending.pop()]:
+                if child not in visited:
+                    visited.add(child)
+                    pending.append(child)
+        return visited
+
+    def related(self, key: Any, *, reverse: bool) -> dict[str, Any]:
+        direct = (self.reverse if reverse else self.forward)[key]
+        indirect = self._walk([key], reverse=reverse) - direct - {key}
+        return {
+            "direct": sorted(self.ids[t] for t in direct),
+            "transitive": sorted(self.ids[t] for t in indirect),
+        }
+
+    def unreachable(self, roots: list[Any]) -> list[str]:
+        reachable = self._walk(roots)
+        return sorted(
+            self.ids[k]
+            for k in self.ids
+            if k not in reachable and k is not type(self.container)
+        )
+
+    def describe(self, key: Any) -> dict[str, Any]:
+        provider = self.container.providers[key]
+        factory = None if provider.from_context else provider.factory
+        file, line = location(factory)
+        aliases = self.container.get_aliases_for(key)
+        return {
+            "id": self.ids[key],
+            "scope": provider.scope,
+            "factory": name_of(factory) if factory is not None else None,
+            "kind": "context"
+            if factory is None
+            else ProviderKind.from_call(factory).name.lower(),
+            "file": file,
+            "line": line,
+            "from_context": provider.from_context,
+            "is_resource": provider.is_resource,
+            "is_async": provider.is_async,
+            "registration_override": provider.is_override,
+            "instance_override": key in self.container._resolver._overrides,
+            "aliases": sorted(self.aliases[alias] for alias in aliases),
+            "parameters": [
+                {
+                    "name": p.name,
+                    "type": self.ids[p.provider.dependency_type],
+                    "alias": self.aliases.get(p.dependency_type),
+                }
+                for p in provider.parameters
+                if p.provider is not None
+            ],
+        }
+
+    def snapshot(self) -> list[dict[str, Any]]:
+        return [
+            self.describe(key)
+            for key in sorted(self.ids, key=self.ids.__getitem__)
+            if key is not type(self.container)
+        ]
