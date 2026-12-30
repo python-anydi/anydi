@@ -67,11 +67,12 @@ class InstanceContext:
         "_stack",
     )
 
-    def __init__(self) -> None:
+    def __init__(self, lock: threading.RLock | None = None) -> None:
         self._items: dict[Any, Any] = {}
         self._overlays: WeakKeyDictionary[Any, InstanceContext] | None = None
         self._stack: list[_CloseOnce] | None = None
-        self._lock: threading.RLock | None = None
+        # Publish one lock with the context, before any thread can resolve.
+        self._lock = RLock() if lock is None else lock
         self._async_lock: AsyncRLock | None = None
         self._closers: dict[Any, _CloseOnce] | None = None
         self._opening: dict[Any, tuple[int, threading.Lock]] | None = None
@@ -268,12 +269,7 @@ class InstanceContext:
         return self.get(key)
 
     def lock(self) -> threading.RLock:
-        """Acquire the context lock."""
-        if self._lock is None:
-            lock = RLock()
-            # Another thread may have installed a lock during construction.
-            if self._lock is None:
-                self._lock = lock
+        """Return the lock shared by resolutions in this context."""
         return self._lock
 
     def alock(self) -> AsyncRLock:
@@ -289,11 +285,8 @@ class _OverrideContext(InstanceContext):
     __slots__ = ("parent",)
 
     def __init__(self, parent: InstanceContext) -> None:
-        super().__init__()
+        super().__init__(parent.lock())
         self.parent = parent
-
-    def lock(self) -> threading.RLock:
-        return self.parent.lock()
 
     def alock(self) -> AsyncRLock:
         return self.parent.alock()
@@ -445,6 +438,8 @@ class ScopedContext:
         self._token = None
         self._context = None
         try:
+            if not context._stack:
+                return False
             return context.__exit__(exc_type, exc_val, exc_tb)
         finally:
             self._var.reset(token)

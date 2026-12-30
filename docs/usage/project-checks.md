@@ -68,9 +68,21 @@ Use `await container.aresolve(...)` on the event loop. If you call `resolve()`
 there while the same loop is opening a resource, it raises `RuntimeError`.
 Waiting synchronously would prevent the resource from finishing.
 
-These guarantees do not cover concurrent registry mutations, simultaneous
-startup and shutdown, sharing async resources across event loops, or
-free-threaded Python.
+### Free-threaded Python
+
+On free-threaded CPython 3.14, two threads could each create an instance
+on the first call to `resolve()` in the same scope. Since `0.94.0`, each
+context owns its lock before a worker can use it. Threads that resolve
+the same synchronous singleton or share a request or custom scope get
+the same cached instance. The service itself must be safe to share.
+
+CI checks that the GIL stays disabled through the test suite on CPython
+3.14. For a thread pool, [choose the context for each job](testing.md#thread-pools)
+to control which scopes and overrides the worker sees.
+
+Finish registration before sharing a container. Concurrent registry changes,
+simultaneous startup and shutdown, and sharing async resources across event
+loops remain outside these guarantees.
 
 ## Compatibility
 

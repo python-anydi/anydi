@@ -79,6 +79,25 @@ uv run --locked --group benchmarks python -m benchmarks.scaling --overhead --ren
 uv run --locked --group benchmarks python -m benchmarks.scaling --render docs/assets/scaling.json
 ```
 
+## Concurrent singleton resolution
+
+Run the same workload on both Python builds from the repository root.
+
+```sh
+uv run --locked --python 3.14 python -m benchmarks.concurrency --rounds 10000
+uv run --locked --python 3.14t python -m benchmarks.concurrency --rounds 10000
+```
+
+Check `gil_enabled` in the JSON output. Six threads race to resolve the
+same singleton in each prebuilt container. An extra factory call or a
+difference in object identity fails the run. A clean run cannot rule out
+every possible schedule.
+
+The final measurement counts cached reads per second across all workers
+using the last container. It excludes registration, first resolution and
+thread creation. Vary `--threads` and repeat the run to assess throughput.
+CI checks correctness only.
+
 ## AnyDI startup and requests
 
 Run `make benchmark-runtime` to measure the current checkout. To compare it

@@ -69,6 +69,35 @@ jobs:
         uses: codecov/codecov-action@v3
         if: matrix.python == '3.11'
 
+  free-threaded:
+    name: Run tests on CPython 3.14 without the GIL
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Install free-threaded Python and dependencies
+        run: uv sync --locked --python 3.14t --all-extras --dev
+      - name: Check that the GIL stays disabled through the test run
+        run: |
+          .venv/bin/python - <<'PY'
+          import sys
+          import pytest
+
+          if sys._is_gil_enabled():
+              raise SystemExit("Expected a free-threaded interpreter with the GIL disabled")
+          status = pytest.main(["tests"])
+          if sys._is_gil_enabled():
+              raise SystemExit("An import enabled the GIL during the tests")
+          sys.exit(status)
+          PY
+          .venv/bin/python -m pytest tests/ext/test_pytest_plugin.py -p anydi -p pytester
+      - name: Race first singleton resolutions across threads
+        run: .venv/bin/python -m benchmarks.concurrency
+
   dependencies:
     name: Run unit tests on the ${{ matrix.name }} dependencies (pytest ${{ matrix.pytest }})
     runs-on: ubuntu-latest

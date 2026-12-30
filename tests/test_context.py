@@ -7,6 +7,13 @@ from anydi._context import InstanceContext, SingletonContext
 
 
 class TestInstanceContext:
+    def test_context_owns_its_lock_before_first_use(self) -> None:
+        # A first caller must never publish a different lock from its peers.
+        context = InstanceContext()
+        original = context._lock
+        assert context.lock() is original
+        assert SingletonContext().lock() is not original
+
     def test_singleton_slot_lifetime(self) -> None:
         context = SingletonContext()
         slot = context.slot(str)
