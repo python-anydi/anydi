@@ -128,8 +128,8 @@ class Container:
         # Bumped whenever instances cached by lazy references must be re-resolved
         self._epoch = 0
 
-        # Dependency types referenced by `ref()`, re-validated on build()
-        self._pending_refs: list[Any] = []
+        # Revalidate each ref key once at build time, in declaration order.
+        self._pending_refs: dict[Any, None] = {}
 
         # Test mode (enables override support for all resolutions)
         self._test_mode_enabled = False
@@ -988,8 +988,7 @@ class Container:
 
     def ref(self, dependency_type: TypeForm[T], /, *, cache: bool = True) -> T:
         """Create a lazy reference resolved on first attribute access."""
-        if dependency_type not in self._pending_refs:
-            self._pending_refs.append(dependency_type)
+        self._pending_refs[dependency_type] = None
         self._validate_ref(dependency_type)
         return cast(T, Ref(self, dependency_type, cache=cache))
 

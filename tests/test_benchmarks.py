@@ -201,11 +201,19 @@ def test_benchmark_singleton_scope(
     assert result == "hello world"
 
 
-def test_benchmark_singleton_cache_hit(
+def test_benchmark_singleton_cache_hit_batch(
     benchmark: BenchmarkFixture, container_singleton: Container
 ) -> None:
     instance = container_singleton.resolve(Application)
-    assert benchmark(container_singleton.resolve, Application) is instance
+    resolve = container_singleton.resolve
+
+    def resolve_batch() -> Application:
+        result = instance
+        for _ in range(1000):
+            result = resolve(Application)
+        return result
+
+    assert benchmark(resolve_batch) is instance
 
 
 def test_benchmark_singleton_cache_hit_async(

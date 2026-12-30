@@ -151,3 +151,49 @@ CI runs a small correctness check with `pytest benchmarks/runtime.py`.
 CodSpeed measures first resolution, build and both successful and failing
 checks in `tests/test_benchmarks.py`. The build and first resolution
 benchmarks create a fresh container outside each timed operation.
+
+## Overlapping requests and memory
+
+Run `make benchmark-load > .benchmarks/load.json` after creating the
+`.benchmarks` directory. For a shorter run without memory tracing, use
+
+```sh
+uv run --locked --group benchmarks python -m benchmarks.load --workers 1 10 --requests 500 --memory 0
+```
+
+Each worker sends its next request as soon as it checks the last response.
+The request count applies to each concurrency level, split across the workers.
+The runner warms up each level, then times each `HTTPX` call and reports
+nearest-rank percentiles. Throughput includes response checks. The route
+yields once and checks that the lazy reference and the injected object
+give it the same bound method. The run fails if fewer requests overlap than
+the number of workers.
+
+The memory pass uses up to 100 workers. It tracks application objects with
+weak references and checks them after each collection. The byte counts
+include the client, the server and the measurements themselves. Run with
+assertions enabled so the identity and lifetime checks execute.
+
+## References and resolver cache
+
+To compare the current checkout with a local tag, run
+
+```sh
+make benchmark-pressure VERSIONS="0.96.0 checkout"
+```
+
+The JSON contains seven samples per version. The runner alternates the
+order and starts a fresh process for each sample. It times creation of
+one `Container.ref()` per registered class, excluding registration, build
+and first access. The first size includes the first reference in the process.
+
+The cache measurement starts with an empty resolver code cache for each
+scenario. It resolves the same classes in the same order in two fresh
+containers. Each class takes a single keyword-only dependency on `Config`.
+One scenario reuses the argument name. The other gives every class a
+different argument name. Each pass counts hits and misses separately.
+
+CI checks both runners with small inputs. CodSpeed times 1,000 warm
+singleton lookups per synchronous sample to reduce harness overhead. The
+batch has its own baseline. The single-call scope benchmark still invokes
+`Application.start()`.

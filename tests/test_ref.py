@@ -1,3 +1,4 @@
+import asyncio
 from collections.abc import AsyncIterator, Iterator
 from typing import Annotated, Any
 from unittest import mock
@@ -33,6 +34,19 @@ def container() -> Container:
 
 
 class TestRefLaziness:
+    def test_build_validates_each_ref_once_in_order(self, container: Container) -> None:
+        container.ref(Database)
+        container.ref(str)
+        container.ref(Database, cache=False)
+        container.register(Database, lambda: Database(), scope="singleton")
+        container.register(str, lambda: "value", scope="singleton")
+
+        with mock.patch.object(
+            container, "_validate_ref", wraps=container._validate_ref
+        ) as validate:
+            container.build()
+        assert validate.call_args_list == [mock.call(Database), mock.call(str)]
+
     def test_ref_does_not_resolve_until_accessed(self, container: Container) -> None:
         calls: list[int] = []
 
@@ -326,6 +340,22 @@ class TestRefCaching:
 
         with container.request_context():
             assert db.dsn == "postgres://1"
+
+    async def test_ref_in_overlapping_requests(self, container: Container) -> None:
+        container.register(Database, lambda: Database(), scope="request")
+        db = container.ref(Database)
+
+        async def use(label: str) -> None:
+            async with container.arequest_context():
+                instance = container.resolve(Database)
+                instance.dsn = label
+                assert db.dsn == label
+                await asyncio.sleep(0)
+                assert db.dsn == label
+
+        await asyncio.gather(use("first"), use("second"))
+        with pytest.raises(LookupError):
+            _ = db.dsn
 
     def test_ref_request_scoped_outside_context(self, container: Container) -> None:
         @container.provider(scope="request")

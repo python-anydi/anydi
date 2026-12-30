@@ -32,7 +32,7 @@ T = TypeVar("T", bound=Any)
 _container: Container | None = None
 # Bumped whenever the global container changes, so references rebind
 _epoch = 0
-_dependency_types: list[Any] = []
+_dependency_types: dict[Any, None] = {}
 _lock = threading.Lock()
 
 
@@ -63,9 +63,7 @@ def set_global_container(container: Container) -> None:
         _epoch += 1
 
         # Let build() report a reference the container cannot resolve
-        for dependency_type in _dependency_types:
-            if dependency_type not in container._pending_refs:
-                container._pending_refs.append(dependency_type)
+        container._pending_refs.update(_dependency_types)
 
 
 def get_global_container() -> Container:
@@ -108,8 +106,7 @@ class GlobalRef(Ref):
         # imported in any order relative to the container
         super().__init__(None, dependency_type, cache=cache)
         self._self_global_epoch = -1
-        if dependency_type not in _dependency_types:
-            _dependency_types.append(dependency_type)
+        _dependency_types[dependency_type] = None
 
     def _bind(self) -> None:
         """Attach the reference to the global container and validate it."""
