@@ -189,45 +189,6 @@ def container_request():  # noqa: C901
     return container
 
 
-def test_benchmark_first_resolution(benchmark: BenchmarkFixture) -> None:
-    def setup():
-        container = Container()
-        for cls in GRAPH:
-            container.register(cls)
-        container.build()
-        return (container, Application), {}
-
-    app = benchmark.pedantic(Container.resolve, setup=setup)
-    assert app.start() == "hello world"
-
-
-def test_benchmark_build(benchmark: BenchmarkFixture) -> None:
-    graph = provider_tree(1_000)
-
-    def setup():
-        container = Container()
-        for cls in graph:
-            container.register(cls)
-        return (container,), {}
-
-    benchmark.pedantic(Container.build, setup=setup)
-
-
-@pytest.mark.parametrize("valid", [True, False], ids=["valid", "missing"])
-def test_benchmark_check(benchmark: BenchmarkFixture, valid: bool) -> None:
-    graph = provider_tree(1_000)
-    container = Container()
-    for cls in graph if valid else graph[1:]:
-        container.register(cls)
-    diagnostics = benchmark(container.check)
-    if valid:
-        assert diagnostics == ()
-    else:
-        assert len(diagnostics) == 2
-        assert all(error.code == "MISSING_DEPENDENCY" for error in diagnostics)
-    assert not container.ready
-
-
 def test_benchmark_singleton_scope(
     benchmark: BenchmarkFixture, container_singleton: Container
 ) -> None:
@@ -553,3 +514,42 @@ def test_benchmark_inject_request_async(
 
     result = benchmark(lambda: anyio.run(run_in_context))
     assert result == "hello world"
+
+
+def test_benchmark_first_resolution(benchmark: BenchmarkFixture) -> None:
+    def setup():
+        container = Container()
+        for cls in GRAPH:
+            container.register(cls)
+        container.build()
+        return (container, Application), {}
+
+    app = benchmark.pedantic(Container.resolve, setup=setup)
+    assert app.start() == "hello world"
+
+
+def test_benchmark_build(benchmark: BenchmarkFixture) -> None:
+    graph = provider_tree(1_000)
+
+    def setup():
+        container = Container()
+        for cls in graph:
+            container.register(cls)
+        return (container,), {}
+
+    benchmark.pedantic(Container.build, setup=setup)
+
+
+@pytest.mark.parametrize("valid", [True, False], ids=["valid", "missing"])
+def test_benchmark_check(benchmark: BenchmarkFixture, valid: bool) -> None:
+    graph = provider_tree(1_000)
+    container = Container()
+    for cls in graph if valid else graph[1:]:
+        container.register(cls)
+    diagnostics = benchmark(container.check)
+    if valid:
+        assert diagnostics == ()
+    else:
+        assert len(diagnostics) == 2
+        assert all(error.code == "MISSING_DEPENDENCY" for error in diagnostics)
+    assert not container.ready
