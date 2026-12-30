@@ -13,7 +13,6 @@ import warnings
 from collections import defaultdict, deque
 from collections.abc import Callable, Generator, Iterable, Sequence
 from contextvars import ContextVar
-from dataclasses import replace
 from typing import (
     Any,
     Literal,
@@ -774,25 +773,8 @@ class Container:
                         f"provided via scoped context."
                     ) from None
 
-            # If the dependency is a from_context provider, mark it appropriately
             if dep_provider.from_context:
-                # shared_scope should only be True when scopes match,
-                # so that cross-scope from_context deps fall back to their
-                # own scope's ContextVar instead of receiving the wrong context.
-                shared_scope = (
-                    dep_provider.scope == provider.scope
-                    and provider.scope != "transient"
-                )
-                resolved_params.append(
-                    ProviderParameter(
-                        name=param.name,
-                        dependency_type=dependency_type,
-                        default=param.default,
-                        has_default=param.has_default,
-                        provider=dep_provider,
-                        shared_scope=shared_scope,
-                    )
-                )
+                resolved_params.append(param.bind(dep_provider, provider.scope))
                 continue
 
             # Ensure dependency is also resolved
@@ -812,25 +794,9 @@ class Container:
                     f"registered with matching scopes."
                 )
 
-            # Calculate shared_scope
-            shared_scope = (
-                dep_provider.scope == provider.scope and provider.scope != "transient"
-            )
+            resolved_params.append(param.bind(dep_provider, provider.scope))
 
-            # Create resolved parameter (use unwrapped annotation)
-            resolved_params.append(
-                ProviderParameter(
-                    name=param.name,
-                    dependency_type=dependency_type,
-                    default=param.default,
-                    has_default=param.has_default,
-                    provider=dep_provider,
-                    shared_scope=shared_scope,
-                )
-            )
-
-        # Replace provider with resolved version
-        resolved_provider = replace(provider, parameters=tuple(resolved_params))
+        resolved_provider = provider.with_parameters(tuple(resolved_params))
         self._providers[provider.dependency_type] = resolved_provider
 
         return resolved_provider
@@ -1295,9 +1261,7 @@ class Container:
                 canonical = self._resolve_alias(param.dependency_type)
                 if canonical not in self._providers:
                     if param.has_default:
-                        parameters.append(
-                            replace(param, provider=None, shared_scope=False)
-                        )
+                        parameters.append(param.bind(None, provider.scope))
                         continue
                     report(
                         errors,
@@ -1323,21 +1287,12 @@ class Container:
                     continue
 
                 dependency = visit(canonical)
-                parameters.append(
-                    replace(
-                        param,
-                        provider=dependency,
-                        shared_scope=(
-                            dependency.scope == provider.scope
-                            and provider.scope != "transient"
-                        ),
-                    )
-                )
+                parameters.append(param.bind(dependency, provider.scope))
 
             del path[dependency_type]
             resolved.add(dependency_type)
             if parameters:
-                provider = replace(provider, parameters=tuple(parameters))
+                provider = provider.with_parameters(tuple(parameters))
                 self._providers[dependency_type] = provider
             return provider
 

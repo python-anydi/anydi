@@ -44,6 +44,24 @@ class ProviderParameter:
     provider: Provider | None = None
     shared_scope: bool = False
 
+    def bind(self, dependency: Provider | None, scope: Scope) -> ProviderParameter:
+        """Link a parameter without modifying the registered definition."""
+        shared = (
+            dependency is not None
+            and dependency.scope == scope
+            and scope != "transient"
+        )
+        if self.provider is dependency and self.shared_scope == shared:
+            return self
+        return ProviderParameter(
+            dependency_type=self.dependency_type,
+            name=self.name,
+            default=self.default,
+            has_default=self.has_default,
+            provider=dependency,
+            shared_scope=shared,
+        )
+
 
 @dataclass(frozen=True, slots=True)
 class Provider:
@@ -59,6 +77,24 @@ class Provider:
     is_async: bool
     is_resource: bool
     is_override: bool = False
+
+    def with_parameters(self, parameters: tuple[ProviderParameter, ...]) -> Provider:
+        # Linking runs for every provider in build() and check(). Copy fields
+        # directly to avoid dataclasses.replace inspecting each one at runtime.
+        return Provider(
+            dependency_type=self.dependency_type,
+            factory=self.factory,
+            scope=self.scope,
+            from_context=self.from_context,
+            parameters=parameters,
+            is_class=self.is_class,
+            is_coroutine=self.is_coroutine,
+            is_generator=self.is_generator,
+            is_async_generator=self.is_async_generator,
+            is_async=self.is_async,
+            is_resource=self.is_resource,
+            is_override=self.is_override,
+        )
 
     def __repr__(self) -> str:
         dep_repr = type_repr(self.dependency_type)
