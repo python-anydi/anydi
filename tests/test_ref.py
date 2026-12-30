@@ -1,5 +1,8 @@
 import asyncio
+import gc
+import weakref
 from collections.abc import AsyncIterator, Iterator
+from contextvars import copy_context
 from typing import Annotated, Any
 from unittest import mock
 
@@ -536,3 +539,123 @@ class TestRefUsage:
     def test_ref_is_built_on_the_pure_python_proxy(self) -> None:
         # The C proxy ignores the `__wrapped__` property that makes a reference lazy
         assert Ref.__bases__[0] is not wrapt.ObjectProxy
+
+
+@pytest.mark.parametrize("scope", ["request", "job"])
+@pytest.mark.parametrize("async_exit", [False, True])
+async def test_child_cannot_reopen_expired_scope(scope: str, async_exit: bool) -> None:
+    container = Container()
+    container.register_scope("job")
+    opened: list[Database] = []
+
+    @container.provider(scope=scope)
+    def database() -> Iterator[Database]:
+        db = Database()
+        opened.append(db)
+        try:
+            yield db
+        finally:
+            db.closed = True
+
+    ref = container.ref(Database)
+    ready = asyncio.Event()
+    resume = asyncio.Event()
+
+    async def child() -> None:
+        assert ref.queries is opened[0].queries
+        assert await container.aresolve(Database) is opened[0]
+        ready.set()
+        await resume.wait()
+        with pytest.raises(LookupError, match="closed"):
+            _ = ref.queries
+        with pytest.raises(LookupError, match="closed"):
+            await container.aresolve(Database)
+        with pytest.raises(LookupError, match="closed"):
+            container.create(Database)
+        with pytest.raises(LookupError, match="closed"):
+            await container.acreate(Database)
+        assert len(opened) == 1
+        async with container.ascoped_context(scope):
+            assert not ref.closed
+            assert ref.queries is opened[1].queries
+
+    async def start() -> asyncio.Task[None]:
+        assert not ref.closed
+        task = asyncio.create_task(child())
+        await asyncio.wait_for(ready.wait(), timeout=5)
+        return task
+
+    if async_exit:
+        async with container.ascoped_context(scope):
+            task = await start()
+    else:
+        with container.scoped_context(scope):
+            task = await start()
+    assert opened[0].closed
+    resume.set()
+    await task
+    assert len(opened) == 2
+    assert opened[1].closed
+
+
+@pytest.mark.parametrize("test_mode", [False, True])
+async def test_failed_cleanup_invalidates_inherited_values(test_mode: bool) -> None:
+    container = Container()
+    if test_mode:
+        container.enable_test_mode()
+    container.register(Database, scope="request", from_context=True)
+    ref = container.ref(Database)
+
+    @container.provider(scope="request")
+    async def resource() -> AsyncIterator[str]:
+        try:
+            yield "active"
+        finally:
+            raise RuntimeError("cleanup failed")
+
+    async def child() -> None:
+        with pytest.raises(LookupError, match="closed"):
+            _ = ref.dsn
+        with pytest.raises(LookupError, match="closed"):
+            await container.aresolve(Database)
+
+    request = container.arequest_context()
+    ctx = await request.__aenter__()
+    ctx.set(Database, Database())
+    assert ref.dsn == "postgres://localhost"
+    await container.aresolve(str)
+    inherited = copy_context()
+    with pytest.raises(RuntimeError, match="cleanup failed"):
+        await request.__aexit__(None, None, None)
+    await asyncio.create_task(child(), context=inherited)
+
+
+async def test_cancelled_request_releases_values_held_by_an_inherited_context() -> None:
+    container = Container()
+    container.register(Database, lambda: Database(), scope="request")
+    ref = container.ref(Database)
+    inherited = asyncio.Event()
+    resume = asyncio.Event()
+
+    async def child() -> None:
+        db = weakref.ref(container.resolve(Database))
+        assert ref.dsn == "postgres://localhost"
+        inherited.set()
+        await resume.wait()
+        gc.collect()
+        assert db() is None
+        with pytest.raises(LookupError, match="closed"):
+            _ = ref.dsn
+
+    async def request() -> None:
+        async with container.arequest_context():
+            tasks.create_task(child())
+            await asyncio.Event().wait()
+
+    async with asyncio.TaskGroup() as tasks:
+        parent = tasks.create_task(request())
+        await asyncio.wait_for(inherited.wait(), timeout=5)
+        parent.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await parent
+        resume.set()

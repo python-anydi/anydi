@@ -45,7 +45,14 @@ the container. After the first `override()`, references on that container use
 the resolver on every access so each task sees its own binding. The container
 still caches singleton instances.
 
-Scoped dependencies, both `request` and custom scopes, are never cached. The reference resolves them on every access, so instances never leak between contexts.
+For `request` and custom scopes, the reference looks up the current
+context on every access. The context caches the instance. Child tasks
+inherit that context and share its instances until you open an
+[isolated scope](scopes.md) in the child.
+
+If a task outlives the scope it inherited, accessing the reference raises
+`LookupError`. Open a new scope in the task before using the reference.
+Closing a scope does not revoke objects you already hold.
 
 Pass `cache=False` to resolve a singleton on every access:
 

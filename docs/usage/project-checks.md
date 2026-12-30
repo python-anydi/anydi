@@ -44,6 +44,15 @@ when you create them. Keep synchronous and asynchronous startup
 and shutdown paired. See [resource management](providers/resources.md) for
 cancellation and cleanup.
 
+### Tasks that outlive a scope
+
+Previously a child task could reopen a resource after its parent had
+already run the scope's cleanup. Access through `resolve()`, `aresolve()`
+or a lazy reference now raises `LookupError` in that expired context.
+Entering the scope again creates a fresh context. If the child can run
+before the parent exits, use `isolated=True` to give it its own lifetime
+from the start.
+
 ### Upgrading integrations from 0.91
 
 Starting with `0.92.0`, a request context you open around a client call

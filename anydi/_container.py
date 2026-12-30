@@ -281,6 +281,7 @@ class Container:
                 f"the {scope} context is properly initialized before attempting "
                 "to use it."
             ) from exc
+        scoped_context._ensure_open()
         return scoped_context
 
     def _get_scoped_context_var(self, scope: str) -> ContextVar[InstanceContext]:
