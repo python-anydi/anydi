@@ -1,8 +1,8 @@
 {
-  "python": "3.13.8",
+  "python": "3.14.7",
   "platform": "macOS-14.2.1-arm64-arm-64bit-Mach-O",
   "versions": {
-    "anydi": "0.90.0",
+    "anydi": "0.94.0",
     "dishka": "1.10.1",
     "dependency-injector": "4.49.1",
     "inject": "5.6.0",
@@ -16,1639 +16,1640 @@
       {
         "depth": 1,
         "name": "manual",
-        "ns": 7913625
+        "ns": 6831542
       },
       {
         "depth": 6,
         "name": "anydi",
-        "ns": 41992834
+        "ns": 42141958
       },
       {
         "depth": 4,
         "name": "dishka",
-        "ns": 55457125
+        "ns": 53755375
       },
       {
         "depth": 6,
         "name": "dependency-injector",
-        "ns": 192929041
+        "ns": 221285500
       },
       {
         "depth": 6,
         "name": "inject",
-        "ns": 88318833
+        "ns": 97619875
       },
       {
         "depth": 4,
         "name": "injector",
-        "ns": 3621685250
+        "ns": 3637899833
       },
       {
         "depth": 10,
         "name": "dependency-injector",
-        "ns": 326384333
+        "ns": 400811542
       },
       {
         "depth": 10,
         "name": "manual",
-        "ns": 54082584
+        "ns": 58400375
       },
       {
         "depth": 2,
         "name": "anydi",
-        "ns": 22422625
+        "ns": 22764625
       },
       {
         "depth": 1,
         "name": "injector",
-        "ns": 770283750
+        "ns": 811777000
       },
       {
         "depth": 2,
         "name": "inject",
-        "ns": 29002792
+        "ns": 29702416
       },
       {
         "depth": 4,
         "name": "anydi",
-        "ns": 32119166
+        "ns": 32051583
       },
       {
         "depth": 10,
         "name": "injector",
-        "ns": 9048857375
+        "ns": 9414928167
       },
       {
         "depth": 1,
         "name": "anydi",
-        "ns": 16303250
+        "ns": 16480791
       },
       {
         "depth": 8,
         "name": "inject",
-        "ns": 120112250
+        "ns": 144811125
       },
       {
         "depth": 6,
         "name": "injector",
-        "ns": 5576840292
+        "ns": 5856584000
       },
       {
         "depth": 2,
         "name": "dishka",
-        "ns": 39264750
+        "ns": 40642000
       },
       {
         "depth": 1,
         "name": "dependency-injector",
-        "ns": 25194083
+        "ns": 29369166
       },
       {
         "depth": 6,
         "name": "dishka",
-        "ns": 71397500
+        "ns": 75873375
       },
       {
         "depth": 8,
         "name": "dependency-injector",
-        "ns": 249506917
+        "ns": 314732583
       },
       {
         "depth": 1,
         "name": "inject",
-        "ns": 13186834
+        "ns": 14826750
       },
       {
         "depth": 10,
         "name": "dishka",
-        "ns": 98821500
+        "ns": 116159667
       },
       {
         "depth": 2,
         "name": "manual",
-        "ns": 13006209
+        "ns": 13261875
       },
       {
         "depth": 6,
         "name": "manual",
-        "ns": 33201500
+        "ns": 37258708
       },
       {
         "depth": 2,
         "name": "injector",
-        "ns": 1660460125
+        "ns": 1888884584
       },
       {
         "depth": 4,
         "name": "dependency-injector",
-        "ns": 115086958
+        "ns": 154497000
       },
       {
         "depth": 2,
         "name": "dependency-injector",
-        "ns": 54751375
+        "ns": 68525375
       },
       {
         "depth": 10,
         "name": "inject",
-        "ns": 151187833
+        "ns": 181446667
       },
       {
         "depth": 8,
         "name": "anydi",
-        "ns": 52200000
+        "ns": 56538583
       },
       {
         "depth": 8,
         "name": "injector",
-        "ns": 7306468375
+        "ns": 7675373500
       },
       {
         "depth": 4,
         "name": "manual",
-        "ns": 23347209
+        "ns": 25020916
       },
       {
         "depth": 10,
         "name": "anydi",
-        "ns": 61953666
+        "ns": 68332417
       },
       {
         "depth": 4,
         "name": "inject",
-        "ns": 59905500
+        "ns": 72018000
       },
       {
         "depth": 1,
         "name": "dishka",
-        "ns": 30923917
+        "ns": 32043333
       },
       {
         "depth": 8,
         "name": "dishka",
-        "ns": 84511500
+        "ns": 94043167
       },
       {
         "depth": 8,
         "name": "manual",
-        "ns": 43684667
+        "ns": 46105250
       }
     ],
     [
       {
         "depth": 10,
         "name": "inject",
-        "ns": 152463625
+        "ns": 171528000
       },
       {
         "depth": 6,
         "name": "inject",
-        "ns": 95399875
+        "ns": 103873834
       },
       {
         "depth": 1,
         "name": "dishka",
-        "ns": 31063625
+        "ns": 30815375
       },
       {
         "depth": 10,
         "name": "manual",
-        "ns": 55734083
+        "ns": 59737916
       },
       {
         "depth": 6,
         "name": "anydi",
-        "ns": 43225500
+        "ns": 44420625
       },
       {
         "depth": 8,
         "name": "dependency-injector",
-        "ns": 253178333
+        "ns": 309846042
       },
       {
         "depth": 6,
         "name": "injector",
-        "ns": 5367790167
+        "ns": 5819339709
       },
       {
         "depth": 4,
         "name": "injector",
-        "ns": 3727275584
+        "ns": 3875275791
       },
       {
         "depth": 10,
         "name": "dependency-injector",
-        "ns": 342762458
+        "ns": 402004250
       },
       {
         "depth": 2,
         "name": "inject",
-        "ns": 26560334
+        "ns": 32091750
       },
       {
         "depth": 2,
         "name": "injector",
-        "ns": 1722687916
+        "ns": 1706792667
       },
       {
         "depth": 6,
         "name": "manual",
-        "ns": 35057375
+        "ns": 32854959
       },
       {
         "depth": 1,
         "name": "injector",
-        "ns": 791473250
+        "ns": 736067792
       },
       {
         "depth": 1,
         "name": "anydi",
-        "ns": 16166584
+        "ns": 15472459
       },
       {
         "depth": 2,
         "name": "dependency-injector",
-        "ns": 56992791
+        "ns": 63593917
       },
       {
         "depth": 10,
         "name": "dishka",
-        "ns": 194485500
+        "ns": 100958625
       },
       {
         "depth": 10,
         "name": "injector",
-        "ns": 9741908125
+        "ns": 9305030875
       },
       {
         "depth": 8,
         "name": "injector",
-        "ns": 8209944708
+        "ns": 8689040709
       },
       {
         "depth": 6,
         "name": "dependency-injector",
-        "ns": 225419208
+        "ns": 374298208
       },
       {
         "depth": 4,
         "name": "anydi",
-        "ns": 36465375
+        "ns": 37801791
       },
       {
         "depth": 8,
         "name": "dishka",
-        "ns": 91387333
+        "ns": 108116167
       },
       {
         "depth": 1,
         "name": "manual",
-        "ns": 9283959
+        "ns": 9088917
       },
       {
         "depth": 8,
         "name": "inject",
-        "ns": 135472958
+        "ns": 245060625
       },
       {
         "depth": 1,
         "name": "dependency-injector",
-        "ns": 29577250
+        "ns": 49720708
       },
       {
         "depth": 2,
         "name": "manual",
-        "ns": 13842375
+        "ns": 23985750
       },
       {
         "depth": 8,
         "name": "anydi",
-        "ns": 56413625
+        "ns": 100647541
       },
       {
         "depth": 4,
         "name": "manual",
-        "ns": 26300375
+        "ns": 42637000
       },
       {
         "depth": 6,
         "name": "dishka",
-        "ns": 80065791
+        "ns": 145213459
       },
       {
         "depth": 4,
         "name": "dependency-injector",
-        "ns": 128171417
+        "ns": 198100333
       },
       {
         "depth": 4,
         "name": "dishka",
-        "ns": 61952250
+        "ns": 91022750
       },
       {
         "depth": 8,
         "name": "manual",
-        "ns": 51126625
+        "ns": 45477375
       },
       {
         "depth": 10,
         "name": "anydi",
-        "ns": 68314416
+        "ns": 76681667
       },
       {
         "depth": 2,
         "name": "anydi",
-        "ns": 24292416
+        "ns": 68891167
       },
       {
         "depth": 4,
         "name": "inject",
-        "ns": 68683167
+        "ns": 185804916
       },
       {
         "depth": 1,
         "name": "inject",
-        "ns": 13669208
+        "ns": 17706208
       },
       {
         "depth": 2,
         "name": "dishka",
-        "ns": 43451708
+        "ns": 108383875
       }
     ],
     [
       {
         "depth": 4,
         "name": "dependency-injector",
-        "ns": 128379083
+        "ns": 188358958
       },
       {
         "depth": 8,
         "name": "dishka",
-        "ns": 92325958
+        "ns": 163800833
       },
       {
         "depth": 10,
         "name": "manual",
-        "ns": 61931541
+        "ns": 55256083
       },
       {
         "depth": 8,
         "name": "inject",
-        "ns": 142273542
+        "ns": 130861458
       },
       {
         "depth": 4,
         "name": "injector",
-        "ns": 3894785708
+        "ns": 3515300959
       },
       {
         "depth": 10,
         "name": "injector",
-        "ns": 10030981375
+        "ns": 9193611375
       },
       {
         "depth": 1,
         "name": "dishka",
-        "ns": 32222792
+        "ns": 30065708
       },
       {
         "depth": 6,
         "name": "dishka",
-        "ns": 72018625
+        "ns": 72501541
       },
       {
         "depth": 6,
         "name": "inject",
-        "ns": 91740291
+        "ns": 95759542
       },
       {
         "depth": 10,
         "name": "anydi",
-        "ns": 63042084
+        "ns": 62015500
       },
       {
         "depth": 1,
         "name": "manual",
-        "ns": 8075750
+        "ns": 6576375
       },
       {
         "depth": 1,
         "name": "inject",
-        "ns": 13558958
+        "ns": 13300542
       },
       {
         "depth": 4,
         "name": "dishka",
-        "ns": 55481791
+        "ns": 53758042
       },
       {
         "depth": 2,
         "name": "anydi",
-        "ns": 23123709
+        "ns": 21400916
       },
       {
         "depth": 8,
         "name": "injector",
-        "ns": 7645046375
+        "ns": 7344490791
       },
       {
         "depth": 2,
         "name": "injector",
-        "ns": 2179723542
+        "ns": 1686429750
       },
       {
         "depth": 4,
         "name": "inject",
-        "ns": 67439375
+        "ns": 65008000
       },
       {
         "depth": 4,
         "name": "manual",
-        "ns": 24705833
+        "ns": 24187583
       },
       {
         "depth": 4,
         "name": "anydi",
-        "ns": 38244584
+        "ns": 31940959
       },
       {
         "depth": 10,
         "name": "dependency-injector",
-        "ns": 502916875
+        "ns": 393120084
       },
       {
         "depth": 6,
         "name": "manual",
-        "ns": 39064583
+        "ns": 34483084
       },
       {
         "depth": 1,
         "name": "anydi",
-        "ns": 17334500
+        "ns": 15445709
       },
       {
         "depth": 8,
         "name": "manual",
-        "ns": 48790834
+        "ns": 45930958
       },
       {
         "depth": 2,
         "name": "manual",
-        "ns": 16717167
+        "ns": 11855417
       },
       {
         "depth": 6,
         "name": "anydi",
-        "ns": 45950625
+        "ns": 41774209
       },
       {
         "depth": 2,
         "name": "dishka",
-        "ns": 43213958
+        "ns": 37423334
       },
       {
         "depth": 2,
         "name": "dependency-injector",
-        "ns": 59712917
+        "ns": 63704417
       },
       {
         "depth": 8,
         "name": "dependency-injector",
-        "ns": 273863708
+        "ns": 288041208
       },
       {
         "depth": 6,
         "name": "dependency-injector",
-        "ns": 213240583
+        "ns": 220084167
       },
       {
         "depth": 8,
         "name": "anydi",
-        "ns": 56951917
+        "ns": 53328542
       },
       {
         "depth": 10,
         "name": "dishka",
-        "ns": 107479042
+        "ns": 102469666
       },
       {
         "depth": 2,
         "name": "inject",
-        "ns": 28008334
+        "ns": 29736625
       },
       {
         "depth": 6,
         "name": "injector",
-        "ns": 5490125500
+        "ns": 5296413333
       },
       {
         "depth": 10,
         "name": "inject",
-        "ns": 155483208
+        "ns": 171010333
       },
       {
         "depth": 1,
         "name": "injector",
-        "ns": 781220000
+        "ns": 754786959
       },
       {
         "depth": 1,
         "name": "dependency-injector",
-        "ns": 26566292
+        "ns": 27443542
       }
     ],
     [
       {
         "depth": 4,
         "name": "dishka",
-        "ns": 57789125
+        "ns": 53380083
       },
       {
         "depth": 2,
         "name": "injector",
-        "ns": 1700368542
+        "ns": 1631870541
       },
       {
         "depth": 1,
         "name": "injector",
-        "ns": 787333250
+        "ns": 743343958
       },
       {
         "depth": 6,
         "name": "inject",
-        "ns": 90299958
+        "ns": 95543625
       },
       {
         "depth": 2,
         "name": "dependency-injector",
-        "ns": 57052625
+        "ns": 62262125
       },
       {
         "depth": 8,
         "name": "injector",
-        "ns": 7633783750
+        "ns": 7070759833
       },
       {
         "depth": 4,
         "name": "anydi",
-        "ns": 32986583
+        "ns": 30828166
       },
       {
         "depth": 4,
         "name": "inject",
-        "ns": 59571000
+        "ns": 61148917
       },
       {
         "depth": 1,
         "name": "anydi",
-        "ns": 16372167
+        "ns": 15545417
       },
       {
         "depth": 8,
         "name": "dishka",
-        "ns": 86897917
+        "ns": 89299166
       },
       {
         "depth": 6,
         "name": "dependency-injector",
-        "ns": 202528000
+        "ns": 223269375
       },
       {
         "depth": 8,
         "name": "manual",
-        "ns": 43694334
+        "ns": 47256125
       },
       {
         "depth": 8,
         "name": "inject",
-        "ns": 119472625
+        "ns": 133686625
       },
       {
         "depth": 2,
         "name": "inject",
-        "ns": 26373334
+        "ns": 28147708
       },
       {
         "depth": 1,
         "name": "dependency-injector",
-        "ns": 25488708
+        "ns": 28480792
       },
       {
         "depth": 1,
         "name": "inject",
-        "ns": 13457459
+        "ns": 14295375
       },
       {
         "depth": 4,
         "name": "manual",
-        "ns": 25121708
+        "ns": 24193292
       },
       {
         "depth": 10,
         "name": "anydi",
-        "ns": 64740750
+        "ns": 64008083
       },
       {
         "depth": 8,
         "name": "dependency-injector",
-        "ns": 258124458
+        "ns": 288399459
       },
       {
         "depth": 10,
         "name": "dishka",
-        "ns": 101029750
+        "ns": 103747333
       },
       {
         "depth": 8,
         "name": "anydi",
-        "ns": 53402334
+        "ns": 51596750
       },
       {
         "depth": 2,
         "name": "manual",
-        "ns": 13554875
+        "ns": 11940958
       },
       {
         "depth": 2,
         "name": "anydi",
-        "ns": 22659792
+        "ns": 21355000
       },
       {
         "depth": 4,
         "name": "injector",
-        "ns": 3578340917
+        "ns": 3501685792
       },
       {
         "depth": 10,
         "name": "dependency-injector",
-        "ns": 337062917
+        "ns": 388748834
       },
       {
         "depth": 10,
         "name": "injector",
-        "ns": 9534352375
+        "ns": 8777306834
       },
       {
         "depth": 1,
         "name": "manual",
-        "ns": 15508042
+        "ns": 6718708
       },
       {
         "depth": 6,
         "name": "anydi",
-        "ns": 52283167
+        "ns": 41464875
       },
       {
         "depth": 1,
         "name": "dishka",
-        "ns": 33112916
+        "ns": 31466708
       },
       {
         "depth": 6,
         "name": "manual",
-        "ns": 36393917
+        "ns": 32697916
       },
       {
         "depth": 6,
         "name": "dishka",
-        "ns": 74351375
+        "ns": 70262458
       },
       {
         "depth": 10,
         "name": "manual",
-        "ns": 56752917
+        "ns": 58793708
       },
       {
         "depth": 6,
         "name": "injector",
-        "ns": 6398383625
+        "ns": 5270740792
       },
       {
         "depth": 2,
         "name": "dishka",
-        "ns": 45552792
+        "ns": 37567500
       },
       {
         "depth": 10,
         "name": "inject",
-        "ns": 162740667
+        "ns": 167774791
       },
       {
         "depth": 4,
         "name": "dependency-injector",
-        "ns": 130852167
+        "ns": 131149459
       }
     ],
     [
       {
         "depth": 8,
         "name": "manual",
-        "ns": 47409084
+        "ns": 42489917
       },
       {
         "depth": 6,
         "name": "injector",
-        "ns": 6212013542
+        "ns": 5262414084
       },
       {
         "depth": 6,
         "name": "inject",
-        "ns": 105247250
+        "ns": 109125792
       },
       {
         "depth": 4,
         "name": "anydi",
-        "ns": 36759667
+        "ns": 35616625
       },
       {
         "depth": 10,
         "name": "dependency-injector",
-        "ns": 394840292
+        "ns": 400588833
       },
       {
         "depth": 6,
         "name": "dishka",
-        "ns": 77762959
+        "ns": 70132417
       },
       {
         "depth": 10,
         "name": "injector",
-        "ns": 10131833583
+        "ns": 9188127791
       },
       {
         "depth": 8,
         "name": "dishka",
-        "ns": 97899667
+        "ns": 85774583
       },
       {
         "depth": 8,
         "name": "inject",
-        "ns": 133005667
+        "ns": 129247917
       },
       {
         "depth": 4,
         "name": "dishka",
-        "ns": 67346250
+        "ns": 53257333
       },
       {
         "depth": 10,
         "name": "inject",
-        "ns": 166997708
+        "ns": 163508334
       },
       {
         "depth": 10,
         "name": "anydi",
-        "ns": 67543541
+        "ns": 72451458
       },
       {
         "depth": 2,
         "name": "inject",
-        "ns": 27839000
+        "ns": 28494459
       },
       {
         "depth": 8,
         "name": "dependency-injector",
-        "ns": 280127000
+        "ns": 312056208
       },
       {
         "depth": 6,
         "name": "dependency-injector",
-        "ns": 219272500
+        "ns": 216133000
       },
       {
         "depth": 6,
         "name": "manual",
-        "ns": 36399916
+        "ns": 32854041
       },
       {
         "depth": 1,
         "name": "dependency-injector",
-        "ns": 27818333
+        "ns": 27560666
       },
       {
         "depth": 1,
         "name": "injector",
-        "ns": 864869000
+        "ns": 748810500
       },
       {
         "depth": 2,
         "name": "dishka",
-        "ns": 43153083
+        "ns": 38855625
       },
       {
         "depth": 2,
         "name": "injector",
-        "ns": 1958883584
+        "ns": 1688531750
       },
       {
         "depth": 10,
         "name": "dishka",
-        "ns": 113002208
+        "ns": 119854250
       },
       {
         "depth": 4,
         "name": "inject",
-        "ns": 67726458
+        "ns": 79569334
       },
       {
         "depth": 2,
         "name": "anydi",
-        "ns": 24658917
+        "ns": 25960375
       },
       {
         "depth": 1,
         "name": "anydi",
-        "ns": 19015541
+        "ns": 19313834
       },
       {
         "depth": 2,
         "name": "dependency-injector",
-        "ns": 61559125
+        "ns": 64795958
       },
       {
         "depth": 4,
         "name": "injector",
-        "ns": 3998367958
+        "ns": 3594926958
       },
       {
         "depth": 4,
         "name": "manual",
-        "ns": 26988125
+        "ns": 23617167
       },
       {
         "depth": 1,
         "name": "manual",
-        "ns": 8932000
+        "ns": 6627541
       },
       {
         "depth": 8,
         "name": "injector",
-        "ns": 7918077625
+        "ns": 8493407083
       },
       {
         "depth": 1,
         "name": "dishka",
-        "ns": 34024709
+        "ns": 28866042
       },
       {
         "depth": 1,
         "name": "inject",
-        "ns": 14381917
+        "ns": 14026458
       },
       {
         "depth": 10,
         "name": "manual",
-        "ns": 56246917
+        "ns": 54588583
       },
       {
         "depth": 8,
         "name": "anydi",
-        "ns": 53335625
+        "ns": 51785042
       },
       {
         "depth": 2,
         "name": "manual",
-        "ns": 13925625
+        "ns": 11951125
       },
       {
         "depth": 6,
         "name": "anydi",
-        "ns": 45542417
+        "ns": 41556291
       },
       {
         "depth": 4,
         "name": "dependency-injector",
-        "ns": 119599375
+        "ns": 131597083
       }
     ],
     [
       {
         "depth": 8,
         "name": "dishka",
-        "ns": 98429250
+        "ns": 86710208
       },
       {
         "depth": 2,
         "name": "dishka",
-        "ns": 45038208
+        "ns": 37530209
       },
       {
         "depth": 6,
         "name": "anydi",
-        "ns": 48972541
+        "ns": 41552666
       },
       {
         "depth": 4,
         "name": "anydi",
-        "ns": 35470333
+        "ns": 31486500
       },
       {
         "depth": 10,
         "name": "injector",
-        "ns": 10495156291
+        "ns": 8849530334
       },
       {
         "depth": 10,
         "name": "manual",
-        "ns": 55772833
+        "ns": 54843709
       },
       {
         "depth": 2,
         "name": "dependency-injector",
-        "ns": 56943708
+        "ns": 62470583
       },
       {
         "depth": 8,
         "name": "inject",
-        "ns": 124940167
+        "ns": 128315458
       },
       {
         "depth": 2,
         "name": "inject",
-        "ns": 27147208
+        "ns": 27782125
       },
       {
         "depth": 8,
         "name": "dependency-injector",
-        "ns": 260838625
+        "ns": 284631917
       },
       {
         "depth": 6,
         "name": "dependency-injector",
-        "ns": 201517042
+        "ns": 219006334
       },
       {
         "depth": 4,
         "name": "dishka",
-        "ns": 79349333
+        "ns": 52831416
       },
       {
         "depth": 1,
         "name": "dishka",
-        "ns": 41427875
+        "ns": 29076500
       },
       {
         "depth": 1,
         "name": "inject",
-        "ns": 20033666
+        "ns": 13257792
       },
       {
         "depth": 6,
         "name": "injector",
-        "ns": 6153235625
+        "ns": 5217476209
       },
       {
         "depth": 2,
         "name": "manual",
-        "ns": 14285125
+        "ns": 12194625
       },
       {
         "depth": 1,
         "name": "manual",
-        "ns": 9031375
+        "ns": 6720458
       },
       {
         "depth": 10,
         "name": "inject",
-        "ns": 170671792
+        "ns": 164060292
       },
       {
         "depth": 6,
         "name": "manual",
-        "ns": 39989708
+        "ns": 33220500
       },
       {
         "depth": 8,
         "name": "anydi",
-        "ns": 58588500
+        "ns": 51578625
       },
       {
         "depth": 4,
         "name": "injector",
-        "ns": 4064511250
+        "ns": 3492633958
       },
       {
         "depth": 4,
         "name": "manual",
-        "ns": 25689334
+        "ns": 23341292
       },
       {
         "depth": 10,
         "name": "anydi",
-        "ns": 70148667
+        "ns": 64241458
       },
       {
         "depth": 4,
         "name": "dependency-injector",
-        "ns": 129358166
+        "ns": 129736458
       },
       {
         "depth": 2,
         "name": "injector",
-        "ns": 1892230958
+        "ns": 1664612083
       },
       {
         "depth": 1,
         "name": "dependency-injector",
-        "ns": 26341041
+        "ns": 27549792
       },
       {
         "depth": 1,
         "name": "injector",
-        "ns": 845010750
+        "ns": 755681209
       },
       {
         "depth": 10,
         "name": "dishka",
-        "ns": 104695291
+        "ns": 106931125
       },
       {
         "depth": 6,
         "name": "dishka",
-        "ns": 87983250
+        "ns": 72373541
       },
       {
         "depth": 2,
         "name": "anydi",
-        "ns": 24809833
+        "ns": 21235584
       },
       {
         "depth": 8,
         "name": "manual",
-        "ns": 53649500
+        "ns": 46032000
       },
       {
         "depth": 8,
         "name": "injector",
-        "ns": 9044415250
+        "ns": 8008325250
       },
       {
         "depth": 1,
         "name": "anydi",
-        "ns": 18596875
+        "ns": 18712541
       },
       {
         "depth": 10,
         "name": "dependency-injector",
-        "ns": 396009125
+        "ns": 468943000
       },
       {
         "depth": 6,
         "name": "inject",
-        "ns": 106204709
+        "ns": 123876541
       },
       {
         "depth": 4,
         "name": "inject",
-        "ns": 71229958
+        "ns": 74642208
       }
     ],
     [
       {
         "depth": 10,
         "name": "injector",
-        "ns": 11124385083
+        "ns": 11272732292
       },
       {
         "depth": 8,
         "name": "anydi",
-        "ns": 54463875
+        "ns": 58981791
       },
       {
         "depth": 8,
         "name": "inject",
-        "ns": 139708583
+        "ns": 149942417
       },
       {
         "depth": 10,
         "name": "dependency-injector",
-        "ns": 354549625
+        "ns": 432921416
       },
       {
         "depth": 2,
         "name": "anydi",
-        "ns": 25127833
+        "ns": 25001041
       },
       {
         "depth": 6,
         "name": "inject",
-        "ns": 101601583
+        "ns": 113543334
       },
       {
         "depth": 10,
         "name": "dishka",
-        "ns": 108540958
+        "ns": 118298667
       },
       {
         "depth": 6,
         "name": "dishka",
-        "ns": 76906209
+        "ns": 79888041
       },
       {
         "depth": 1,
         "name": "anydi",
-        "ns": 19511166
+        "ns": 19070459
       },
       {
         "depth": 4,
         "name": "dishka",
-        "ns": 60836750
+        "ns": 64620542
       },
       {
         "depth": 10,
         "name": "manual",
-        "ns": 59059458
+        "ns": 64719208
       },
       {
         "depth": 4,
         "name": "manual",
-        "ns": 27340333
+        "ns": 28316250
       },
       {
         "depth": 8,
         "name": "dishka",
-        "ns": 121316667
+        "ns": 102637583
       },
       {
         "depth": 8,
         "name": "injector",
-        "ns": 11368584917
+        "ns": 8954581834
       },
       {
         "depth": 2,
         "name": "dependency-injector",
-        "ns": 64136541
+        "ns": 76934542
       },
       {
         "depth": 6,
         "name": "anydi",
-        "ns": 134361458
+        "ns": 50167417
       },
       {
         "depth": 1,
         "name": "dependency-injector",
-        "ns": 27038666
+        "ns": 32008958
       },
       {
         "depth": 4,
         "name": "injector",
-        "ns": 4133071250
+        "ns": 4299700792
       },
       {
         "depth": 4,
         "name": "anydi",
-        "ns": 37974791
+        "ns": 36148542
       },
       {
         "depth": 2,
         "name": "manual",
-        "ns": 14649709
+        "ns": 12956792
       },
       {
         "depth": 8,
         "name": "dependency-injector",
-        "ns": 304922958
+        "ns": 335301000
       },
       {
         "depth": 2,
         "name": "dishka",
-        "ns": 48448375
+        "ns": 44666167
       },
       {
         "depth": 10,
         "name": "inject",
-        "ns": 182558584
+        "ns": 204813958
       },
       {
         "depth": 2,
         "name": "inject",
-        "ns": 31360083
+        "ns": 34946750
       },
       {
         "depth": 2,
         "name": "injector",
-        "ns": 2048661458
+        "ns": 2116680542
       },
       {
         "depth": 6,
         "name": "injector",
-        "ns": 6688181625
+        "ns": 6822756250
       },
       {
         "depth": 8,
         "name": "manual",
-        "ns": 44226084
+        "ns": 69889042
       },
       {
         "depth": 4,
         "name": "dependency-injector",
-        "ns": 120392625
+        "ns": 168017542
       },
       {
         "depth": 6,
         "name": "manual",
-        "ns": 35254500
+        "ns": 39782042
       },
       {
         "depth": 6,
         "name": "dependency-injector",
-        "ns": 207804916
+        "ns": 269831292
       },
       {
         "depth": 1,
         "name": "inject",
-        "ns": 14251542
+        "ns": 15957125
       },
       {
         "depth": 1,
         "name": "manual",
-        "ns": 8660166
+        "ns": 8505333
       },
       {
         "depth": 1,
         "name": "dishka",
-        "ns": 33988917
+        "ns": 37836333
       },
       {
         "depth": 4,
         "name": "inject",
-        "ns": 62898417
+        "ns": 85431167
       },
       {
         "depth": 10,
         "name": "anydi",
-        "ns": 65932958
+        "ns": 78997000
       },
       {
         "depth": 1,
         "name": "injector",
-        "ns": 871156250
+        "ns": 951380917
       }
     ],
     [
       {
         "depth": 10,
         "name": "anydi",
-        "ns": 73274375
+        "ns": 80348708
       },
       {
         "depth": 8,
         "name": "manual",
-        "ns": 48506333
+        "ns": 54954166
       },
       {
         "depth": 2,
         "name": "inject",
-        "ns": 29605458
+        "ns": 35541375
       },
       {
         "depth": 1,
         "name": "injector",
-        "ns": 869806666
+        "ns": 958808792
       },
       {
         "depth": 8,
         "name": "injector",
-        "ns": 9127537792
+        "ns": 8241944500
       },
       {
         "depth": 8,
         "name": "dependency-injector",
-        "ns": 487913833
+        "ns": 319053458
       },
       {
         "depth": 2,
         "name": "dishka",
-        "ns": 52324292
+        "ns": 40085958
       },
       {
         "depth": 6,
         "name": "injector",
-        "ns": 7052203375
+        "ns": 5689693542
       },
       {
         "depth": 4,
         "name": "dishka",
-        "ns": 72563292
+        "ns": 52940459
       },
       {
         "depth": 4,
         "name": "manual",
-        "ns": 28761125
+        "ns": 23224750
       },
       {
         "depth": 8,
         "name": "inject",
-        "ns": 149947583
+        "ns": 129845584
       },
       {
         "depth": 6,
         "name": "inject",
-        "ns": 117168375
+        "ns": 95836708
       },
       {
         "depth": 10,
         "name": "inject",
-        "ns": 274397375
+        "ns": 168812666
       },
       {
         "depth": 4,
         "name": "dependency-injector",
-        "ns": 158206375
+        "ns": 129005750
       },
       {
         "depth": 1,
         "name": "manual",
-        "ns": 10308792
+        "ns": 6983000
       },
       {
         "depth": 6,
         "name": "anydi",
-        "ns": 51809334
+        "ns": 41822417
       },
       {
         "depth": 10,
         "name": "manual",
-        "ns": 68301000
+        "ns": 54815083
       },
       {
         "depth": 2,
         "name": "anydi",
-        "ns": 24774625
+        "ns": 21105208
       },
       {
         "depth": 6,
         "name": "dependency-injector",
-        "ns": 221454416
+        "ns": 217660584
       },
       {
         "depth": 10,
         "name": "injector",
-        "ns": 10523238334
+        "ns": 8961981417
       },
       {
         "depth": 4,
         "name": "anydi",
-        "ns": 39608167
+        "ns": 31380750
       },
       {
         "depth": 1,
         "name": "dishka",
-        "ns": 37219166
+        "ns": 28975916
       },
       {
         "depth": 10,
         "name": "dependency-injector",
-        "ns": 380473666
+        "ns": 370744167
       },
       {
         "depth": 2,
         "name": "manual",
-        "ns": 15289416
+        "ns": 12079834
       },
       {
         "depth": 4,
         "name": "inject",
-        "ns": 71685709
+        "ns": 63360208
       },
       {
         "depth": 1,
         "name": "anydi",
-        "ns": 16385709
+        "ns": 15808167
       },
       {
         "depth": 6,
         "name": "manual",
-        "ns": 34252750
+        "ns": 37010125
       },
       {
         "depth": 2,
         "name": "injector",
-        "ns": 1901652625
+        "ns": 1655226084
       },
       {
         "depth": 10,
         "name": "dishka",
-        "ns": 120016542
+        "ns": 100053584
       },
       {
         "depth": 4,
         "name": "injector",
-        "ns": 4268348834
+        "ns": 3393655792
       },
       {
         "depth": 8,
         "name": "dishka",
-        "ns": 100617625
+        "ns": 84256917
       },
       {
         "depth": 1,
         "name": "inject",
-        "ns": 20312917
+        "ns": 13300166
       },
       {
         "depth": 1,
         "name": "dependency-injector",
-        "ns": 29942292
+        "ns": 27012792
       },
       {
         "depth": 8,
         "name": "anydi",
-        "ns": 62733625
+        "ns": 50742666
       },
       {
         "depth": 2,
         "name": "dependency-injector",
-        "ns": 69294708
+        "ns": 61605125
       },
       {
         "depth": 6,
         "name": "dishka",
-        "ns": 82270917
+        "ns": 68718250
       }
     ],
     [
       {
         "depth": 2,
         "name": "injector",
-        "ns": 2229589125
+        "ns": 1595108000
       },
       {
         "depth": 10,
         "name": "dishka",
-        "ns": 128581541
+        "ns": 99743959
       },
       {
         "depth": 8,
         "name": "inject",
-        "ns": 142157333
+        "ns": 130331917
       },
       {
         "depth": 10,
         "name": "dependency-injector",
-        "ns": 411530916
+        "ns": 365270417
       },
       {
         "depth": 1,
         "name": "injector",
-        "ns": 1049196083
+        "ns": 734799584
       },
       {
         "depth": 4,
         "name": "injector",
-        "ns": 4901981125
+        "ns": 3391575583
       },
       {
         "depth": 2,
         "name": "inject",
-        "ns": 36409417
+        "ns": 28942708
       },
       {
         "depth": 8,
         "name": "dependency-injector",
-        "ns": 330266125
+        "ns": 281306334
       },
       {
         "depth": 6,
         "name": "dependency-injector",
-        "ns": 243705292
+        "ns": 215388792
       },
       {
         "depth": 4,
         "name": "anydi",
-        "ns": 80819584
+        "ns": 31479042
       },
       {
         "depth": 8,
         "name": "dishka",
-        "ns": 122520000
+        "ns": 84551541
       },
       {
         "depth": 8,
         "name": "injector",
-        "ns": 8281304458
+        "ns": 6853419625
       },
       {
         "depth": 10,
         "name": "inject",
-        "ns": 150611125
+        "ns": 163851375
       },
       {
         "depth": 1,
         "name": "dependency-injector",
-        "ns": 25127084
+        "ns": 27018959
       },
       {
         "depth": 2,
         "name": "dependency-injector",
-        "ns": 55157791
+        "ns": 62518417
       },
       {
         "depth": 6,
         "name": "manual",
-        "ns": 34080583
+        "ns": 32199917
       },
       {
         "depth": 10,
         "name": "manual",
-        "ns": 55909625
+        "ns": 53968500
       },
       {
         "depth": 6,
         "name": "anydi",
-        "ns": 43425750
+        "ns": 41034584
       },
       {
         "depth": 4,
         "name": "dependency-injector",
-        "ns": 118209500
+        "ns": 128659583
       },
       {
         "depth": 10,
         "name": "injector",
-        "ns": 9088815833
+        "ns": 8652466083
       },
       {
         "depth": 1,
         "name": "manual",
-        "ns": 8038833
+        "ns": 6544583
       },
       {
         "depth": 6,
         "name": "dishka",
-        "ns": 71632208
+        "ns": 68931542
       },
       {
         "depth": 10,
         "name": "anydi",
-        "ns": 62845667
+        "ns": 62822042
       },
       {
         "depth": 2,
         "name": "manual",
-        "ns": 13457750
+        "ns": 11725000
       },
       {
         "depth": 4,
         "name": "inject",
-        "ns": 58996500
+        "ns": 64720875
       },
       {
         "depth": 8,
         "name": "anydi",
-        "ns": 54789750
+        "ns": 52126542
       },
       {
         "depth": 2,
         "name": "anydi",
-        "ns": 22051250
+        "ns": 21079042
       },
       {
         "depth": 1,
         "name": "inject",
-        "ns": 13503250
+        "ns": 13927917
       },
       {
         "depth": 1,
         "name": "dishka",
-        "ns": 30735958
+        "ns": 28669834
       },
       {
         "depth": 1,
         "name": "anydi",
-        "ns": 16134375
+        "ns": 15232000
       },
       {
         "depth": 6,
         "name": "inject",
-        "ns": 89479833
+        "ns": 96693500
       },
       {
         "depth": 4,
         "name": "manual",
-        "ns": 25203917
+        "ns": 21440542
       },
       {
         "depth": 2,
         "name": "dishka",
-        "ns": 40014875
+        "ns": 36968792
       },
       {
         "depth": 8,
         "name": "manual",
-        "ns": 43752833
+        "ns": 41978292
       },
       {
         "depth": 6,
         "name": "injector",
-        "ns": 5340030459
+        "ns": 5198014750
       },
       {
         "depth": 4,
         "name": "dishka",
-        "ns": 55233000
+        "ns": 53217500
       }
     ]
-  ]
+  ],
+  "anydi_commit": "2f2a2833adc50e3bcdf98d6414982e70922f50bd"
 }

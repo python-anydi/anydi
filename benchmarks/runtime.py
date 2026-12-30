@@ -200,6 +200,20 @@ def test_runtime_cases():
     assert data["graphs"]["100"]["check_ns"] > 0
 
 
+def test_published_runtime_chart():
+    from xml.etree import ElementTree
+
+    from benchmarks.report import runtime_svg
+
+    assets = ROOT / "docs" / "assets"
+    data = json.loads((assets / "runtime.json").read_text(encoding="utf-8"))
+    chart = (assets / "runtime.svg").read_text(encoding="utf-8")
+    assert runtime_svg(data) + "\n" == chart
+    labels = ElementTree.fromstring(chart).findall(".//{*}text")
+    assert labels
+    assert all(label.text for label in labels)
+
+
 def test_tree_links():
     graph = provider_tree(100)
     with register(graph) as container:

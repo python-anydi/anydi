@@ -44,7 +44,10 @@
 <header><strong>CPython {{ run.python }} · {{ run.system }}</strong><small>{{ run.date }}</small></header>
 <h1>Dependency resolution</h1>
 <p>Synchronous calls on a chain of ten objects. Each scenario is sorted by median time.</p>
-<p class="note">We estimate the time for {{ batch }} operations from the median time per operation.
+{% if run.anydi_commit %}
+<p>AnyDI uses <a href="https://github.com/python-anydi/anydi/tree/{{ run.anydi_commit }}/anydi">commit {{ run.anydi_commit[:7] }}</a>. The package version below comes from the installed metadata.</p>
+{% endif %}
+<p class="note">The estimates for {{ batch }} operations use the median time per operation.
 Select a framework to see the original per-operation measurements.</p>
 <main>
 <figure><img src="frameworks.svg" alt="Singleton, transient and scoped times by framework"></figure>

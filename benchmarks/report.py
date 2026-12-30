@@ -1,4 +1,4 @@
-"""Render the framework comparison and chain-length benchmarks."""
+"""Render the framework comparison, chain-length and runtime benchmarks."""
 
 import argparse
 import json
@@ -245,6 +245,64 @@ def scaling_svg(data, mode: ScalingMode):
     )
 
 
+def runtime_svg(data):
+    """Compare two revisions using each baseline median as 100%."""
+    samples = data.get("samples")
+    if not isinstance(samples, dict) or len(samples) != 2:
+        raise ValueError("The runtime chart needs two versions")
+    before, after = samples.values()
+    if not before or len(before) != len(after):
+        raise ValueError("Supply the same number of runs for both versions")
+    size = max(before[0]["graphs"], key=int)
+    rows = []
+    max_ratio = 1.0
+    for label, key, divisor, unit in (
+        ("Registration", "register_ns", 1e6, "ms"),
+        ("Build", "build_ns", 1e6, "ms"),
+        ("Check", "check_ns", 1e6, "ms"),
+        ("Peak memory", "peak_bytes", 1024**2, "MiB"),
+        ("Cached singleton", "async_cached_ns", 1, "ns"),
+        ("Cached scoped object", "async_scoped_cached_ns", 1, "ns"),
+        ("Empty request", "async_empty_request_ns", 1, "ns"),
+        ("Request with two lookups", "async_request_ns", 1e3, "µs"),
+    ):
+        values = []
+        for runs in (before, after):
+            records = [
+                r["lookups"] if key in r["lookups"] else r["graphs"][size] for r in runs
+            ]
+            if any(key not in record for record in records):
+                raise ValueError(f"Missing runtime measurement: {key}")
+            values.append(median(r[key] for r in records) / divisor)
+        ratio = values[1] / values[0]
+        max_ratio = max(max_ratio, ratio)
+        rows.append(
+            {
+                "label": label,
+                "times": [f"{v:,.2f} {unit}" for v in values],
+                "ratio": ratio,
+                "change": f"{ratio - 1:+.1%}",
+            }
+        )
+    return (
+        templates()
+        .get_template("runtime.svg")
+        .render(
+            rows=rows,
+            scale=258 / max_ratio,
+            versions=[
+                data["anydi_commit"][:7]
+                if name == "checkout" and data.get("anydi_commit")
+                else name
+                for name in samples
+            ],
+            size=f"{int(size):,}",
+            python=data["python"],
+            count=len(before),
+        )
+    )
+
+
 def templates():
     from jinja2 import Environment, FileSystemLoader
 
@@ -261,6 +319,8 @@ def write_report(directory: Path, run: dict, *, anydi_label: str | None = None) 
         (scenario, rows, chart_ticks(rows))
         for scenario, rows in rank_scenarios(run["rows"])
     ]
+    if not anydi_label and run.get("anydi_commit"):
+        anydi_label = f"{run['versions']['anydi']} + {run['anydi_commit'][:7]}"
     chart = grouped_chart(run, anydi_label=anydi_label)
     (directory / "frameworks.svg").write_text(chart + "\n", encoding="utf-8")
     html = (
@@ -282,12 +342,22 @@ if __name__ == "__main__":
     directory = Path(".benchmarks")
     directory.mkdir(exist_ok=True)
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "source", type=Path, nargs="?", default=directory / "frameworks.json"
-    )
+    parser.add_argument("source", type=Path, nargs="?")
     parser.add_argument(
         "--anydi-label", help="Display a development version on the chart only"
     )
+    parser.add_argument(
+        "--runtime", action="store_true", help="Render a two-version runtime report"
+    )
     args = parser.parse_args()
-    snapshot = json.loads(args.source.read_text(encoding="utf-8"))
-    write_report(directory, snapshot, anydi_label=args.anydi_label)
+    default = "runtime.json" if args.runtime else "frameworks.json"
+    source = args.source or directory / default
+    snapshot = json.loads(source.read_text(encoding="utf-8"))
+    if args.runtime:
+        try:
+            svg = runtime_svg(snapshot)
+        except ValueError as exc:
+            parser.error(str(exc))
+        (directory / "runtime.svg").write_text(svg + "\n", encoding="utf-8")
+    else:
+        write_report(directory, snapshot, anydi_label=args.anydi_label)
