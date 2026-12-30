@@ -99,7 +99,7 @@ dev = [
     { name = "faststream", specifier = ">=0.6,<0.7" },
     { name = "httpx", specifier = ">=0.26.0" },
     { name = "pydantic-settings", specifier = ">=2.4.0,<3" },
-    { name = "pytest", specifier = ">=8.4.0,<9" },
+    { name = "pytest", specifier = ">=8.4.0,<10" },
     { name = "pytest-codspeed", specifier = ">=4.2.0" },
     { name = "pytest-cov", specifier = ">=7.0.0" },
     { name = "pytest-mock", specifier = ">=3.14.1" },

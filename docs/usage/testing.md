@@ -276,6 +276,12 @@ This works for the container named by `anydi_container` and for a global
 container that exists at collection time. The plugin turns off the test
 mode it enabled when the session ends.
 
+On `pytest` 8.4 and 9, `AnyDI` resolves injected test arguments after
+`pytest` sets up the test's fixtures. If a function-scoped fixture overrides
+the same dependency as a session-scoped fixture, the test gets the
+function-scoped replacement. This applies to sync and async tests, even
+when the injected argument comes first in the test signature.
+
 If you supply a different container through a `container` fixture, the
 plugin enables test mode for the lifetime of that fixture. Global references
 follow the fixture through its teardown. Afterwards the plugin restores the
