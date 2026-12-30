@@ -6,6 +6,8 @@ import contextlib
 import inspect
 from contextvars import ContextVar, Token
 from dataclasses import dataclass
+from functools import lru_cache
+from types import CodeType
 from typing import TYPE_CHECKING, Any, Generic, TypeVar, cast
 
 import anyio.to_thread
@@ -20,6 +22,13 @@ from ._types import NOT_SET, is_async_context_manager, is_context_manager
 if TYPE_CHECKING:
     from ._container import Container
     from ._context import InstanceContext
+
+
+@lru_cache(maxsize=128)
+def _compile_source(source: str) -> CodeType:
+    # Only the program is reusable. Each provider supplies its own globals,
+    # including the factory, defaults, context variables and singleton slots.
+    return compile(source, "<string>", "exec")
 
 
 def _can_call_positionally(provider: Provider) -> bool:
@@ -541,8 +550,9 @@ class Resolver:
                 and (dependency is None or dependency.scope == provider.scope)
             )
             arg = f"arg_{idx}"
-            lines.append(f"    if defaults is not None and '{param.name}' in defaults:")
-            lines.append(f"        {arg} = defaults['{param.name}']")
+            ns[f"_name_{idx}"] = param.name
+            lines.append(f"    if defaults is not None and _name_{idx} in defaults:")
+            lines.append(f"        {arg} = defaults[_name_{idx}]")
             lines.append("    else:")
             indent = "        "
             if shared or with_override:
@@ -697,8 +707,7 @@ class Resolver:
         kwargs = "defaults"
         if provider.parameters:
             entries = ", ".join(
-                f"'{param.name}': arg_{idx}"
-                for idx, param in enumerate(provider.parameters)
+                f"_name_{idx}: arg_{idx}" for idx in range(len(provider.parameters))
             )
             kwargs = f"{{{entries}, **defaults}}"
         create_lines.append("    if defaults is None:")
@@ -923,7 +932,7 @@ class Resolver:
             ns["_acquire_thread_lock"] = acquire_thread_lock
             ns["_checkpoint"] = checkpoint
 
-        exec(src, ns)
+        exec(_compile_source(src), ns)
         resolver = ns["_resolver"]
         creator = ns["_resolver_create"]
 
@@ -1016,7 +1025,7 @@ class Resolver:
             "resolver": self,
         }
 
-        exec(src, ns)
+        exec(_compile_source(src), ns)
         resolver = ns["_resolver"]
         creator = ns["_resolver_create"]
 

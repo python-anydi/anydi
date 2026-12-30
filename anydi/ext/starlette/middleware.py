@@ -25,29 +25,30 @@ class RequestScopedMiddleware:
         self.container = container
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        # Only handle HTTP requests or WebSocket connections
-        if scope["type"] not in {"http", "websocket"}:
+        kind = scope["type"]
+        if kind != "http" and kind != "websocket":
             await self.app(scope, receive, send)
             return
 
         # A mount with the same middleware is still part of this connection.
+        container = self.container
         previous = scope.get("anydi.container")
-        if previous is self.container:
+        if previous is container:
             await self.app(scope, receive, send)
             return
 
-        scope["anydi.container"] = self.container
+        scope["anydi.container"] = container
         try:
-            async with self.container.ascoped_context("request", isolated=True) as ctx:
-                if scope["type"] == "http":
-                    ctx.set(Request, Request(scope, receive=receive, send=send))
+            async with container.ascoped_context("request", isolated=True) as ctx:
+                if kind == "http":
+                    ctx.set(Request, Request(scope, receive, send))
                     await self.app(scope, receive, send)
                     return
 
                 websocket = WebSocket(scope, receive=receive, send=send)
                 ctx.set(WebSocket, websocket)
-                if self.container.has_scope("websocket"):
-                    async with self.container.ascoped_context(
+                if container.has_scope("websocket"):
+                    async with container.ascoped_context(
                         "websocket", isolated=True
                     ) as connection:
                         connection.set(WebSocket, websocket)

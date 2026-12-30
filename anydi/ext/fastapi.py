@@ -1,7 +1,5 @@
 """AnyDI FastAPI extension."""
 
-from __future__ import annotations
-
 try:
     import fastapi  # noqa: F401
 except ImportError:  # pragma: no cover - CI installs it
@@ -53,6 +51,21 @@ def get_container(connection: HTTPConnection) -> Container:
     return cast(Container, container)
 
 
+class _ContainerDependency:
+    """Look up the container on the event loop for injected parameters."""
+
+    async def __call__(self, connection: HTTPConnection) -> Container:
+        return get_container(connection)
+
+    # FastAPI keys both dependency_overrides and its per-request cache by
+    # callable. Keep sharing those entries with explicit Depends(get_container).
+    def __hash__(self) -> int:
+        return hash(get_container)
+
+    def __eq__(self, other: object) -> bool:
+        return other is get_container or isinstance(other, _ContainerDependency)
+
+
 class FastAPIMarker(Marker, params.Depends):
     def __init__(self) -> None:
         Marker.__init__(self)
@@ -65,7 +78,7 @@ class FastAPIMarker(Marker, params.Depends):
         self._current_owner = None
 
     async def _fastapi_dependency(
-        self, container: Annotated[Container, Depends(get_container)]
+        self, container: Annotated[Container, Depends(_ContainerDependency())]
     ) -> Any:
         return await container.aresolve(self.dependency_type)
 

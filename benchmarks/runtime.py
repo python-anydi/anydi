@@ -16,13 +16,10 @@ from tempfile import TemporaryDirectory
 from time import perf_counter_ns
 from zipfile import ZipFile
 
-import httpx
-from fastapi import FastAPI
-
 import anydi
-from anydi import Container, Inject
-from anydi.ext.fastapi import RequestScopedMiddleware, install
-from benchmarks.graph import GRAPH, Application, manual_application, provider_tree
+from anydi import Container
+from benchmarks.asgi import anydi_requests, comparisons
+from benchmarks.graph import GRAPH, Application, provider_tree
 
 ROOT = Path(__file__).resolve().parents[1]
 SIZES = (100, 1_000, 10_000)
@@ -84,11 +81,27 @@ def first_lookup() -> int:
         return elapsed
 
 
+def resolve_tree(size: int) -> int:
+    """Resolve all nodes once, including compilation but excluding build."""
+    graph = provider_tree(size)
+    with register(graph) as container:
+        container.build()
+        start = perf_counter_ns()
+        for node in graph:
+            container.resolve(node)
+        elapsed = perf_counter_ns() - start
+        assert container.resolve(graph[-1]).parent is container.resolve(
+            graph[(size - 2) // 2]
+        )
+        return elapsed
+
+
 async def lookups(calls: int, requests: int, cached_calls: int) -> dict[str, float]:
     # Avoid charging the first resolver for garbage left by framework imports.
     gc.collect()
     result: dict[str, float] = {
-        "first_ns": median(first_lookup() for _ in range(FIRST_CALLS))
+        "first_ns": first_lookup(),
+        "next_container_ns": median(first_lookup() for _ in range(FIRST_CALLS)),
     }
     with register(GRAPH) as container:
         container.build()
@@ -148,45 +161,14 @@ async def lookups(calls: int, requests: int, cached_calls: int) -> dict[str, flo
     return result
 
 
-async def throughput(container: Container | None, count: int) -> float:
-    app = FastAPI()
-    if container is None:
-
-        @app.get("/")
-        async def manual():
-            return manual_application().start()
-
-    else:
-        app.add_middleware(RequestScopedMiddleware, container=container)
-
-        @app.get("/")
-        async def injected(service: Application = Inject()):
-            return service.start()
-
-        install(app, container)
-        container.build()
-
-    async with httpx.AsyncClient(
-        transport=httpx.ASGITransport(app=app), base_url="http://bench"
-    ) as client:
-        for _ in range(20):
-            response = await client.get("/")
-            assert response.status_code == 200
-            assert response.json() == "hello world"
-        start = perf_counter_ns()
-        for _ in range(count):
-            response = await client.get("/")
-            assert response.status_code == 200
-        return count * 1e9 / (perf_counter_ns() - start)
-
-
 async def sample(
     sizes=SIZES, calls=CALLS, requests=REQUESTS, cached_calls=CACHED_CALLS
 ):
     timings = await lookups(calls, requests, cached_calls)
-    timings["manual_rps"] = await throughput(None, requests)
+    timings.update(await comparisons(requests))
     async with register(GRAPH, "request") as container:
-        timings["anydi_rps"] = await throughput(container, requests)
+        timings.update(await anydi_requests(container, requests))
+    timings["tree_1000_ns"] = resolve_tree(1_000)
     graphs = {}
     for size in sizes:
         graph = provider_tree(size)
@@ -290,6 +272,8 @@ def main():
                 "starlette",
                 "pydantic",
                 "httpx",
+                "dishka",
+                "wireup",
             )
         },
         "calls": CALLS,
@@ -298,6 +282,18 @@ def main():
         "requests": REQUESTS,
         "samples": samples,
     }
+    if (
+        "checkout" in samples
+        and not subprocess.run(
+            ["git", "status", "--porcelain", "--", "anydi"],
+            cwd=ROOT,
+            capture_output=True,
+            check=True,
+        ).stdout
+    ):
+        data["anydi_commit"] = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
+        ).strip()
     output.write_text(json.dumps(data, indent=2) + "\n")
     for tag, rows in samples.items():
         sys.stdout.write(f"{tag}\n")
