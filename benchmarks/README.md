@@ -105,7 +105,7 @@ Run `make benchmark-runtime` to measure the current checkout. To compare it
 with a release, fetch the corresponding Git tag and run
 
 ```sh
-uv run --locked --group benchmarks python -m benchmarks.runtime --rounds 8 0.94.0 checkout
+uv run --locked --group benchmarks python -m benchmarks.runtime --rounds 8 0.95.0 checkout
 ```
 
 The runner extracts only `anydi/` from each local tag into a temporary directory.
@@ -126,12 +126,22 @@ uv run --locked --group benchmarks python -m benchmarks.report --runtime docs/as
 Copy `.benchmarks/runtime.svg` and the matching JSON to `docs/assets/`
 when you refresh the results. CI checks that the chart matches the data.
 
-The ten-class chain covers the first resolution after build, cache hits,
-transient construction and async request scopes. The runner times repeated
+The first lookup in each worker (`first_ns`) includes cold compilation of the
+ten-class singleton chain. The next nine measurements each use a fresh
+container in the same process. Their median (`next_container_ns`) includes
+any reuse of compiled code. Both timings exclude registration and build.
+`tree_1000_ns` times one lookup per node in a separate, prebuilt tree of
+1,000 singletons in the same worker.
+
+The runner also times cache hits, transient construction and repeated
 `start()` and `astart()` calls with warm singletons and no resources to open.
 It measures an empty async request, a cache hit inside an open request and
-two lookups in a fresh request separately. FastAPI uses an in-process
-HTTPX client. The startup tests use balanced trees with 100, 1,000 and
+two lookups in a fresh request separately. The FastAPI comparison runs
+manual construction, native async dependencies, Dishka, Wireup and AnyDI
+through an in-process HTTPX client. The Starlette measurement calls the
+middleware and injected handler directly. See the [request benchmarks](../docs/benchmarks.md#first-resolution-and-asgi-requests).
+
+The startup tests use balanced trees with 100, 1,000 and
 10,000 providers. Each non-root class takes its parent as its only argument.
 Graph generation, container registration, validation and the first call are
 separate steps. A separate pass enables tracemalloc during registration and

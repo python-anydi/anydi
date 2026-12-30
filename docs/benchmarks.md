@@ -143,6 +143,65 @@ Run `make benchmark-scaling` to repeat the experiment.
 Each entry records the chain length, implementation and elapsed nanoseconds
 for the entire batch.
 
+## First resolution and ASGI requests
+
+The [raw results](assets/asgi.json) compare [0.95.0](https://github.com/python-anydi/anydi/tree/0.95.0)
+with [commit `ff0a51b`](https://github.com/python-anydi/anydi/commit/ff0a51bb3e011ebc05e87a576d95e29113150eb6)
+(`checkout`). Each column shows the median of eight fresh processes on
+CPython 3.14.7, Apple M1 Pro, macOS arm64. The runner alternates which
+version runs first. All workers use the same dependencies.
+
+### Compiling resolvers
+
+| Operation | 0.95.0 | `ff0a51b` |
+| --- | ---: | ---: |
+| First singleton chain in a new process | 1.759 ms | 0.577 ms |
+| First singleton chain in a subsequent container | 1.372 ms | 0.082 ms |
+| Resolve all 1,000 nodes in a balanced tree | 152.06 ms | 10.18 ms |
+| Cached singleton | 55.1 ns | 56.7 ns |
+| Cached async singleton | 103.4 ns | 105.6 ns |
+| Cached async lookup in an open request | 171.5 ns | 175.2 ns |
+| Transient chain | 627.1 ns | 636.1 ns |
+
+The timer starts after `build()`. The first call compiles resolvers and
+constructs the ten objects. Providers that generate identical Python code
+can reuse that code even within the first chain. Each provider keeps its own
+factory, defaults and scope state. The process caches up to 128 programs.
+
+Each worker then builds nine fresh containers and reports the median first
+lookup. The tree runs later in the same worker, with one lookup per node
+in parent-first order. Repeated constructor shapes benefit most from reuse.
+
+### Request throughput
+
+| FastAPI route | 0.95.0 run (requests/s) | `ff0a51b` run (requests/s) |
+| --- | ---: | ---: |
+| Manual construction | 8,506 | 8,904 |
+| FastAPI `Depends` | 5,945 | 6,054 |
+| AnyDI | 3,938 | 7,345 |
+| Dishka | 7,842 | 7,607 |
+| Wireup | 4,039 | 3,996 |
+
+Only the AnyDI implementation changes between columns. The other routes
+show run-to-run variation. Each route constructs the same ten objects for
+each request and returns the same JSON string. The native FastAPI route
+uses ten async dependencies. Dishka and Wireup use their FastAPI integrations
+with request-scoped providers. AnyDI uses `RequestScopedMiddleware` and
+`Inject()`. The injected parameter now looks up the container on the event
+loop, saving a trip to a worker thread.
+
+HTTPX sends 20 warmup requests and 1,000 timed requests sequentially through
+its in-process ASGI transport. These numbers include client overhead and
+exclude network I/O. They don't measure concurrent throughput.
+
+Calling the Starlette middleware and an `@container.inject` handler directly
+took **4.17 µs** per request on 0.95.0 and **3.83 µs** on `ff0a51b`. This
+measurement covers 10,000 fresh HTTP scopes after 20 warmups and excludes
+routing, response serialization and the client.
+
+To repeat this comparison, check out `ff0a51b`, fetch the `0.95.0` tag
+and run `uv run --locked --group benchmarks python -m benchmarks.runtime --rounds 8 0.95.0 checkout`.
+
 ## Startup and requests
 
 This comparison uses [`0.94.0`](https://github.com/python-anydi/anydi/tree/0.94.0)
@@ -235,7 +294,7 @@ processes. Repeat the test on your target system before drawing conclusions.
 
 ### Reproduce the runtime comparison
 
-Fetch the `0.94.0` tag and run
+For this earlier comparison, check out `0.95.0`, fetch the `0.94.0` tag and run
 `uv run --locked --group benchmarks python -m benchmarks.runtime --rounds 8 0.94.0 checkout`
 from the repository root. The runner writes `.benchmarks/runtime.json`.
 See [the benchmark instructions](https://github.com/python-anydi/anydi/blob/main/benchmarks/README.md#anydi-startup-and-requests)

@@ -517,11 +517,15 @@ def test_benchmark_inject_request_async(
 
 
 def test_benchmark_first_resolution(benchmark: BenchmarkFixture) -> None:
+    from anydi._resolver import _compile_source
+
     def setup():
         container = Container()
         for cls in GRAPH:
             container.register(cls)
         container.build()
+        # Earlier benchmarks in this process may have compiled the same graph.
+        _compile_source.cache_clear()
         return (container, Application), {}
 
     app = benchmark.pedantic(Container.resolve, setup=setup)

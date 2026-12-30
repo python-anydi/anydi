@@ -52,7 +52,13 @@ async def say_hello(
 ```
 
 
-Routes added after `install` are validated as they are added, so `install` and route registration can go in either order.
+`install()` validates existing routes and checks new routes as you add them.
+
+`Provide` and `Inject()` look up the container on the event loop. You can
+still call `anydi.ext.fastapi.get_container(connection)` synchronously.
+If you set `app.dependency_overrides[get_container]` in a test, injected
+parameters and explicit `Depends(get_container)` dependencies use the same
+override. FastAPI still runs synchronous overrides in its thread pool.
 
 
 ## Mounted applications
