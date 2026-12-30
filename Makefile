@@ -1,4 +1,4 @@
-.PHONY: help lint fmt test benchmark-frameworks benchmark-overhead benchmark-scaling benchmark-runtime
+.PHONY: help lint fmt test benchmark-frameworks benchmark-overhead benchmark-scaling benchmark-runtime benchmark-load benchmark-pressure
 .DEFAULT_GOAL := help
 
 help:
@@ -30,3 +30,9 @@ benchmark-scaling: ## Compare total construction times at six chain lengths
 
 benchmark-runtime: ## Measure startup, peak memory, resolution and FastAPI throughput
 	uv run --locked --group benchmarks python -m benchmarks.runtime $(VERSIONS)
+
+benchmark-load: ## Measure concurrent FastAPI latency and retained memory
+	@uv run --locked --group benchmarks python -m benchmarks.load
+
+benchmark-pressure: ## Measure lazy reference creation and resolver cache reuse
+	@uv run --locked --group benchmarks python -m benchmarks.pressure $(VERSIONS)

@@ -183,4 +183,5 @@ jobs:
         run: >-
           uv run --locked --group benchmarks pytest
           benchmarks/frameworks.py benchmarks/scaling.py benchmarks/runtime.py
+          benchmarks/load.py benchmarks/pressure.py
           --benchmark-disable

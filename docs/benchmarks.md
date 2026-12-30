@@ -269,3 +269,65 @@ The runner writes `.benchmarks/runtime.json`. To test a local change, replace
 `0.96.0` with `checkout`. See the [benchmark instructions](https://github.com/python-anydi/anydi/blob/main/benchmarks/README.md#anydi-startup-and-requests)
 to render the chart. The [previous release](https://github.com/python-anydi/anydi/blob/0.95.0/docs/benchmarks.md#startup-and-requests)
 covers the changes from `0.94.0` to `0.95.0`.
+
+## Overlapping FastAPI requests
+
+In this [local run](assets/load.json), each row covers 10,000 requests on
+`CPython 3.14.7` on macOS arm64 with `AnyDI` at commit `1144c94`.
+Each worker runs on the same event loop and waits for its response before
+sending the next request. The in-process `HTTPX` client skips network I/O.
+
+| Workers | Requests/s | p50 | p95 | p99 |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 5,032 | 0.161 ms | 0.315 ms | 0.466 ms |
+| 10 | 5,993 | 1.638 ms | 2.074 ms | 2.373 ms |
+| 100 | 6,077 | 16.360 ms | 18.362 ms | 19.324 ms |
+| 500 | 5,551 | 87.325 ms | 102.841 ms | 109.326 ms |
+
+The route uses a singleton configuration and nine request-scoped objects.
+It yields to other tasks before checking a lazy reference against the
+injected application. These timings include the scope checks and scheduling.
+The sequential throughput benchmark uses a different route.
+
+A separate pass sent 100,000 requests with 100 workers. After each batch
+of 10,000 requests, the runner forced garbage collection. No tracked
+`Application` instance survived any collection. At the end, `tracemalloc`
+reported 50,969 bytes of live allocations and a peak of 3,488,549 bytes.
+Those figures cover allocations during the pass, including the test client.
+They exclude memory allocated before tracing started.
+
+Run `make benchmark-load` to repeat both measurements.
+
+## Creating lazy references
+
+The [seven paired runs](assets/pressure.json) compare the median time to
+create one `Container.ref()` per distinct singleton. Each sample starts a
+new process. The timer excludes provider registration, build and first access.
+
+| References | `0.96.0` | `1144c94` |
+| ---: | ---: | ---: |
+| 6 | 33.9 µs | 33.4 µs |
+| 100 | 169 µs | 129 µs |
+| 1,000 | 5.31 ms | 1.10 ms |
+| 5,000 | 114.18 ms | 5.75 ms |
+
+The container tracks each dependency in a dictionary so repeated references
+keep their original validation order. With six references the difference
+was under a microsecond.
+
+### Resolver cache reuse
+
+The same run resolved 256 classes that each take one keyword-only argument
+of type `Config`. A second container then resolved them in the same order.
+The counts include the shared `Config` resolver.
+
+| Argument names | First pass hits / misses | Second pass hits / misses | Cached entries |
+| --- | ---: | ---: | ---: |
+| Same name | 255 / 2 | 257 / 0 | 2 |
+| Distinct names | 0 / 257 | 0 / 257 | 128 |
+
+Distinct keyword names change the generated code. In this example the
+access order evicts each entry before the second pass reaches it.
+Both versions showed the same counts. Run
+`make benchmark-pressure VERSIONS="0.96.0 checkout"` with the local
+`0.96.0` tag to compare your checkout.

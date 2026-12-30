@@ -235,7 +235,7 @@ def sources(directory: Path, tags: list[str]) -> dict[str, Path]:
     return paths
 
 
-def measure(tags: list[str], rounds: int):
+def measure(tags: list[str], rounds: int, module: str = "benchmarks.runtime"):
     samples = {tag: [] for tag in tags}
     with TemporaryDirectory() as tmp:
         paths = sources(Path(tmp), tags)
@@ -244,13 +244,26 @@ def measure(tags: list[str], rounds: int):
             for tag in order:
                 sys.stderr.write(f"Round {index + 1}/{rounds}  {tag}\n")
                 output = subprocess.check_output(
-                    [sys.executable, "-m", "benchmarks.runtime", "--worker"],
+                    [sys.executable, "-m", module, "--worker"],
                     cwd=paths[tag],
                     env={**os.environ, "PYTHONPATH": str(ROOT)},
                 )
                 samples[tag].append(json.loads(output))
             order = order[1:] + order[:1]
     return samples
+
+
+def checkout_commit() -> str | None:
+    if not subprocess.run(
+        ["git", "status", "--porcelain", "--", "anydi"],
+        cwd=ROOT,
+        capture_output=True,
+        check=True,
+    ).stdout:
+        return subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
+        ).strip()
+    return None
 
 
 def main():
@@ -293,18 +306,8 @@ def main():
         "requests": REQUESTS,
         "samples": samples,
     }
-    if (
-        "checkout" in samples
-        and not subprocess.run(
-            ["git", "status", "--porcelain", "--", "anydi"],
-            cwd=ROOT,
-            capture_output=True,
-            check=True,
-        ).stdout
-    ):
-        data["anydi_commit"] = subprocess.check_output(
-            ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
-        ).strip()
+    if "checkout" in samples and (commit := checkout_commit()):
+        data["anydi_commit"] = commit
     output.write_text(json.dumps(data, indent=2) + "\n")
     for tag, rows in samples.items():
         sys.stdout.write(f"{tag}\n")
