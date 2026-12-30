@@ -272,7 +272,14 @@ def payment_client_mock() -> Iterator[mock.MagicMock]:
         yield payment_client_mock
 ```
 
-This works for the container named by `anydi_container` and for a global container that exists once the tests are collected. The plugin turns test mode off again when the session ends. A container from your own `container` fixture enters test mode when the fixture first runs.
+This works for the container named by `anydi_container` and for a global
+container that exists at collection time. The plugin turns off the test
+mode it enabled when the session ends.
+
+If you supply a different container through a `container` fixture, the
+plugin enables test mode for the lifetime of that fixture. Global references
+follow the fixture through its teardown. Afterwards the plugin restores the
+previous global container and leaves any pre-existing test mode in place.
 
 #### Turning the plugin off
 

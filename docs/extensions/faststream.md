@@ -108,7 +108,11 @@ async def process_order(
 anydi.ext.faststream.install(broker, container)
 ```
 
-The `RequestScopedMiddleware` processes each message in its own request context, so request-scoped dependencies are resolved and isolated per message.
+`RequestScopedMiddleware` opens a fresh request context for each message.
+Two concurrent messages get separate request-scoped instances even when
+you publish both from the same active request. When the handler returns,
+raises or gets cancelled, the middleware exits the message scope and
+restores the previous context.
 
 ## Custom scoped dependencies
 
@@ -170,4 +174,6 @@ async def process_message(
 anydi.ext.faststream.install(broker, container)
 ```
 
-This pattern allows you to share state and resources across messages within a custom scope.
+This example reuses an active `batch` scope. To share state across several
+messages, open that scope around the whole batch and ensure the handlers
+inherit it. Without an existing batch scope, each call opens its own.

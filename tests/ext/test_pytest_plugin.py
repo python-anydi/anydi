@@ -451,3 +451,41 @@ def test_test_mode_off_after_session(
     result.assert_outcomes(passed=1)
     assert probe._test_mode is False
     assert get_global_container_or_none() is outer_global
+
+
+@pytest.mark.parametrize("already_enabled", [False, True])
+def test_fixture_restores_container_after_teardown(
+    pytester: pytest.Pytester, already_enabled: bool
+) -> None:
+    _write_ini(pytester, anydi="true")
+    pytester.makepyfile(
+        test_fixture=f"""
+        import pytest
+        from anydi import Container, get_global_container, set_global_container
+
+        original = Container()
+        replacement = Container()
+        if {already_enabled}:
+            replacement.enable_test_mode()
+        set_global_container(original)
+
+        @pytest.fixture
+        def verify_restoration():
+            yield
+            assert get_global_container() is original
+            assert replacement._test_mode is {already_enabled}
+            assert original._test_mode
+
+        @pytest.fixture
+        def container(verify_restoration):
+            yield replacement
+            assert get_global_container() is replacement
+            assert replacement._test_mode
+
+        def test_inside(container):
+            assert get_global_container() is replacement
+            assert replacement._test_mode
+
+        """
+    )
+    pytester.runpytest_subprocess().assert_outcomes(passed=1)

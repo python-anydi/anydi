@@ -36,10 +36,13 @@ CONTAINER_SCOPE_KEY = "anydi.container"
 
 
 def get_container(connection: HTTPConnection) -> Container:
+    state = getattr(connection.scope.get("app"), "state", None)
+    if state is not None and getattr(state, "anydi_watching_routes", False):
+        # A separately installed sub-application owns its routes.
+        return cast(Container, state.container)
     container = connection.scope.get(CONTAINER_SCOPE_KEY)
     if container is None:
-        # A mounted application has state of its own, which nobody filled.
-        container = getattr(connection.app.state, "container", None)
+        container = getattr(state, "container", None)
     if container is None:
         raise RuntimeError(
             "No container is installed on this application. Call "
@@ -80,15 +83,19 @@ def _iter_routes(
             yield route
         elif _IncludedRouter is not None and isinstance(route, _IncludedRouter):
             yield from _iter_routes(route.original_router.routes)
-        elif isinstance(route, Mount):
+        elif isinstance(route, Mount) and not _installed(route.app):
             yield from _iter_routes(getattr(route.app, "routes", ()))
 
 
+def _installed(app: Any) -> bool:
+    return getattr(getattr(app, "state", None), "anydi_watching_routes", False)
+
+
 def _iter_apps(app: Any) -> Iterator[Any]:
-    """Yield the application and every application mounted under it."""
+    """Stop at mounts that manage their own container and route validation."""
     yield app
     for route in getattr(app, "routes", ()):
-        if isinstance(route, Mount) and hasattr(route.app, "routes"):
+        if isinstance(route, Mount) and not _installed(route.app):
             yield from _iter_apps(route.app)
 
 
@@ -147,7 +154,7 @@ def _validate_routes(
 
 def _watch_routes(app: FastAPI, patched: set[tuple[Any, ...]]) -> None:
     """Validate routes added after `install()`, as they are added."""
-    if getattr(app.state, "anydi_watching_routes", False):
+    if _installed(app):
         return
     app.state.anydi_watching_routes = True
     router = app.router

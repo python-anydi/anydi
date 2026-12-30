@@ -296,3 +296,66 @@ def test_install_websocket_resource_cleanup() -> None:
 
     # After connection closed
     assert cleanup_called == ["setup", "cleanup"]
+
+
+def test_mounted_app_with_own_providers() -> None:
+    outer = Container()
+    inner = Container()
+    inner.register(str, lambda: "inner", scope="request")
+    sub = FastAPI(middleware=[Middleware(RequestScopedMiddleware, container=inner)])
+
+    @sub.get("/leaf")
+    async def leaf(value: Provide[str]) -> str:
+        return value
+
+    anydi.ext.fastapi.install(sub, inner)
+    app = FastAPI(middleware=[Middleware(RequestScopedMiddleware, container=outer)])
+    app.mount("/sub", sub)
+    anydi.ext.fastapi.install(app, outer)
+
+    with TestClient(app) as client:
+        assert client.get("/sub/leaf").json() == "inner"
+
+
+def test_mounted_app_with_own_singleton_and_outer_middleware() -> None:
+    outer = Container()
+    inner = Container()
+    outer.register(str, lambda: "outer")
+    inner.register(str, lambda: "inner")
+    sub = FastAPI()
+
+    @sub.get("/leaf")
+    async def leaf(value: Provide[str]) -> str:
+        return value
+
+    anydi.ext.fastapi.install(sub, inner)
+    app = FastAPI(middleware=[Middleware(RequestScopedMiddleware, container=outer)])
+    anydi.ext.fastapi.install(app, outer)
+    app.mount("/sub", sub)
+    with TestClient(app) as client:
+        assert client.get("/sub/leaf").json() == "inner"
+
+
+def test_repeated_middleware_on_same_mount_shares_request() -> None:
+    container = Container()
+    opened: list[str] = []
+
+    @container.provider(scope="request")
+    def event() -> Iterator[None]:
+        opened.append("start")
+        yield
+        opened.append("end")
+
+    middleware = [Middleware(RequestScopedMiddleware, container=container)]
+    app = FastAPI(middleware=middleware)
+    sub = FastAPI(middleware=middleware)
+
+    @sub.get("/leaf")
+    async def leaf() -> str:
+        return "ok"
+
+    app.mount("/sub", sub)
+    anydi.ext.fastapi.install(app, container)
+    with TestClient(app) as client:
+        assert client.get("/sub/leaf").json() == "ok"
+    assert opened == ["start", "end"]

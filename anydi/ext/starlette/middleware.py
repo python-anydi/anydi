@@ -10,8 +10,6 @@ except ImportError:  # pragma: no cover - CI installs it
     )
     raise ImportError(message) from None
 
-from contextlib import AsyncExitStack
-
 from starlette.requests import Request
 from starlette.types import ASGIApp, Receive, Scope, Send
 from starlette.websockets import WebSocket
@@ -32,29 +30,32 @@ class RequestScopedMiddleware:
             await self.app(scope, receive, send)
             return
 
-        # A mounted application replaces `scope["app"]` with itself.
-        scope["anydi.container"] = self.container
-
-        async with AsyncExitStack() as stack:
-            # Create request context first (parent scope)
-            request_context = await stack.enter_async_context(
-                self.container.arequest_context()
-            )
-
-            # For WebSocket connections, create websocket context (child scope)
-            websocket_context = None
-            if scope["type"] == "websocket" and self.container.has_scope("websocket"):
-                websocket_context = await stack.enter_async_context(
-                    self.container.ascoped_context("websocket")
-                )
-
-            if scope["type"] == "http":
-                request = Request(scope, receive=receive, send=send)
-                request_context.set(Request, request)
-            else:
-                websocket = WebSocket(scope, receive=receive, send=send)
-                request_context.set(WebSocket, websocket)
-                if websocket_context is not None:
-                    websocket_context.set(WebSocket, websocket)
-
+        # A mount with the same middleware is still part of this connection.
+        previous = scope.get("anydi.container")
+        if previous is self.container:
             await self.app(scope, receive, send)
+            return
+
+        scope["anydi.container"] = self.container
+        try:
+            async with self.container.ascoped_context("request", isolated=True) as ctx:
+                if scope["type"] == "http":
+                    ctx.set(Request, Request(scope, receive=receive, send=send))
+                    await self.app(scope, receive, send)
+                    return
+
+                websocket = WebSocket(scope, receive=receive, send=send)
+                ctx.set(WebSocket, websocket)
+                if self.container.has_scope("websocket"):
+                    async with self.container.ascoped_context(
+                        "websocket", isolated=True
+                    ) as connection:
+                        connection.set(WebSocket, websocket)
+                        await self.app(scope, receive, send)
+                else:
+                    await self.app(scope, receive, send)
+        finally:
+            if previous is None:
+                scope.pop("anydi.container", None)
+            else:
+                scope["anydi.container"] = previous

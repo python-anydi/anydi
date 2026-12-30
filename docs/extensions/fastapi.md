@@ -84,7 +84,11 @@ app.mount("/admin", admin)
 anydi.ext.fastapi.install(app, container)
 ```
 
-A sub-application that was installed with a container of its own keeps it.
+If you install a separate container on a sub-application, call `install()`
+on the child before mounting it. The child validates its routes against
+its own container. Add `RequestScopedMiddleware` on the child as well if
+it needs scoped dependencies from that container. When both middleware
+instances use the same container, they share one scope for the connection.
 
 
 ## Lifespan support
@@ -191,7 +195,16 @@ async def get_user(
 anydi.ext.fastapi.install(app, container)
 ```
 
-The middleware puts the `Request` into the request context for the length of the call. Registering it with `from_context=True` is what lets a request-scoped provider take it as a parameter.
+The middleware puts the `Request` into the request context for the length
+of the call. Register it with `from_context=True` so providers can take it
+as a parameter.
+
+In `FastAPI` and `Starlette`, each HTTP request and WebSocket connection
+gets a fresh request scope even if the caller already has an active one.
+The middleware restores the caller's context when the application returns,
+raises or gets cancelled. For a WebSocket it closes the connection scope
+before the request scope. See [resource cleanup](../usage/providers/resources.md)
+for handling cancellation in asynchronous providers.
 
 
 ## WebSocket support

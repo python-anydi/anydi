@@ -44,6 +44,19 @@ when you create them. Keep synchronous and asynchronous startup
 and shutdown paired. See [resource management](providers/resources.md) for
 cancellation and cleanup.
 
+### Upgrading integrations from 0.91
+
+Starting with `0.92.0`, a request context you open around a client call
+stays separate from the context the middleware opens for that call.
+This applies to HTTP requests, WebSocket connections and messages handled
+by the `FastStream` middleware. `Typer` also opens fresh request and custom
+scopes for each injected callback that needs them.
+
+If a test used `context.set()` on the outer request to supply a dependency
+to a handler, switch to a [test override](testing.md#overriding-dependencies)
+or provide the value inside the handler's own scope. An explicit nested
+`container.arequest_context()` still reuses an active context by default.
+
 ### Concurrent resolution
 
 Since `0.89.1`, a worker thread calling `resolve()` and a task calling
