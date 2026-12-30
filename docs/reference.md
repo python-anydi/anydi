@@ -8,6 +8,10 @@ Everything `AnyDI` exports, with the docstrings from the source.
 
 ::: anydi.import_container
 
+## Diagnostics
+
+::: anydi.Diagnostic
+
 ## Markers
 
 `Provide` annotates a parameter with the type to resolve. `Inject` is the
