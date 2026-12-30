@@ -383,6 +383,47 @@ def test_overrides_in_test_mode_whatever_runs_first(
     result.assert_outcomes(passed=2)
 
 
+def test_injection_sees_test_fixtures(pytester: pytest.Pytester) -> None:
+    pytester.makepyfile(app=_APP, conftest=_OVERRIDING_CONFTEST)
+    _write_ini(pytester, anydi_container="app:container")
+    pytester.makepyfile(
+        test_local="""
+        from unittest import mock
+
+        import pytest
+        from anydi import Provide
+        from app import Repository, container
+
+
+        @pytest.fixture
+        def anyio_backend():
+            return "asyncio"
+
+
+        @pytest.fixture(params=["one", "two"])
+        def local_repo(request, function_repo):
+            replacement = getattr(mock.sentinel, request.param)
+            with container.override(Repository, replacement):
+                yield replacement
+            assert container.resolve(Repository) is mock.sentinel.function_repo
+
+
+        def test_explicit(repo: Provide[Repository], local_repo):
+            assert repo is local_repo
+
+
+        @pytest.mark.anyio
+        async def test_auto(repo: Repository, local_repo):
+            assert repo is local_repo
+
+
+        def test_restored(repo: Repository):
+            assert repo is mock.sentinel.function_repo
+        """
+    )
+    pytester.runpytest_subprocess().assert_outcomes(passed=5)
+
+
 def test_global_container_created_at_collection(pytester: pytest.Pytester) -> None:
     pytester.makepyfile(
         app="""

@@ -125,7 +125,8 @@ class _AnydiPlugin:
             cleanup.callback(_restore_global, previous)
 
     @pytest.fixture(scope="session")
-    def container(self, request: pytest.FixtureRequest) -> Container:
+    @staticmethod
+    def container(request: pytest.FixtureRequest) -> Container:
         """Container fixture."""
         container = request.config.stash.get(CONTAINER, None)
         if container is not None:
@@ -134,13 +135,27 @@ class _AnydiPlugin:
 
     @pytest.fixture(autouse=True)
     def _anydi_inject(self, request: pytest.FixtureRequest) -> None:
-        """Inject dependencies into sync test functions."""
-        _inject(request)
+        """Resolve test arguments after fixtures have applied their overrides."""
+        parameters = _get_injectable_params(request)
+        if not parameters:
+            return
 
-    @pytest.fixture(autouse=True)
-    def _anydi_ainject(self, request: pytest.FixtureRequest) -> None:
-        """Inject dependencies into async test functions."""
-        _ainject(request)
+        # Autouse fixture order varies across pytest versions. Ask pytest to
+        # set up the test's own fixtures, leaving injected arguments to AnyDI.
+        info = request.node._fixtureinfo
+        injected = {name for name, _ in parameters}
+        for name in info.initialnames:
+            if name == request.fixturename or name in injected:
+                continue
+            if name in info.name2fixturedefs:
+                request.getfixturevalue(name)
+
+        if inspect.iscoroutinefunction(request.function) or inspect.isasyncgenfunction(
+            request.function
+        ):
+            _ainject(request, parameters)
+        else:
+            _inject(request, parameters)
 
 
 def _activate(config: pytest.Config, container: Container) -> None:
@@ -164,15 +179,8 @@ def _use_as_global(config: pytest.Config, container: Container) -> None:
     config.stash.setdefault(_REPLACED_GLOBAL, previous)
 
 
-def _inject(request: pytest.FixtureRequest) -> None:
+def _inject(request: pytest.FixtureRequest, parameters: list[tuple[str, Any]]) -> None:
     """Inject dependencies into sync test functions."""
-    if inspect.iscoroutinefunction(request.function):
-        return
-
-    parameters = _get_injectable_params(request)
-    if not parameters:
-        return
-
     container = cast(Container, request.getfixturevalue("container"))
 
     for name, dependency_type in parameters:
@@ -184,17 +192,8 @@ def _inject(request: pytest.FixtureRequest) -> None:
             logger.warning("Failed to resolve '%s' for %s", name, request.node.nodeid)
 
 
-def _ainject(request: pytest.FixtureRequest) -> None:
+def _ainject(request: pytest.FixtureRequest, parameters: list[tuple[str, Any]]) -> None:
     """Inject dependencies into async test functions."""
-    if not inspect.iscoroutinefunction(
-        request.function
-    ) and not inspect.isasyncgenfunction(request.function):
-        return
-
-    parameters = _get_injectable_params(request)
-    if not parameters:
-        return
-
     if "anyio_backend" not in request.fixturenames:
         raise pytest.fail.Exception(
             "To run async test functions with `anyio`, "

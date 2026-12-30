@@ -70,14 +70,14 @@ jobs:
         if: matrix.python == '3.11'
 
   dependencies:
-    name: Run unit tests on the ${{ matrix.name }} dependencies
+    name: Run unit tests on the ${{ matrix.name }} dependencies (pytest ${{ matrix.pytest }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         include:
-          - {name: oldest, resolution: lowest-direct, python: '3.11'}
-          - {name: newest compatible, resolution: highest, python: '3.13'}
+          - {name: oldest, resolution: lowest-direct, python: '3.11', pytest: '8'}
+          - {name: newest compatible, resolution: highest, python: '3.13', pytest: '9'}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -87,7 +87,9 @@ jobs:
           python-version: ${{ matrix.python }}
           enable-cache: true
       - name: Resolve dependencies within the supported ranges
-        run: uv sync --all-extras --dev --resolution ${{ matrix.resolution }} --upgrade
+        run: >-
+          uv sync --all-extras --dev --resolution ${{ matrix.resolution }}
+          --upgrade --upgrade-package "pytest==${{ matrix.pytest }}.*"
       - name: Run tests
         run: |
           uv run --no-sync pytest tests
