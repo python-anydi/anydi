@@ -223,6 +223,55 @@ def test_install_validates_route_added_later_unknown_annotation() -> None:
             return message
 
 
+def test_async_injection_stays_on_event_loop(monkeypatch: pytest.MonkeyPatch) -> None:
+    container = Container()
+    container.register(str, lambda: "ok", scope="request")
+    app = FastAPI(middleware=[Middleware(RequestScopedMiddleware, container=container)])
+
+    @app.get("/")
+    async def route(value: Provide[str]) -> str:
+        return value
+
+    async def unexpected_dispatch(*args: Any, **kwargs: Any) -> None:
+        raise AssertionError("Container lookup dispatched to a worker thread")
+
+    anydi.ext.fastapi.install(app, container)
+    monkeypatch.setattr(
+        "fastapi.dependencies.utils.run_in_threadpool", unexpected_dispatch
+    )
+    with TestClient(app) as client:
+        assert client.get("/").json() == "ok"
+
+
+def test_injection_shares_explicit_container_override() -> None:
+    original = Container()
+    original.register(str, lambda: "original")
+    replacement = Container()
+    replacement.register(str, lambda: "replacement")
+    calls = []
+
+    def override() -> Container:
+        calls.append(True)
+        return replacement
+
+    app = FastAPI()
+
+    @app.get("/")
+    async def route(
+        value: Provide[str], explicit: Annotated[Container, Depends(get_container)]
+    ) -> str:
+        assert value == explicit.resolve(str)
+        return value
+
+    anydi.ext.fastapi.install(app, original)
+    with TestClient(app) as client:
+        app.dependency_overrides[get_container] = override
+        assert client.get("/").json() == "replacement"
+        assert calls == [True]
+        app.dependency_overrides.clear()
+        assert client.get("/").json() == "original"
+
+
 def test_get_container_without_install() -> None:
     """The error names what to call instead of raising an AttributeError."""
     app = FastAPI()

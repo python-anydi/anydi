@@ -1,4 +1,6 @@
 import asyncio
+import gc
+import weakref
 from collections.abc import AsyncIterator, Iterator
 from typing import Any, Self
 
@@ -8,11 +10,50 @@ from pytest_mock import MockerFixture
 import anydi._types
 from anydi import Container
 from anydi._provider import Provider, ProviderParameter
-from anydi._resolver import InstanceProxy
+from anydi._resolver import InstanceProxy, _compile_source
 from anydi._types import NOT_SET as ANYDI_NOT_SET
 
 
 class TestResolver:
+    async def test_reused_code_keeps_provider_names_and_contexts_local(self) -> None:
+        class A:
+            def __init__(self, left: str) -> None:
+                self.left = left
+
+        class B:
+            def __init__(self, right: str) -> None:
+                self.right = right
+
+        first = Container()
+        second = Container()
+        first.register(str, lambda: "one", scope="request")
+        second.register(str, lambda: "two", scope="request")
+        first.register(A, scope="request")
+        second.register(B, scope="request")
+        async with first.arequest_context(), second.arequest_context():
+            assert (await first.aresolve(A)).left == "one"
+            misses = _compile_source.cache_info().misses
+            assert (await second.aresolve(B)).right == "two"
+            assert _compile_source.cache_info().misses == misses
+            assert (await first.acreate(A, left="custom")).left == "custom"
+            assert (await second.acreate(B, right="other")).right == "other"
+            assert first.create(A, left="custom").left == "custom"
+            assert second.create(B, right="other").right == "other"
+            assert first.resolve(A).left == "one"
+            assert second.resolve(B).right == "two"
+
+    def test_compiled_code_does_not_keep_container_alive(self) -> None:
+        class Service: ...
+
+        with Container() as container:
+            container.register(Service, scope="singleton")
+            service = weakref.ref(container.resolve(Service))
+            owner = weakref.ref(container)
+        del container
+        gc.collect()
+        assert owner() is None
+        assert service() is None
+
     @pytest.mark.parametrize("scope", ["request", "custom"])
     async def test_warm_scoped_alias_follows_active_context(self, scope: str) -> None:
         class Port: ...

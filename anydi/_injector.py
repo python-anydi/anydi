@@ -52,7 +52,7 @@ class Injector:
 
             @functools.wraps(call)
             async def awrapper(*args: P.args, **kwargs: P.kwargs) -> T:
-                for name, annotation in injected_params.items():
+                for name, annotation in injected_params:
                     kwargs[name] = await self.container.aresolve(annotation)
                 return cast(T, await call(*args, **kwargs))
 
@@ -62,7 +62,7 @@ class Injector:
 
         @functools.wraps(call)
         def wrapper(*args: P.args, **kwargs: P.kwargs) -> T:
-            for name, annotation in injected_params.items():
+            for name, annotation in injected_params:
                 kwargs[name] = self.container.resolve(annotation)
             return call(*args, **kwargs)
 
@@ -70,15 +70,15 @@ class Injector:
 
         return wrapper
 
-    def _get_injected_params(self, call: Callable[..., Any]) -> dict[str, Any]:
+    def _get_injected_params(self, call: Callable[..., Any]) -> list[tuple[str, Any]]:
         """Get the injected parameters of a callable object."""
-        injected_params: dict[str, Any] = {}
+        injected_params = []
         for parameter in inspect.signature(call, eval_str=True).parameters.values():
             dependency_type, should_inject, _ = self.validate_parameter(
                 parameter, call=call
             )
             if should_inject:
-                injected_params[parameter.name] = dependency_type
+                injected_params.append((parameter.name, dependency_type))
                 if not inspect.iscoroutinefunction(call):
                     self.dependencies[dependency_type] = True
         return injected_params
