@@ -151,3 +151,79 @@ async def test_cancelled_scope_runs_sync_cleanup_and_async_task_group() -> None:
             await anyio.sleep(0)
 
     assert events == ["client", "connection"]
+
+
+@pytest.mark.parametrize("asynchronous", [False, True])
+async def test_resource_enters_after_request_exit(asynchronous: bool) -> None:
+    container = Container()
+    started = asyncio.Event()
+    resume = asyncio.Event()
+    closed: list[str] = []
+    loop = asyncio.get_running_loop()
+
+    @container.provider(scope="request")
+    def sync_resource() -> Iterator[str]:
+        loop.call_soon_threadsafe(started.set)
+        asyncio.run_coroutine_threadsafe(resume.wait(), loop).result(timeout=5)
+        try:
+            yield "sync"
+        finally:
+            closed.append("sync")
+
+    @container.provider(scope="request")
+    async def async_resource() -> AsyncIterator[bytes]:
+        started.set()
+        await resume.wait()
+        try:
+            yield b"async"
+        finally:
+            await asyncio.sleep(0)
+            closed.append("async")
+
+    async with container.arequest_context():
+        task = asyncio.create_task(container.aresolve(bytes if asynchronous else str))
+        await asyncio.wait_for(started.wait(), timeout=5)
+
+    resume.set()
+    with pytest.raises(LookupError, match="closed"):
+        await asyncio.wait_for(task, timeout=5)
+    assert closed == ["async" if asynchronous else "sync"]
+
+
+async def test_resource_cannot_join_a_stack_already_being_closed() -> None:
+    container = Container()
+    closing = asyncio.Event()
+    finished = asyncio.Event()
+    events: list[str] = []
+
+    @container.provider(scope="request")
+    async def first() -> AsyncIterator[str]:
+        try:
+            yield "first"
+        finally:
+            closing.set()
+            await asyncio.wait_for(finished.wait(), timeout=5)
+            events.append("first closed")
+
+    @container.provider(scope="request")
+    async def late() -> AsyncIterator[bytes]:
+        events.append("late opened")
+        try:
+            yield b"late"
+        finally:
+            events.append("late closed")
+
+    async def child() -> None:
+        await closing.wait()
+        try:
+            with pytest.raises(LookupError, match="closed"):
+                await container.aresolve(bytes)
+        finally:
+            finished.set()
+
+    async with container.arequest_context():
+        await container.aresolve(str)
+        task = asyncio.create_task(child())
+    await task
+    assert events.count("late opened") == events.count("late closed")
+    assert events[-1] == "first closed"

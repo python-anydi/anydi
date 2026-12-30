@@ -801,6 +801,9 @@ class Resolver:
                 f"before attempting to use it.')"
             )
 
+        if with_override and scope not in ("singleton", "transient"):
+            resolver_lines.append("    context._ensure_open()")
+
         if scope == "transient" and not with_override:
             resolver_lines = ["_resolver = _create_instance"]
         elif scope == "transient":
@@ -881,17 +884,10 @@ class Resolver:
         elif scope == "transient":
             create_resolver_lines.append("    context = None")
         else:
-            # Custom scopes (including "request")
-            # Inline context retrieval to avoid method call overhead
-            create_resolver_lines.append("    try:")
-            create_resolver_lines.append("        context = _scoped_context_var.get()")
-            create_resolver_lines.append("    except LookupError:")
             create_resolver_lines.append(
-                f"        raise LookupError("
-                f"'The {scope} context has not been started. "
-                f"Please ensure that the {scope} context is properly initialized "
-                f"before attempting to use it.')"
+                "    context = container._get_scoped_context(_scope)"
             )
+            ns["_scope"] = scope
 
         if with_override:
             self._add_override_check(create_resolver_lines, include_not_set=True)
@@ -981,6 +977,7 @@ class Resolver:
         )
 
         if with_override:
+            resolver_lines.append("    context._ensure_open()")
             self._add_override_check(resolver_lines)
 
         # Check if instance is set in context
@@ -1074,8 +1071,9 @@ class Resolver:
             return instance
         return InstanceProxy(instance, dependency_type=dependency_type)
 
-    def _resolve_wrapped(self, dependency_type: Any, context: Any) -> Any:
+    def _resolve_wrapped(self, proxy: InstanceProxy, context: Any) -> Any:
         """Resolve a wrapped dependency, preferring an override, then the context."""
+        dependency_type = proxy.dependency_type
         override = self._get_override_for(dependency_type)
         if override is not NOT_SET:
             return override
@@ -1084,6 +1082,10 @@ class Resolver:
             # A different binding may be active now. Start from the original scope.
             if isinstance(context, _OverrideContext):
                 context = context.parent
+            if context._closed:
+                # The service still owns its injected value. Never rebind it
+                # to a different request after the creation scope has exited.
+                return proxy.__wrapped__
             cached = self.instance_context(key, context).get(key)
             if cached is not NOT_SET:
                 return cached
@@ -1103,7 +1105,7 @@ class Resolver:
             return instance
 
         wrapped = {
-            name: value.dependency_type
+            name: value
             for name, value in instance.__dict__.items()
             if isinstance(value, InstanceProxy)
         }

@@ -130,6 +130,19 @@ you publish both from the same active request. When the handler returns,
 raises or gets cancelled, the middleware exits the message scope and
 restores the previous context.
 
+### Retries and redelivery
+
+When a broker delivers the same message through the middleware again,
+the next attempt gets fresh request-scoped dependencies. This also applies
+when a Redis Streams consumer reads a pending entry again. Configure
+acknowledgements and redelivery in the broker.
+
+A retry loop inside a handler stays in the same scope. If each attempt
+needs a separate transaction, open
+`async with container.ascoped_context("request", isolated=True)` inside
+the loop and resolve the transaction in that block. A dependency you
+received as a handler argument still belongs to the original scope.
+
 ## Custom scoped dependencies
 
 You can use custom scopes with FastStream by creating custom middleware for your scope:

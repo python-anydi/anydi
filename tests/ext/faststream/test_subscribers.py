@@ -4,8 +4,10 @@ from collections.abc import AsyncIterator
 from uuid import uuid4
 
 import pytest
+from faststream.exceptions import NackMessage
 from faststream.redis import RedisBroker, RedisRouter, StreamSub, TestRedisBroker
 from pydantic import BaseModel
+from redis.asyncio import Redis
 
 import anydi.ext.faststream
 from anydi import Container, Inject, Provide
@@ -287,6 +289,7 @@ async def test_failed_message_releases_its_resource(cancel: bool) -> None:
     broker = RedisBroker(middlewares=(RequestScopedMiddleware,))
     services = Container()
     started = asyncio.Event()
+    attempts: list[RequestContext] = []
     closed: list[RequestContext] = []
 
     @services.provider(scope="request")
@@ -300,6 +303,9 @@ async def test_failed_message_releases_its_resource(cancel: bool) -> None:
 
     @broker.subscriber("fail")
     async def handle(message: str, ctx: Provide[RequestContext]) -> None:
+        attempts.append(ctx)
+        if len(attempts) > 1:
+            return
         started.set()
         if cancel:
             await asyncio.Event().wait()
@@ -320,8 +326,68 @@ async def test_failed_message_releases_its_resource(cancel: bool) -> None:
             # TestRedisBroker also delivers the handler error to its waiter.
             with pytest.raises(ValueError, match="handler failed"):
                 await handle.wait_call(timeout=5)
+        assert closed == attempts
         assert len(closed) == 1
+        # A retry dispatched through the broker enters the middleware again.
+        await br.publish("test", channel="fail")
+        assert len(attempts) == 2
+        assert attempts[0] is not attempts[1]
+        assert closed == attempts
         assert parent not in closed
         assert await services.aresolve(RequestContext) is parent
     assert closed[-1] is parent
-    assert len(closed) == 2
+    assert len(closed) == 3
+
+
+async def test_redis_redelivery_opens_a_new_scope() -> None:
+    url = os.getenv("ANYDI_TEST_REDIS_URL")
+    if not url:
+        raise pytest.skip.Exception("Set ANYDI_TEST_REDIS_URL to test a Redis server")
+
+    stream = f"anydi-{uuid4().hex}"
+    container = Container()
+    seen: list[tuple[str, RequestContext]] = []
+    closed: list[RequestContext] = []
+    done = asyncio.Event()
+
+    @container.provider(scope="request")
+    async def context() -> AsyncIterator[RequestContext]:
+        ctx = RequestContext("worker")
+        try:
+            yield ctx
+        finally:
+            await asyncio.sleep(0)
+            closed.append(ctx)
+            done.set()
+
+    async def consume(last_id: str) -> None:
+        done.clear()
+        broker = RedisBroker(url, middlewares=(RequestScopedMiddleware,))
+        sub = StreamSub(stream, group="workers", consumer="one", last_id=last_id)
+
+        @broker.subscriber(stream=sub)
+        async def handler(message: str, ctx: Provide[RequestContext]) -> None:
+            seen.append((message, ctx))
+            if last_id == ">":
+                raise NackMessage()
+
+        anydi.ext.faststream.install(broker, container)
+        async with broker:
+            await broker.start()
+            if last_id == ">":
+                await broker.publish("job", stream=stream)
+            await asyncio.wait_for(done.wait(), timeout=10)
+
+    async with Redis.from_url(url) as client:
+        try:
+            await consume(">")
+            assert (await client.xpending(stream, "workers"))["pending"] == 1
+            # Reopen the same consumer on its pending entries, without publishing.
+            await consume("0")
+            assert (await client.xpending(stream, "workers"))["pending"] == 0
+        finally:
+            await client.delete(stream)
+
+    assert [message for message, _ in seen] == ["job", "job"]
+    assert closed == [ctx for _, ctx in seen]
+    assert closed[0] is not closed[1]

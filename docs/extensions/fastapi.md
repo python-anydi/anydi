@@ -212,6 +212,19 @@ raises or gets cancelled. For a WebSocket it closes the connection scope
 before the request scope. See [resource cleanup](../usage/providers/resources.md)
 for handling cancellation in asynchronous providers.
 
+### Streaming and background tasks
+
+The request scope stays open while a `StreamingResponse` produces its
+body and while the response awaits its `BackgroundTasks`. Both sync and
+async callbacks can access the same request-scoped instance as the route.
+If a client disconnects, the middleware closes the scope when the
+application finishes handling the disconnect. A background callback can
+fail or never run, so put resource cleanup in the provider's `finally` block.
+
+An `asyncio.create_task()` call can outlive the response. If the task
+needs its own session, pass the job data and open
+`async with container.ascoped_context("request", isolated=True)` inside
+the task. Resolve the session there.
 
 ## WebSocket support
 

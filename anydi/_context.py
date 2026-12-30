@@ -7,7 +7,7 @@ from collections.abc import Generator
 from contextvars import Token
 from functools import partial
 from types import TracebackType
-from typing import TYPE_CHECKING, Any, Self
+from typing import TYPE_CHECKING, Any, Never, Self
 from weakref import WeakKeyDictionary
 
 import anyio.to_thread
@@ -54,12 +54,27 @@ class _ACloseOnce(_CloseOnce):
         return await self._exit(*exc_info)
 
 
+class _ClosedItems(dict[Any, Any]):
+    """Reject lookups in inherited contexts without slowing down live cache hits."""
+
+    def _reject(self, *args: Any, **kwargs: Any) -> Never:
+        raise LookupError("The scope has closed. Open a new scope in this task.")
+
+    # Compiled resolvers test the cache before reading it. Inlined and
+    # from_context dependencies call get() directly.
+    __bool__ = __contains__ = __getitem__ = __setitem__ = get = _reject
+
+
+_CLOSED = _ClosedItems()
+
+
 class InstanceContext:
     """A context to store instances."""
 
     __slots__ = (
         "_async_lock",
         "_closers",
+        "_closing",
         "_items",
         "_lock",
         "_opening",
@@ -69,6 +84,7 @@ class InstanceContext:
 
     def __init__(self, lock: threading.RLock | None = None) -> None:
         self._items: dict[Any, Any] = {}
+        self._closing = False
         self._overlays: WeakKeyDictionary[Any, InstanceContext] | None = None
         self._stack: list[_CloseOnce] | None = None
         # Publish one lock with the context, before any thread can resolve.
@@ -76,6 +92,14 @@ class InstanceContext:
         self._async_lock: AsyncRLock | None = None
         self._closers: dict[Any, _CloseOnce] | None = None
         self._opening: dict[Any, tuple[int, threading.Lock]] | None = None
+
+    @property
+    def _closed(self) -> bool:
+        return self._items is _CLOSED
+
+    def _ensure_open(self) -> None:
+        if self._items is _CLOSED:
+            _CLOSED._reject()
 
     def for_override(self, binding: Any, key: Any) -> InstanceContext:
         """Keep cold dependent values local to their binding and original scope."""
@@ -99,11 +123,21 @@ class InstanceContext:
         """Set an instance in the context."""
         self._items[key] = value
 
+    def _accepts_resources(self) -> bool:
+        # Cleanup may still read existing dependencies, but the exit stack
+        # can no longer take ownership of another resource.
+        return not self._closing and self._items is not _CLOSED
+
     def enter(
         self, cm: contextlib.AbstractContextManager[Any], key: Any = NOT_SET
     ) -> Any:
         """Enter the context."""
+        if not self._accepts_resources():
+            _CLOSED._reject()
         instance = cm.__enter__()
+        if not self._accepts_resources():
+            cm.__exit__(None, None, None)
+            _CLOSED._reject()
         self._push(_CloseOnce(cm.__exit__, key))
         return instance
 
@@ -111,7 +145,12 @@ class InstanceContext:
         self, cm: contextlib.AbstractAsyncContextManager[Any], key: Any = NOT_SET
     ) -> Any:
         """Enter the context asynchronously."""
+        if not self._accepts_resources():
+            _CLOSED._reject()
         instance = await cm.__aenter__()
+        if not self._accepts_resources():
+            await cm.__aexit__(None, None, None)
+            _CLOSED._reject()
         self._push(_ACloseOnce(cm.__aexit__, key))
         return instance
 
@@ -288,6 +327,9 @@ class _OverrideContext(InstanceContext):
         super().__init__(parent.lock())
         self.parent = parent
 
+    def _accepts_resources(self) -> bool:
+        return self.parent._accepts_resources()
+
     def alock(self) -> AsyncRLock:
         return self.parent.alock()
 
@@ -429,7 +471,7 @@ class ScopedContext:
             raise RuntimeError(f"The {self._scope} context is already entered.")
         if not self._isolated:
             context = self._var.get(None)
-            if context is not None:
+            if context is not None and context._items is not _CLOSED:
                 return context
         context = InstanceContext()
         self._token = self._var.set(context)
@@ -438,8 +480,10 @@ class ScopedContext:
 
     def __enter__(self) -> InstanceContext:
         context = self._enter()
-        if self._token is not None and (
-            events := self._container._scope_events.get(self._scope)
+        if (
+            self._container._scope_events
+            and self._token is not None
+            and (events := self._container._scope_events.get(self._scope))
         ):
             try:
                 for dependency_type in events:
@@ -465,14 +509,19 @@ class ScopedContext:
         try:
             if not context._stack:
                 return False
+            context._closing = True
             return context.__exit__(exc_type, exc_val, exc_tb)
         finally:
+            context._items = _CLOSED
+            context._overlays = None
             self._var.reset(token)
 
     async def __aenter__(self) -> InstanceContext:
         context = self._enter()
-        if self._token is not None and (
-            events := self._container._scope_events.get(self._scope)
+        if (
+            self._container._scope_events
+            and self._token is not None
+            and (events := self._container._scope_events.get(self._scope))
         ):
             try:
                 for dependency_type in events:
@@ -498,6 +547,9 @@ class ScopedContext:
         try:
             if not context._stack:
                 return False
+            context._closing = True
             return await context.__aexit__(exc_type, exc_val, exc_tb)
         finally:
+            context._items = _CLOSED
+            context._overlays = None
             self._var.reset(token)

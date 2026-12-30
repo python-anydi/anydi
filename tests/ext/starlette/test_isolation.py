@@ -3,8 +3,9 @@ from collections.abc import AsyncIterator
 from unittest.mock import AsyncMock
 
 import pytest
-from starlette.requests import Request
-from starlette.types import Receive, Scope, Send
+from starlette.requests import ClientDisconnect, Request
+from starlette.responses import StreamingResponse
+from starlette.types import Message, Receive, Scope, Send
 from starlette.websockets import WebSocket
 
 from anydi import Container
@@ -150,3 +151,46 @@ async def test_nested_http_error_restores_outer_container() -> None:
     scope: Scope = {"type": "http"}
     await RequestScopedMiddleware(app, outer)(scope, AsyncMock(), AsyncMock())
     assert "anydi.container" not in scope
+
+
+async def test_failed_stream_send_closes_request() -> None:
+    container = Container()
+    events: list[str] = []
+
+    @container.provider(scope="request")
+    async def session() -> AsyncIterator[Session]:
+        try:
+            yield Session()
+        finally:
+            await asyncio.sleep(0)
+            events.append("closed")
+
+    async def chunks() -> AsyncIterator[bytes]:
+        await container.aresolve(Session)
+        yield b"chunk"
+
+    async def send(message: Message) -> None:
+        if message["type"] == "http.response.body":
+            events.append("send")
+            raise BrokenPipeError("client disconnected")
+
+    async def receive() -> Message:
+        await asyncio.Event().wait()
+        raise AssertionError("Unexpected receive")
+
+    scope: Scope = {
+        "type": "http",
+        "method": "GET",
+        "asgi": {"version": "3.0", "spec_version": "2.4"},
+    }
+    app = RequestScopedMiddleware(StreamingResponse(chunks()), container)
+    async with asyncio.timeout(5):
+        try:
+            await app(scope, receive, send)
+        except* (BrokenPipeError, ClientDisconnect):
+            # Starlette versions differ in how they report a failed send.
+            events.append("disconnected")
+    assert events == ["send", "closed", "disconnected"]
+    assert "anydi.container" not in scope
+    with pytest.raises(LookupError):
+        await container.aresolve(Session)
