@@ -9,9 +9,10 @@ import logging
 import types
 import uuid
 import warnings
-from collections import defaultdict
+from collections import defaultdict, deque
 from collections.abc import Callable, Generator, Iterable, Sequence
 from contextvars import ContextVar
+from dataclasses import replace
 from typing import (
     Any,
     Literal,
@@ -1063,8 +1064,8 @@ class Container:
         if self.ready:
             raise RuntimeError("Container has already been built")
 
+        self._register_provided_dependencies()
         self._resolve_provider_dependencies()
-        self._detect_circular_dependencies()
         self._validate_scope_compatibility()
 
         for dependency_type in self._pending_refs:
@@ -1096,157 +1097,84 @@ class Container:
             **kwargs,
         )
 
-    def _resolve_provider_dependencies(self) -> None:
-        """Resolve all provider dependencies by filling in provider references."""
-        for dependency_type, provider in list(self._providers.items()):
-            resolved_params: list[ProviderParameter] = []
-
+    def _register_provided_dependencies(self) -> None:
+        """Discover decorated dependencies and aliases before linking providers."""
+        pending = deque(self._providers.values())
+        while pending:
+            provider = pending.popleft()
             for param in provider.parameters:
-                if param.provider is not None:
-                    # Already resolved
-                    resolved_params.append(param)
+                dependency_type = param.dependency_type
+                if self.is_registered(dependency_type):
                     continue
-
-                param_dependency_type = param.dependency_type
-
-                # Try to resolve the dependency
-                try:
-                    dep_provider = self._get_provider(param_dependency_type)
-                except LookupError:
-                    # Check if it's a @provided class
-                    if inspect.isclass(param_dependency_type) and is_provided(
-                        param_dependency_type
-                    ):
-                        provided_scope = param_dependency_type.__provided__["scope"]
-
-                        # Auto-register @provided class
-                        dep_provider = self._register_provider(
-                            param_dependency_type,
-                            param_dependency_type,
-                            provided_scope,
-                            False,
-                            False,
-                            None,
-                        )
-                        # Register aliases if specified
-                        provided_meta = param_dependency_type.__provided__
-                        for alias_type in to_list(provided_meta.get("alias")):
-                            self.alias(alias_type, param_dependency_type)
-                    elif param.has_default:
-                        # Has default, can be missing
-                        resolved_params.append(param)
-                        continue
-                    else:
-                        # Required dependency is missing
-                        raise LookupError(
-                            f"The provider `{provider}` depends on "
-                            f"`{param.name}` of type "
-                            f"`{type_repr(param_dependency_type)}`, which has not been "
-                            f"registered or set. To resolve this, ensure that "
-                            f"`{param.name}` is registered before calling build(), "
-                            f"or register it with `from_context=True` if it should be "
-                            f"provided via scoped context."
-                        ) from None
-
-                # Calculate shared_scope
-                shared_scope = (
-                    dep_provider.scope == provider.scope
-                    and provider.scope != "transient"
-                )
-
-                # If the dependency is a from_context provider, mark it appropriately
-                if dep_provider.from_context:
-                    resolved_params.append(
-                        ProviderParameter(
-                            name=param.name,
-                            dependency_type=param_dependency_type,
-                            default=param.default,
-                            has_default=param.has_default,
-                            provider=dep_provider,
-                            shared_scope=shared_scope,
-                        )
+                if inspect.isclass(dependency_type) and is_provided(dependency_type):
+                    metadata = dependency_type.__provided__
+                    dependency = self.register(
+                        dependency_type,
+                        scope=metadata["scope"],
+                        from_context=metadata.get("from_context", False),
+                        alias=metadata.get("alias"),
                     )
-                    continue
+                    pending.append(dependency)
 
-                # Create resolved parameter
-                resolved_params.append(
-                    ProviderParameter(
-                        name=param.name,
-                        dependency_type=param_dependency_type,
-                        default=param.default,
-                        has_default=param.has_default,
-                        provider=dep_provider,
-                        shared_scope=shared_scope,
-                    )
-                )
+    def _resolve_provider_dependencies(self) -> None:
+        """Link providers in dependency order, rejecting cycles along the way."""
+        resolved: set[Any] = set()
+        path: dict[Any, int] = {}
 
-            # Replace provider with resolved version
-            resolved_provider = Provider(
-                factory=provider.factory,
-                scope=provider.scope,
-                dependency_type=provider.dependency_type,
-                parameters=tuple(resolved_params),
-                is_class=provider.is_class,
-                is_coroutine=provider.is_coroutine,
-                is_generator=provider.is_generator,
-                is_async_generator=provider.is_async_generator,
-                is_async=provider.is_async,
-                is_resource=provider.is_resource,
-                from_context=provider.from_context,
-            )
-            self._providers[dependency_type] = resolved_provider
-
-    def _detect_circular_dependencies(self) -> None:
-        """Detect circular dependencies in the provider graph."""
-
-        def visit(
-            dependency_type: Any,
-            provider: Provider,
-            path: list[str],
-            visited: set[Any],
-            in_path: set[Any],
-        ) -> None:
-            """DFS traversal to detect cycles."""
-            if dependency_type in in_path:
-                # Found a cycle!
-                cycle_start = next(
-                    i for i, name in enumerate(path) if name == str(provider)
-                )
-                cycle_path = " -> ".join([*path[cycle_start:], str(provider)])
+        def visit(dependency_type: Any) -> Provider:
+            provider = self._providers[dependency_type]
+            if dependency_type in resolved:
+                return provider
+            if dependency_type in path:
+                cycle = list(path)[path[dependency_type] :]
+                cycle.append(dependency_type)
+                cycle_path = " -> ".join(str(self._providers[key]) for key in cycle)
                 raise ValueError(
                     f"Circular dependency detected: {cycle_path}. "
                     f"Please restructure your dependencies to break the cycle."
                 )
 
-            if dependency_type in visited:
-                return
-
-            visited.add(dependency_type)
-            in_path.add(dependency_type)
-            path.append(str(provider))
-
-            # Visit dependencies
+            path[dependency_type] = len(path)
+            parameters: list[ProviderParameter] = []
             for param in provider.parameters:
-                # Look up the dependency provider from self._providers instead of
-                # using param.provider, which might be stale/unresolved
-                if param.dependency_type in self._providers:
-                    dep_provider = self._providers[param.dependency_type]
-                    visit(
-                        param.dependency_type,
-                        dep_provider,
-                        path,
-                        visited,
-                        in_path,
+                canonical = self._resolve_alias(param.dependency_type)
+                if canonical not in self._providers:
+                    if param.has_default:
+                        parameters.append(
+                            replace(param, provider=None, shared_scope=False)
+                        )
+                        continue
+                    raise LookupError(
+                        f"The provider `{provider}` depends on "
+                        f"`{param.name}` of type "
+                        f"`{type_repr(param.dependency_type)}`, which has not been "
+                        f"registered or set. To resolve this, ensure that "
+                        f"`{param.name}` is registered before calling build(), "
+                        f"or register it with `from_context=True` if it should be "
+                        f"provided via scoped context."
                     )
 
-            path.pop()
-            in_path.remove(dependency_type)
+                dependency = visit(canonical)
+                parameters.append(
+                    replace(
+                        param,
+                        provider=dependency,
+                        shared_scope=(
+                            dependency.scope == provider.scope
+                            and provider.scope != "transient"
+                        ),
+                    )
+                )
 
-        visited: set[Any] = set()
+            del path[dependency_type]
+            resolved.add(dependency_type)
+            if parameters:
+                provider = replace(provider, parameters=tuple(parameters))
+                self._providers[dependency_type] = provider
+            return provider
 
-        for dependency_type, provider in self._providers.items():
-            if dependency_type not in visited:
-                visit(dependency_type, provider, [], visited, set())
+        for dependency_type in self._providers:
+            visit(dependency_type)
 
     def _validate_scope_compatibility(self) -> None:
         """Validate that all dependencies have compatible scopes."""
