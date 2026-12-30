@@ -1,6 +1,7 @@
 import gc
 import weakref
 from collections.abc import Iterator
+from contextvars import Context
 from unittest import mock
 
 import pytest
@@ -166,7 +167,10 @@ class TestGlobalRef:
             service_mock = mock.Mock(spec=Service)
             service_mock.ident = "overridden"
 
+            assert service.ident == "global"
             with container.override(Service, service_mock):
+                assert service.ident == "overridden"
+                assert Context().run(lambda: service.ident) == "global"
                 assert service.ident == "overridden"
 
             assert service.ident == "global"

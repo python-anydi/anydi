@@ -3,7 +3,7 @@
 ## Overriding dependencies
 
 Use the `.override(dependency_type, instance)` context manager to replace a dependency temporarily during testing. It helps you isolate code from its dependencies.
-The `container.override()` works only inside the `with` block. When the block ends, the original dependency comes back.
+When the block ends, `AnyDI` restores the previous binding, even if the block raises an exception or the task gets cancelled.
 
 ```python
 from dataclasses import dataclass
@@ -63,6 +63,35 @@ def test_handler() -> None:
         assert get_items() == [Item(name="mock1"), Item(name="mock2")]
 ```
 
+### Nested overrides and parallel tests
+
+You can override the same dependency twice. Its aliases share the same binding.
+The inner block restores the outer replacement when it exits.
+
+```python
+def test_nested_overrides() -> None:
+    outer = Repository()
+    inner = Repository()
+
+    with container.test_mode():
+        original = container.resolve(Repository)
+        with container.override(Repository, outer):
+            with container.override(Repository, inner):
+                assert container.resolve(Repository) is inner
+            assert container.resolve(Repository) is outer
+        assert container.resolve(Repository) is original
+```
+
+Since `0.89.0`, `test_mode()` and `override()` follow the current Python context.
+A new `asyncio` task inherits the bindings active when you create it. It keeps
+them even if the parent exits the block. Changes in one task stay local to it.
+A worker running in a fresh context starts without overrides. APIs such as
+`asyncio.to_thread()` copy the caller's context.
+
+Tasks can still share the same replacement object, singleton or request scope.
+Use a separate replacement in each task if your test mutates it. For separate
+request data, open an [isolated scope](scopes.md) inside each task.
+
 ### Overriding lazy references
 
 Dependencies obtained with [`container.ref()`](references.md) are overridden the same way. A reference always asks the container for the current instance. The override applies even if the reference was already used:
@@ -85,41 +114,33 @@ def test_handler() -> None:
 
 ## Test mode
 
-When overriding dependencies in tests, `AnyDI` uses a special **test mode** that enables proper override support throughout the dependency graph. Test mode ensures that overridden dependencies are correctly propagated to all dependent services.
-
-### Enabling test mode
-
-You can enable test mode in two ways:
-
-**Using the context manager (recommended):**
+Enter `container.test_mode()` before you first resolve a service. In test mode,
+`AnyDI` tracks dependencies stored as attributes on objects with a `__dict__`.
+A service can then see a new repository through `service.repo` even if you
+resolved the service before entering `override()`.
 
 ```python
-with container.test_mode():
-    with container.override(Repository, mock.Mock(spec=Repository)):
-        # Every resolution here uses the override
+def test_existing_service() -> None:
+    with container.test_mode():
         service = container.resolve(Service)
+        replacement = Repository()
+        with container.override(Repository, replacement):
+            assert service.repo is replacement
 ```
 
-**Using explicit methods:**
+Services created outside test mode keep their original references. An override
+also can't recompute a value that a constructor or factory already calculated.
+Use `container.create()` or `await container.acreate()` inside the block to get
+a fresh result.
 
-```python
-container.enable_test_mode()
-try:
-    with container.override(Repository, mock.Mock(spec=Repository)):
-        service = container.resolve(Service)
-finally:
-    container.disable_test_mode()
-```
+If a provider first runs under an override of one of its declared dependencies,
+`AnyDI` caches its result separately for that binding and scope. Other contexts
+can still resolve the original provider. Resources follow the lifetime of the
+owning scope, so exiting an override block alone doesn't close them.
 
-### Why test mode matters
-
-`AnyDI` compiles optimized resolvers for fast dependency resolution. Test mode switches to a separate set of resolvers that include override checking logic. This ensures:
-
-- Overrides are checked at every resolution point
-- Nested dependencies correctly receive overridden instances
-- No performance impact in production (normal resolvers have no override checks)
-
-**Note:** If you use the pytest plugin (see below), test mode is automatically enabled for you.
+The [pytest plugin](#the-pytest-plugin) enables test mode for the whole
+container. You can do the same with `container.enable_test_mode()` and
+`container.disable_test_mode()`. Each override still follows the current context.
 
 ## Overriding providers with modules
 

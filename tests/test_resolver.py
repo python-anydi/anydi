@@ -534,12 +534,12 @@ class TestResolver:
 
         override_instance = Service()
         override_instance.name = "override"
-        resolver.add_override(Service, override_instance)
+        token = resolver.add_override(Service, override_instance)
 
         service_provider = container.providers[Service]
         resolver.compile(service_provider, is_async=False)
 
-        resolver.remove_override(Service)
+        resolver.remove_override(token)
 
     def test_resolver_override_check_include_not_set(self) -> None:
         """Test override check with include_not_set=True logic."""
@@ -882,12 +882,12 @@ class TestResolver:
         container = Container()
 
         resolver = container._resolver
-        resolver.add_override(int, 10)
+        token = resolver.add_override(int, 10)
 
         assert resolver.override_mode is True
         assert resolver._get_override_for(int) == 10
 
-        resolver.remove_override(int)
+        resolver.remove_override(token)
 
         assert resolver.override_mode is False
         assert resolver._get_override_for(int) is anydi._types.NOT_SET

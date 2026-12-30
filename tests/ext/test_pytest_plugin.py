@@ -1,3 +1,4 @@
+import asyncio
 import sys
 from typing import Annotated, Any
 from unittest import mock
@@ -186,6 +187,23 @@ def test_override_works_for_injected_service(
     assert service.get_item(100) is None
 
 
+async def test_overlapping_overrides_on_injected_service(
+    container: Container, service: Provide[Service]
+) -> None:
+    original = service.repo
+    barrier = asyncio.Barrier(2)
+
+    async def worker() -> None:
+        replacement = Repository()
+        with container.override(Repository, replacement):
+            await barrier.wait()
+            assert service.repo is replacement
+
+    async with asyncio.timeout(5):
+        await asyncio.gather(worker(), worker())
+    assert service.repo is original
+
+
 def test_explicit_provide_in_test(service: Provide[Service]) -> None:
     """Test explicit injection via Provide[T] in test functions."""
     assert isinstance(service, Service)
@@ -289,6 +307,7 @@ def session_repo():
 def function_repo():
     with container.override(Repository, mock.sentinel.function_repo):
         yield
+    assert container.resolve(Repository) is mock.sentinel.session_repo
 """
 
 

@@ -47,7 +47,7 @@ class Ref(ObjectProxy):
         instance = container.resolve(self._self_dependency_type)
 
         # Only singletons are cached, otherwise instances would leak across scopes
-        if self._self_cache:
+        if self._self_cache and container._cache_refs:
             scope = container._get_provider(self._self_dependency_type).scope
             if scope == "singleton":
                 self._self_instance = instance

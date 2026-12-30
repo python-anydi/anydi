@@ -4,20 +4,19 @@ from __future__ import annotations
 
 import contextlib
 import inspect
+from contextvars import ContextVar, Token
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any, Generic, TypeVar, cast
 
 import anyio.to_thread
 import wrapt
 from typing_extensions import type_repr
 
-from ._context import ResolutionSlot
+from ._context import ResolutionSlot, _OverrideContext
 from ._provider import Provider
 from ._types import NOT_SET, is_async_context_manager, is_context_manager
 
 if TYPE_CHECKING:
-    from contextvars import ContextVar
-
     from ._container import Container
     from ._context import InstanceContext
 
@@ -186,6 +185,40 @@ class _InlineCall:
 CompiledDependencies = dict[int, tuple[Provider, CompiledResolver | _InlineCall]]
 
 
+@dataclass(eq=False, slots=True, weakref_slot=True)
+class _Override:
+    instance: Any
+
+
+T = TypeVar("T")
+
+
+class _ContextCache(Generic[T]):
+    """Route lookups per execution context on containers used for testing."""
+
+    def __init__(
+        self, resolver: Resolver, normal: dict[Any, T], testing: dict[Any, T]
+    ) -> None:
+        self.resolver = resolver
+        self.normal = normal
+        self.testing = testing
+
+    def _active(self) -> dict[Any, T]:
+        return self.testing if self.resolver.override_mode else self.normal
+
+    def __getitem__(self, key: Any) -> T:
+        return self._active()[key]
+
+    def __setitem__(self, key: Any, value: T) -> None:
+        self._active()[key] = value
+
+    def get(self, key: Any) -> T | None:
+        return self._active().get(key)
+
+    def __contains__(self, key: Any) -> bool:
+        return key in self._active()
+
+
 class Resolver:
     def __init__(self, container: Container) -> None:
         self._container = container
@@ -196,44 +229,45 @@ class Resolver:
         self._override_cache: dict[Any, ResolutionSlot] = {}
         self._async_override_cache: dict[Any, CompiledResolver] = {}
         self._inline_contexts: dict[Any, ContextVar[InstanceContext]] = {}
-        # Override instances storage
-        self._overrides: dict[Any, Any] = {}
-        # Mode state, kept as plain attributes to keep resolution cheap
-        self.override_mode = False
-        self.sync_cache = self._cache
-        self.async_cache = self._async_cache
+        self._dependencies: dict[Any, set[Any]] = {}
+        self._overrides: ContextVar[dict[Any, _Override]] = ContextVar(
+            "anydi_overrides"
+        )
+        self.sync_cache: dict[Any, ResolutionSlot] | _ContextCache[ResolutionSlot] = (
+            self._cache
+        )
+        self.async_cache: (
+            dict[Any, CompiledResolver] | _ContextCache[CompiledResolver]
+        ) = self._async_cache
 
-    def refresh_mode(self) -> None:
-        """Recompute the override mode and select the matching caches."""
-        self.override_mode = bool(self._overrides) or self._container._test_mode
-        if self.override_mode:
-            self.sync_cache = self._override_cache
-            self.async_cache = self._async_override_cache
-        else:
-            self.sync_cache = self._cache
-            self.async_cache = self._async_cache
+    @property
+    def override_mode(self) -> bool:
+        return self._container._test_mode or self._overrides.get(None) is not None
 
-        self._container._sync_cache = self.sync_cache
+    def enable_context_caches(self) -> None:
+        """Keep plain dict lookups until a container first uses test features."""
+        if self.sync_cache is self._cache:
+            self.async_cache = _ContextCache(
+                self, self._async_cache, self._async_override_cache
+            )
+            sync_cache = _ContextCache(self, self._cache, self._override_cache)
+            self._container._sync_cache = sync_cache
+            self.sync_cache = sync_cache
 
-    def add_override(self, dependency_type: Any, instance: Any) -> None:
-        """Add an override for a type, its canonical type, and all aliases."""
-        self._overrides[dependency_type] = instance
-        canonical_type = self._container.aliases.get(dependency_type)
-        if canonical_type is not None:
-            self._overrides[canonical_type] = instance
-        for alias in self._container.get_aliases_for(dependency_type):
-            self._overrides[alias] = instance
-        self.refresh_mode()
+    def add_override(
+        self, dependency_type: Any, instance: Any
+    ) -> Token[dict[Any, _Override]]:
+        """Replace one canonical binding without mutating an inherited mapping."""
+        self.enable_context_caches()
+        key = self._container._resolve_alias(dependency_type)
+        values = self._overrides.get({}).copy()
+        # Reinserting a key keeps the innermost binding last.
+        values.pop(key, None)
+        values[key] = _Override(instance)
+        return self._overrides.set(values)
 
-    def remove_override(self, dependency_type: Any) -> None:
-        """Remove an override for a type, its canonical type, and all aliases."""
-        self._overrides.pop(dependency_type, None)
-        canonical_type = self._container.aliases.get(dependency_type)
-        if canonical_type is not None:
-            self._overrides.pop(canonical_type, None)
-        for alias in self._container.get_aliases_for(dependency_type):
-            self._overrides.pop(alias, None)
-        self.refresh_mode()
+    def remove_override(self, token: Token[dict[Any, _Override]]) -> None:
+        self._overrides.reset(token)
 
     def clear_caches(self) -> None:
         """Clear all cached resolvers."""
@@ -243,6 +277,7 @@ class Resolver:
         self._override_cache.clear()
         self._async_override_cache.clear()
         self._inline_contexts.clear()
+        self._dependencies.clear()
 
     def get_inlined(self, key: Any) -> Any:
         var = self._inline_contexts.get(key)
@@ -392,8 +427,11 @@ class Resolver:
         for idx, param in enumerate(provider.parameters):
             key = param.dependency_type
             dependency, compiled = dependencies.get(idx, (None, None))
-            shared = param.shared_scope and (
-                dependency is None or dependency.scope == provider.scope
+            # Shared-scope cache hits would bypass a child's override check.
+            shared = (
+                not with_override
+                and param.shared_scope
+                and (dependency is None or dependency.scope == provider.scope)
             )
             arg = f"arg_{idx}"
             lines.append(f"    if defaults is not None and '{param.name}' in defaults:")
@@ -576,7 +614,9 @@ class Resolver:
 
         if scope != "transient":
             create_lines.append("    if store:")
-            if scope == "singleton":
+            if with_override:
+                create_lines.append("        context.set(_dependency_type, inst)")
+            elif scope == "singleton":
                 create_lines.append("        _slot.value = inst")
             else:
                 create_lines.append("        items[_dependency_type] = inst")
@@ -626,8 +666,11 @@ class Resolver:
         else:
             if with_override:
                 self._add_override_check(resolver_lines)
-
-            if scope == "singleton":
+                resolver_lines.append(
+                    "    context = resolver.instance_context(_dependency_type, context)"
+                )
+                hit = "if (inst := context.get(_dependency_type)) is not NOT_SET_:"
+            elif scope == "singleton":
                 hit = "if (inst := _slot.value) is not NOT_SET_:"
             else:
                 resolver_lines.append("    items = context._items")
@@ -814,7 +857,40 @@ class Resolver:
 
     def _get_override_for(self, dependency_type: Any) -> Any:
         """Hook for checking if a dependency type has an override."""
-        return self._overrides.get(dependency_type, NOT_SET)
+        values = self._overrides.get(None)
+        if values is None:
+            return NOT_SET
+        binding = values.get(self._container._resolve_alias(dependency_type))
+        return binding.instance if binding is not None else NOT_SET
+
+    def instance_context(self, key: Any, context: InstanceContext) -> InstanceContext:
+        """Use the innermost override affecting this provider's dependency tree."""
+        values = self._overrides.get(None)
+        if not values:
+            return context
+        dependencies = self._dependencies.get(key)
+        if dependencies is None:
+            dependencies = self._dependencies[key] = self._dependency_keys(key)
+        for dependency in reversed(values):
+            if dependency in dependencies:
+                return context.for_override(values[dependency], key)
+        return context
+
+    def _dependency_keys(self, key: Any) -> set[Any]:
+        pending = [key]
+        seen: set[Any] = set()
+        while pending:
+            current = pending.pop()
+            if current in seen:
+                continue
+            seen.add(current)
+            provider = self._container.providers.get(current)
+            if provider is not None:
+                pending.extend(
+                    self._container._resolve_alias(p.dependency_type)
+                    for p in provider.parameters
+                )
+        return seen
 
     def _wrap_for_override(self, dependency_type: Any, instance: Any) -> Any:
         """Hook for wrapping dependencies to enable override patching."""
@@ -824,10 +900,15 @@ class Resolver:
 
     def _resolve_wrapped(self, dependency_type: Any, context: Any) -> Any:
         """Resolve a wrapped dependency, preferring an override, then the context."""
-        if dependency_type in self._overrides:
-            return self._overrides[dependency_type]
+        override = self._get_override_for(dependency_type)
+        if override is not NOT_SET:
+            return override
         if context is not None:
-            cached = context.get(dependency_type, NOT_SET)
+            key = self._container._resolve_alias(dependency_type)
+            # A different binding may be active now. Start from the original scope.
+            if isinstance(context, _OverrideContext):
+                context = context.parent
+            cached = self.instance_context(key, context).get(key)
             if cached is not NOT_SET:
                 return cached
         return self._container.resolve(dependency_type)
@@ -836,8 +917,9 @@ class Resolver:
         self, dependency_type: Any, instance: Any, context: Any = None
     ) -> Any:
         """Hook for patching resolved instances to support override."""
-        if dependency_type in self._overrides:
-            return self._overrides[dependency_type]
+        override = self._get_override_for(dependency_type)
+        if override is not NOT_SET:
+            return override
 
         if not hasattr(instance, "__dict__") or hasattr(
             instance, "__resolver_getter__"
