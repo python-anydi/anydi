@@ -36,7 +36,8 @@ Main features:
 
 ## Performance
 
-Compare three synchronous workloads across **10 Python DI frameworks**.
+Compare `AnyDI 0.96.0` with nine other Python DI frameworks across three
+synchronous workloads.
 
 * **Singleton** retrieves the cached application once.
 * **Transient** builds a fresh chain of **10 objects**.
@@ -47,8 +48,9 @@ time per operation. Shorter bars are faster.
 
 ![Singleton, transient and scoped resolution times for ten Python DI frameworks](https://raw.githubusercontent.com/python-anydi/anydi/main/docs/assets/frameworks.svg)
 
-[See the full results and methodology](https://github.com/python-anydi/anydi/blob/main/docs/benchmarks.md) or
-[compare startup, memory and async requests](https://github.com/python-anydi/anydi/blob/main/docs/benchmarks.md#startup-and-requests).
+[See the results and methodology](https://github.com/python-anydi/anydi/blob/main/docs/benchmarks.md),
+[compare first resolution and FastAPI throughput](https://github.com/python-anydi/anydi/blob/main/docs/benchmarks.md#first-resolution-and-asgi-requests)
+or [check startup time and memory use](https://github.com/python-anydi/anydi/blob/main/docs/benchmarks.md#startup-and-requests).
 
 ## Installation
 

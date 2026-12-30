@@ -256,7 +256,7 @@ def runtime_svg(data):
     size = max(before[0]["graphs"], key=int)
     rows = []
     max_ratio = 1.0
-    for label, key, divisor, unit in (
+    metrics = [
         ("Registration", "register_ns", 1e6, "ms"),
         ("Build", "build_ns", 1e6, "ms"),
         ("Check", "check_ns", 1e6, "ms"),
@@ -265,7 +265,20 @@ def runtime_svg(data):
         ("Cached scoped object", "async_scoped_cached_ns", 1, "ns"),
         ("Empty request", "async_empty_request_ns", 1, "ns"),
         ("Request with two lookups", "async_request_ns", 1e3, "µs"),
-    ):
+    ]
+    headings = [f"{int(size):,} providers", "Async resolution of ten objects"]
+    # Older snapshots only timed the two groups above.
+    if "next_container_ns" in before[0]["lookups"]:
+        headings.append("First resolution and Starlette requests")
+        metrics.extend(
+            [
+                ("First chain in process", "first_ns", 1e6, "ms"),
+                ("Next container", "next_container_ns", 1e6, "ms"),
+                ("All 1,000 tree nodes", "tree_1000_ns", 1e6, "ms"),
+                ("Starlette handler", "starlette_ns", 1e3, "µs"),
+            ]
+        )
+    for label, key, divisor, unit in metrics:
         values = []
         for runs in (before, after):
             records = [
@@ -281,7 +294,7 @@ def runtime_svg(data):
                 "label": label,
                 "times": [f"{v:,.2f} {unit}" for v in values],
                 "ratio": ratio,
-                "change": f"{ratio - 1:+.1%}",
+                "change": "0.0%" if abs(ratio - 1) < 0.0005 else f"{ratio - 1:+.1%}",
             }
         )
     return (
@@ -296,7 +309,8 @@ def runtime_svg(data):
                 else name
                 for name in samples
             ],
-            size=f"{int(size):,}",
+            headings=headings,
+            height=134 + 260 * len(headings),
             python=data["python"],
             count=len(before),
         )

@@ -194,6 +194,17 @@ def test_published_runtime_chart():
     labels = ElementTree.fromstring(chart).findall(".//{*}text")
     assert labels
     assert all(label.text for label in labels)
+    assert {"First chain in process", "Starlette handler"} <= {
+        label.text for label in labels
+    }
+
+    # A previous release snapshot lacks the later ASGI and tree measurements.
+    for runs in data["samples"].values():
+        for sample in runs:
+            sample["lookups"].pop("next_container_ns")
+    legacy = ElementTree.fromstring(runtime_svg(data))
+    assert legacy.get("height") == "654"
+    assert "Starlette handler" not in set(legacy.itertext())
 
 
 def test_tree_links():
