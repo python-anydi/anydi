@@ -17,6 +17,30 @@ class Holder:
         self.item = item
 
 
+async def test_worker_sees_replaced_singleton_after_release_and_reset() -> None:
+    c = Container()
+    last = Item()
+    values = iter([None, (), last])
+    c.register(object, lambda: next(values), scope="singleton")
+    c.build()
+
+    with ThreadPoolExecutor(max_workers=1) as pool:
+
+        def read() -> object:
+            return pool.submit(c.resolve, object).result(timeout=5)
+
+        assert read() is None
+        assert read() is None
+        assert await c.aresolve(object) is None
+        c.release(object)
+        second = await c.aresolve(object)
+        assert second == ()
+        assert read() is second
+        c.reset()
+        assert read() is last
+        assert await c.aresolve(object) is last
+
+
 @pytest.mark.parametrize("scope", ["singleton", "request", "custom"])
 def test_threads_share_first_resource_and_close_once(scope: str) -> None:
     c = Container()

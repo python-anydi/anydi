@@ -299,15 +299,34 @@ class _OverrideContext(InstanceContext):
         super()._push(closer)
 
 
+class _CachedValue:
+    """Publish once so readers can return the shared instance directly."""
+
+    __slots__ = ("value",)
+
+    def __init__(self, value: Any) -> None:
+        self.value = value
+
+
 class ResolutionSlot:
     """A sync cache entry. Singleton resolvers share its value across modes."""
 
-    __slots__ = ("compiled", "resolve", "value")
+    __slots__ = ("compiled", "entry", "resolve")
 
     def __init__(self) -> None:
-        self.value: Any = NOT_SET
+        # A single read captures both presence and the value, including None.
+        self.entry: _CachedValue | None = None
         self.compiled: CompiledResolver | None = None
         self.resolve: Any = None
+
+    @property
+    def value(self) -> Any:
+        entry = self.entry
+        return NOT_SET if entry is None else entry.value
+
+    @value.setter
+    def value(self, instance: Any) -> None:
+        self.entry = None if instance is NOT_SET else _CachedValue(instance)
 
     def bind(self, compiled: CompiledResolver | None) -> None:
         # Keep the callable directly accessible on transient and scoped lookups.
