@@ -172,6 +172,17 @@ This works with:
 - Multiple type parameters: `Handler[T, U]` with partial specialization
 - Nested generics: `list[Repository[T]]` → `list[Repository[User]]`
 
+## Validating dependencies
+
+`container.build()` follows dependencies from registered providers, including
+decorated classes it discovers along the way. It checks for missing dependencies,
+incompatible scopes and cycles through aliases without calling provider factories.
+For a class marked with `@request(from_context=True)`, supply the instance in the
+request context at runtime.
+
+If a provider depends only on an alias, register or scan its implementation
+before calling `build()` so the container can discover it.
+
 ## Scanning
 
 Use `scan()` to discover decorated classes at startup:

@@ -1030,6 +1030,116 @@ class TestContainerBuild:
         ):
             container.build()
 
+    def test_build_detects_cycle_through_alias(self, container: Container) -> None:
+        class Port:
+            pass
+
+        class Service:
+            def __init__(self, port: Port) -> None:
+                self.port = port
+
+        class Adapter(Port):
+            def __init__(self, service: Service) -> None:
+                self.service = service
+
+        container.register(Service)
+        container.register(Adapter, alias=Port)
+
+        with pytest.raises(
+            ValueError,
+            match=r"Circular dependency detected: .*Service -> .*Adapter -> .*Service",
+        ):
+            container.build()
+        assert not container.ready
+
+    def test_build_validates_nested_auto_registration(
+        self, container: Container
+    ) -> None:
+        class Database:
+            pass
+
+        @singleton
+        class Repository:
+            def __init__(self, db: Database) -> None:
+                self.db = db
+
+        @singleton
+        class Service:
+            def __init__(self, repo: Repository) -> None:
+                self.repo = repo
+
+        class Handler:
+            def __init__(self, service: Service) -> None:
+                self.service = service
+
+        container.register(Handler)
+        with pytest.raises(LookupError, match=r"Repository.*`db`.*Database"):
+            container.build()
+        assert not container.ready
+
+        container.register(Database)
+        container.build()
+        assert container.resolve(Handler).service.repo.db is container.resolve(Database)
+
+    def test_build_validates_auto_registered_scopes(self, container: Container) -> None:
+        @request
+        class Session:
+            pass
+
+        @singleton
+        class Repository:
+            def __init__(self, session: Session) -> None:
+                self.session = session
+
+        @container.provider(scope="singleton")
+        def service(repo: Repository) -> str:
+            raise AssertionError("build() must not run factories")
+
+        with pytest.raises(ValueError, match=r"Repository.*cannot depend on.*Session"):
+            container.build()
+
+    def test_build_auto_registers_context_dependency(
+        self, container: Container
+    ) -> None:
+        @request(from_context=True)
+        class User:
+            def __init__(self, name: str) -> None:
+                self.name = name
+
+        @container.provider(scope="request")
+        def username(user: User) -> str:
+            return user.name
+
+        container.build()
+        with container.request_context() as context:
+            context.set(User, User("Alice"))
+            assert container.resolve(str) == "Alice"
+
+    def test_build_links_alias_discovered_later(self, container: Container) -> None:
+        class Port:
+            pass
+
+        @singleton
+        class Database:
+            pass
+
+        @singleton(alias=Port)
+        class Adapter(Port):
+            def __init__(self, db: Database) -> None:
+                self.db = db
+
+        class Service:
+            def __init__(self, port: Port, adapter: Adapter) -> None:
+                self.port = port
+                self.adapter = adapter
+
+        container.register(Service)
+        container.build()
+
+        assert "db: Database (singleton)" in container.graph()
+        service = container.resolve(Service)
+        assert service.port is service.adapter
+
     def test_build_with_provided_auto_registration(self) -> None:
         """Test that @provided classes are auto-registered during build()."""
 
@@ -1133,7 +1243,7 @@ class TestContainerBuild:
             assert result.data.value == "test"
 
     def test_build_already_resolved_parameters(self) -> None:
-        """Test build() skips already-resolved parameters."""
+        """Test build() with explicitly registered dependencies."""
         container = Container()
 
         @singleton
@@ -1197,7 +1307,6 @@ class TestContainerBuild:
         container.resolve(ServiceX)
 
         # Now call build() - ServiceX and DepA are already resolved
-        # This hits the already-resolved parameter path (lines 876-877)
         container.build()
 
         # Verify both services work
