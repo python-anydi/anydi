@@ -8,577 +8,675 @@
     "fastapi": "0.140.7",
     "starlette": "1.3.1",
     "pydantic": "2.13.4",
-    "httpx": "0.28.1"
+    "httpx": "0.28.1",
+    "dishka": "1.10.1",
+    "wireup": "2.14.0"
   },
   "calls": 100000,
   "cached_calls": 1000000,
   "first_calls": 9,
   "requests": 1000,
-  "anydi_commit": "2f2a2833adc50e3bcdf98d6414982e70922f50bd",
   "samples": {
-    "0.94.0": [
+    "0.95.0": [
       {
         "lookups": {
-          "first_ns": 1621917,
-          "start_no_resources_ns": 1234.35875,
-          "astart_no_resources_ns": 1273.12667,
-          "cached_ns": 61.050417,
-          "async_cached_ns": 119.965458,
-          "transient_ns": 621.47666,
-          "async_scoped_cached_ns": 240.48292,
-          "async_empty_request_ns": 657.26834,
-          "async_request_ns": 2690.417,
-          "manual_rps": 9657.753365123439,
-          "anydi_rps": 4321.664365603678
+          "first_ns": 1653416,
+          "next_container_ns": 1333625,
+          "start_no_resources_ns": 52.83167,
+          "astart_no_resources_ns": 92.09125,
+          "cached_ns": 59.930791,
+          "async_cached_ns": 108.241959,
+          "transient_ns": 640.71625,
+          "async_scoped_cached_ns": 170.41,
+          "async_empty_request_ns": 641.58917,
+          "async_request_ns": 2654.417,
+          "manual_rps": 9777.277719995152,
+          "depends_rps": 6771.361302016852,
+          "dishka_rps": 8924.321698451204,
+          "wireup_rps": 4995.014351300608,
+          "starlette_ns": 3766.9166,
+          "anydi_rps": 4753.209399070416,
+          "tree_1000_ns": 132228333
         },
         "graphs": {
           "100": {
-            "register_ns": 1684125,
-            "build_ns": 253625,
-            "check_ns": 272250,
-            "peak_bytes": 53269
+            "register_ns": 887125,
+            "build_ns": 170334,
+            "check_ns": 224292,
+            "peak_bytes": 46216
           },
           "1000": {
-            "register_ns": 15015250,
-            "build_ns": 2428583,
-            "check_ns": 2480958,
-            "peak_bytes": 353709
+            "register_ns": 7833917,
+            "build_ns": 1664458,
+            "check_ns": 1751875,
+            "peak_bytes": 348208
           },
           "10000": {
-            "register_ns": 142518583,
-            "build_ns": 24816959,
-            "check_ns": 27946625,
-            "peak_bytes": 3602021
+            "register_ns": 80122917,
+            "build_ns": 16843167,
+            "check_ns": 19763125,
+            "peak_bytes": 3240128
           }
         }
       },
       {
         "lookups": {
-          "first_ns": 1889000,
-          "start_no_resources_ns": 1465.645,
-          "astart_no_resources_ns": 1463.64333,
-          "cached_ns": 62.651083,
-          "async_cached_ns": 125.059042,
-          "transient_ns": 675.42541,
-          "async_scoped_cached_ns": 242.31667,
-          "async_empty_request_ns": 703.40833,
-          "async_request_ns": 2747.792,
-          "manual_rps": 6990.070039313482,
-          "anydi_rps": 2860.0703434300967
+          "first_ns": 1671708,
+          "next_container_ns": 1376042,
+          "start_no_resources_ns": 52.68667,
+          "astart_no_resources_ns": 91.47292,
+          "cached_ns": 52.551416,
+          "async_cached_ns": 99.815584,
+          "transient_ns": 613.35,
+          "async_scoped_cached_ns": 190.47084,
+          "async_empty_request_ns": 638.71292,
+          "async_request_ns": 2642.292,
+          "manual_rps": 9656.350568477083,
+          "depends_rps": 6454.980945703121,
+          "dishka_rps": 7349.498368808235,
+          "wireup_rps": 5006.39045716295,
+          "starlette_ns": 3878.2709,
+          "anydi_rps": 4770.285904366615,
+          "tree_1000_ns": 132893417
         },
         "graphs": {
           "100": {
-            "register_ns": 1741500,
-            "build_ns": 267375,
-            "check_ns": 294958,
-            "peak_bytes": 53269
+            "register_ns": 879667,
+            "build_ns": 174750,
+            "check_ns": 211625,
+            "peak_bytes": 46216
           },
           "1000": {
-            "register_ns": 18206875,
-            "build_ns": 2998959,
-            "check_ns": 3147500,
-            "peak_bytes": 353709
+            "register_ns": 7766709,
+            "build_ns": 1637708,
+            "check_ns": 1754834,
+            "peak_bytes": 348208
           },
           "10000": {
-            "register_ns": 186497416,
-            "build_ns": 31038459,
-            "check_ns": 35746583,
-            "peak_bytes": 3602021
+            "register_ns": 85625500,
+            "build_ns": 19992292,
+            "check_ns": 21351792,
+            "peak_bytes": 3240128
           }
         }
       },
       {
         "lookups": {
-          "first_ns": 1906000,
-          "start_no_resources_ns": 1405.90834,
-          "astart_no_resources_ns": 1460.245,
-          "cached_ns": 56.43425,
-          "async_cached_ns": 122.445917,
-          "transient_ns": 719.91375,
-          "async_scoped_cached_ns": 252.56083,
-          "async_empty_request_ns": 760.85042,
-          "async_request_ns": 2980.375,
-          "manual_rps": 7379.61768045702,
-          "anydi_rps": 3359.484591636574
+          "first_ns": 1587709,
+          "next_container_ns": 1297208,
+          "start_no_resources_ns": 52.63583,
+          "astart_no_resources_ns": 89.25083,
+          "cached_ns": 50.804458,
+          "async_cached_ns": 97.414542,
+          "transient_ns": 597.09833,
+          "async_scoped_cached_ns": 160.11417,
+          "async_empty_request_ns": 619.31292,
+          "async_request_ns": 2533.25,
+          "manual_rps": 10082.212071204654,
+          "depends_rps": 6761.689043417225,
+          "dishka_rps": 8933.150944594954,
+          "wireup_rps": 4999.515671919283,
+          "starlette_ns": 3767.9458,
+          "anydi_rps": 4754.523002693708,
+          "tree_1000_ns": 132258959
         },
         "graphs": {
           "100": {
-            "register_ns": 1937709,
-            "build_ns": 259833,
-            "check_ns": 391084,
-            "peak_bytes": 53269
+            "register_ns": 1013125,
+            "build_ns": 172750,
+            "check_ns": 221792,
+            "peak_bytes": 46216
           },
           "1000": {
-            "register_ns": 17531958,
-            "build_ns": 2857875,
-            "check_ns": 2929083,
-            "peak_bytes": 353709
+            "register_ns": 7715041,
+            "build_ns": 1642459,
+            "check_ns": 1751250,
+            "peak_bytes": 348208
           },
           "10000": {
-            "register_ns": 170734792,
-            "build_ns": 29357750,
-            "check_ns": 32072541,
-            "peak_bytes": 3602021
+            "register_ns": 80455458,
+            "build_ns": 16875875,
+            "check_ns": 19784583,
+            "peak_bytes": 3240128
           }
         }
       },
       {
         "lookups": {
-          "first_ns": 2267000,
-          "start_no_resources_ns": 1548.67416,
-          "astart_no_resources_ns": 1580.95625,
-          "cached_ns": 65.37025,
-          "async_cached_ns": 128.310875,
-          "transient_ns": 735.88458,
-          "async_scoped_cached_ns": 271.495,
-          "async_empty_request_ns": 821.52458,
-          "async_request_ns": 3127.25,
-          "manual_rps": 6608.895753446103,
-          "anydi_rps": 2702.6211346751056
+          "first_ns": 1608417,
+          "next_container_ns": 1287500,
+          "start_no_resources_ns": 52.06875,
+          "astart_no_resources_ns": 88.605,
+          "cached_ns": 50.972334,
+          "async_cached_ns": 97.279959,
+          "transient_ns": 597.91417,
+          "async_scoped_cached_ns": 160.36292,
+          "async_empty_request_ns": 619.05459,
+          "async_request_ns": 2505.583,
+          "manual_rps": 9941.687924232328,
+          "depends_rps": 6713.636025177559,
+          "dishka_rps": 8787.040605389138,
+          "wireup_rps": 4621.318551928872,
+          "starlette_ns": 3783.9792,
+          "anydi_rps": 4713.79598455289,
+          "tree_1000_ns": 131857625
         },
         "graphs": {
           "100": {
-            "register_ns": 2539750,
-            "build_ns": 281208,
-            "check_ns": 302708,
-            "peak_bytes": 53269
+            "register_ns": 884416,
+            "build_ns": 172792,
+            "check_ns": 217292,
+            "peak_bytes": 46216
           },
           "1000": {
-            "register_ns": 18122000,
-            "build_ns": 2872084,
-            "check_ns": 3487708,
-            "peak_bytes": 353709
+            "register_ns": 8018584,
+            "build_ns": 1680666,
+            "check_ns": 1869791,
+            "peak_bytes": 348208
           },
           "10000": {
-            "register_ns": 185602250,
-            "build_ns": 30849459,
-            "check_ns": 36473208,
-            "peak_bytes": 3602021
+            "register_ns": 84495583,
+            "build_ns": 18079209,
+            "check_ns": 19755959,
+            "peak_bytes": 3240128
           }
         }
       },
       {
         "lookups": {
-          "first_ns": 1931542,
-          "start_no_resources_ns": 1490.18625,
-          "astart_no_resources_ns": 1566.40083,
-          "cached_ns": 65.79225,
-          "async_cached_ns": 134.229958,
-          "transient_ns": 754.17875,
-          "async_scoped_cached_ns": 276.57125,
-          "async_empty_request_ns": 807.0375,
-          "async_request_ns": 3457.333,
-          "manual_rps": 6494.286651318503,
-          "anydi_rps": 2853.1955996145766
+          "first_ns": 1628375,
+          "next_container_ns": 1320875,
+          "start_no_resources_ns": 52.45958,
+          "astart_no_resources_ns": 88.6825,
+          "cached_ns": 52.389209,
+          "async_cached_ns": 98.596458,
+          "transient_ns": 599.63416,
+          "async_scoped_cached_ns": 159.84667,
+          "async_empty_request_ns": 611.97709,
+          "async_request_ns": 2520.708,
+          "manual_rps": 9855.49382183731,
+          "depends_rps": 6713.632284128223,
+          "dishka_rps": 8808.50311583621,
+          "wireup_rps": 4955.200846752649,
+          "starlette_ns": 3846.4958,
+          "anydi_rps": 4741.194973910413,
+          "tree_1000_ns": 132743250
         },
         "graphs": {
           "100": {
-            "register_ns": 2213750,
-            "build_ns": 262208,
-            "check_ns": 349083,
-            "peak_bytes": 53269
+            "register_ns": 915875,
+            "build_ns": 176667,
+            "check_ns": 211041,
+            "peak_bytes": 46216
           },
           "1000": {
-            "register_ns": 19403166,
-            "build_ns": 3240084,
-            "check_ns": 3263334,
-            "peak_bytes": 353709
+            "register_ns": 7753459,
+            "build_ns": 1643041,
+            "check_ns": 1824292,
+            "peak_bytes": 348208
           },
           "10000": {
-            "register_ns": 191849792,
-            "build_ns": 31334958,
-            "check_ns": 37631584,
-            "peak_bytes": 3602021
+            "register_ns": 79925208,
+            "build_ns": 16872042,
+            "check_ns": 21447458,
+            "peak_bytes": 3240128
           }
         }
       },
       {
         "lookups": {
-          "first_ns": 2246333,
-          "start_no_resources_ns": 1439.9175,
-          "astart_no_resources_ns": 1573.16917,
-          "cached_ns": 66.562041,
-          "async_cached_ns": 137.413625,
-          "transient_ns": 768.4725,
-          "async_scoped_cached_ns": 288.54958,
-          "async_empty_request_ns": 825.8375,
-          "async_request_ns": 3523.458,
-          "manual_rps": 6520.08430469006,
-          "anydi_rps": 2607.8934414739815
+          "first_ns": 1599542,
+          "next_container_ns": 1303458,
+          "start_no_resources_ns": 52.27166,
+          "astart_no_resources_ns": 89.27458,
+          "cached_ns": 61.368834,
+          "async_cached_ns": 108.734834,
+          "transient_ns": 593.93083,
+          "async_scoped_cached_ns": 169.45791,
+          "async_empty_request_ns": 613.83791,
+          "async_request_ns": 2522.083,
+          "manual_rps": 10071.402111697067,
+          "depends_rps": 6708.989206913613,
+          "dishka_rps": 8534.010009779293,
+          "wireup_rps": 4766.067490642208,
+          "starlette_ns": 3885.7083,
+          "anydi_rps": 4714.371927352113,
+          "tree_1000_ns": 136448708
         },
         "graphs": {
           "100": {
-            "register_ns": 2873000,
-            "build_ns": 548292,
-            "check_ns": 330708,
-            "peak_bytes": 53269
+            "register_ns": 910959,
+            "build_ns": 177791,
+            "check_ns": 208917,
+            "peak_bytes": 46216
           },
           "1000": {
-            "register_ns": 20351333,
-            "build_ns": 3035875,
-            "check_ns": 3127459,
-            "peak_bytes": 353709
+            "register_ns": 7782750,
+            "build_ns": 1656959,
+            "check_ns": 1824708,
+            "peak_bytes": 348208
           },
           "10000": {
-            "register_ns": 180054958,
-            "build_ns": 30325625,
-            "check_ns": 33722166,
-            "peak_bytes": 3602021
+            "register_ns": 89789666,
+            "build_ns": 17095125,
+            "check_ns": 19541833,
+            "peak_bytes": 3240128
           }
         }
       },
       {
         "lookups": {
-          "first_ns": 1440125,
-          "start_no_resources_ns": 1269.65292,
-          "astart_no_resources_ns": 1308.43833,
-          "cached_ns": 52.104458,
-          "async_cached_ns": 108.5865,
-          "transient_ns": 638.90916,
-          "async_scoped_cached_ns": 243.85375,
-          "async_empty_request_ns": 669.88334,
-          "async_request_ns": 2968.75,
-          "manual_rps": 8512.0750636999,
-          "anydi_rps": 3940.504295888527
+          "first_ns": 1605750,
+          "next_container_ns": 1286917,
+          "start_no_resources_ns": 53.06333,
+          "astart_no_resources_ns": 90.87334,
+          "cached_ns": 53.048791,
+          "async_cached_ns": 99.929209,
+          "transient_ns": 596.51667,
+          "async_scoped_cached_ns": 163.19167,
+          "async_empty_request_ns": 616.09041,
+          "async_request_ns": 2546.583,
+          "manual_rps": 9951.573157124145,
+          "depends_rps": 6747.3120243908315,
+          "dishka_rps": 8814.491369339255,
+          "wireup_rps": 5003.798708846802,
+          "starlette_ns": 3739.0958,
+          "anydi_rps": 4553.15954691309,
+          "tree_1000_ns": 133492458
         },
         "graphs": {
           "100": {
-            "register_ns": 1657459,
-            "build_ns": 249083,
-            "check_ns": 283541,
-            "peak_bytes": 53269
+            "register_ns": 902167,
+            "build_ns": 174916,
+            "check_ns": 213709,
+            "peak_bytes": 46216
           },
           "1000": {
-            "register_ns": 14019458,
-            "build_ns": 2489500,
-            "check_ns": 2707791,
-            "peak_bytes": 353709
+            "register_ns": 7777500,
+            "build_ns": 1641041,
+            "check_ns": 1768209,
+            "peak_bytes": 348208
           },
           "10000": {
-            "register_ns": 147271583,
-            "build_ns": 26424375,
-            "check_ns": 30799250,
-            "peak_bytes": 3602021
+            "register_ns": 80149542,
+            "build_ns": 17015875,
+            "check_ns": 19924375,
+            "peak_bytes": 3240128
           }
         }
       },
       {
         "lookups": {
-          "first_ns": 1473292,
-          "start_no_resources_ns": 1390.68375,
-          "astart_no_resources_ns": 1367.10375,
-          "cached_ns": 58.468667,
-          "async_cached_ns": 119.747583,
-          "transient_ns": 685.28666,
-          "async_scoped_cached_ns": 253.19167,
-          "async_empty_request_ns": 722.3525,
-          "async_request_ns": 3000.583,
-          "manual_rps": 8014.690928471889,
-          "anydi_rps": 3632.5742010039526
+          "first_ns": 1651542,
+          "next_container_ns": 1327041,
+          "start_no_resources_ns": 53.61875,
+          "astart_no_resources_ns": 91.02,
+          "cached_ns": 54.927125,
+          "async_cached_ns": 102.750792,
+          "transient_ns": 612.60333,
+          "async_scoped_cached_ns": 162.2525,
+          "async_empty_request_ns": 620.67417,
+          "async_request_ns": 2550.959,
+          "manual_rps": 9926.042742949548,
+          "depends_rps": 6704.245841798785,
+          "dishka_rps": 8781.147487512177,
+          "wireup_rps": 4975.170788284717,
+          "starlette_ns": 3744.4667,
+          "anydi_rps": 4699.671422002563,
+          "tree_1000_ns": 132351209
         },
         "graphs": {
           "100": {
-            "register_ns": 1775209,
-            "build_ns": 361458,
-            "check_ns": 413458,
-            "peak_bytes": 53269
+            "register_ns": 876500,
+            "build_ns": 169333,
+            "check_ns": 205375,
+            "peak_bytes": 46216
           },
           "1000": {
-            "register_ns": 16004042,
-            "build_ns": 2749333,
-            "check_ns": 2878833,
-            "peak_bytes": 353709
+            "register_ns": 7745208,
+            "build_ns": 1634959,
+            "check_ns": 1761834,
+            "peak_bytes": 348208
           },
           "10000": {
-            "register_ns": 162238750,
-            "build_ns": 27433417,
-            "check_ns": 31005209,
-            "peak_bytes": 3602021
+            "register_ns": 79949000,
+            "build_ns": 16698292,
+            "check_ns": 19598167,
+            "peak_bytes": 3240128
           }
         }
       }
     ],
-    "checkout": [
+    "0.96.0": [
       {
         "lookups": {
-          "first_ns": 1929500,
-          "start_no_resources_ns": 59.89167,
-          "astart_no_resources_ns": 103.64042,
-          "cached_ns": 57.482833,
-          "async_cached_ns": 111.157584,
-          "transient_ns": 668.59416,
-          "async_scoped_cached_ns": 185.23833,
-          "async_empty_request_ns": 714.64666,
-          "async_request_ns": 2933.292,
-          "manual_rps": 7305.417928787195,
-          "anydi_rps": 3121.5573514554803
+          "first_ns": 535584,
+          "next_container_ns": 79250,
+          "start_no_resources_ns": 51.81666,
+          "astart_no_resources_ns": 88.94667,
+          "cached_ns": 55.213792,
+          "async_cached_ns": 98.941042,
+          "transient_ns": 585.01917,
+          "async_scoped_cached_ns": 161.49667,
+          "async_empty_request_ns": 622.98291,
+          "async_request_ns": 2566.417,
+          "manual_rps": 9943.85856555624,
+          "depends_rps": 6719.242905811581,
+          "dishka_rps": 8804.07628732103,
+          "wireup_rps": 4969.063430974221,
+          "starlette_ns": 3588.8625,
+          "anydi_rps": 8064.150315761885,
+          "tree_1000_ns": 8555250
         },
         "graphs": {
           "100": {
-            "register_ns": 1093792,
-            "build_ns": 182750,
-            "check_ns": 218250,
-            "peak_bytes": 46312
+            "register_ns": 868709,
+            "build_ns": 170000,
+            "check_ns": 202750,
+            "peak_bytes": 46216
           },
           "1000": {
-            "register_ns": 9372333,
-            "build_ns": 1815875,
-            "check_ns": 2034000,
-            "peak_bytes": 348296
+            "register_ns": 7810250,
+            "build_ns": 1631666,
+            "check_ns": 1775125,
+            "peak_bytes": 348208
           },
           "10000": {
-            "register_ns": 101816041,
-            "build_ns": 20782375,
-            "check_ns": 25818709,
-            "peak_bytes": 3240248
+            "register_ns": 80104042,
+            "build_ns": 16781792,
+            "check_ns": 19831083,
+            "peak_bytes": 3240128
           }
         }
       },
       {
         "lookups": {
-          "first_ns": 1958084,
-          "start_no_resources_ns": 60.22875,
-          "astart_no_resources_ns": 103.7925,
-          "cached_ns": 73.080666,
-          "async_cached_ns": 123.956125,
-          "transient_ns": 662.00125,
-          "async_scoped_cached_ns": 177.44083,
-          "async_empty_request_ns": 690.24375,
-          "async_request_ns": 3124.417,
-          "manual_rps": 7560.393367266899,
-          "anydi_rps": 3064.4081096349123
+          "first_ns": 520042,
+          "next_container_ns": 83209,
+          "start_no_resources_ns": 51.63917,
+          "astart_no_resources_ns": 89.00709,
+          "cached_ns": 53.962833,
+          "async_cached_ns": 101.386292,
+          "transient_ns": 598.52083,
+          "async_scoped_cached_ns": 163.53292,
+          "async_empty_request_ns": 632.10541,
+          "async_request_ns": 2590.625,
+          "manual_rps": 9886.898038931797,
+          "depends_rps": 6682.221363363735,
+          "dishka_rps": 8732.175446869078,
+          "wireup_rps": 4902.453432820455,
+          "starlette_ns": 3631.4375,
+          "anydi_rps": 8100.407204229994,
+          "tree_1000_ns": 8571584
         },
         "graphs": {
           "100": {
-            "register_ns": 1112417,
-            "build_ns": 180958,
-            "check_ns": 321167,
-            "peak_bytes": 46312
+            "register_ns": 888042,
+            "build_ns": 170416,
+            "check_ns": 203500,
+            "peak_bytes": 46216
           },
           "1000": {
-            "register_ns": 10034333,
-            "build_ns": 1865875,
-            "check_ns": 2179709,
-            "peak_bytes": 348296
+            "register_ns": 7753042,
+            "build_ns": 1615083,
+            "check_ns": 1818750,
+            "peak_bytes": 348208
           },
           "10000": {
-            "register_ns": 100861375,
-            "build_ns": 20764375,
-            "check_ns": 26131458,
-            "peak_bytes": 3240248
+            "register_ns": 81888959,
+            "build_ns": 16798791,
+            "check_ns": 19682791,
+            "peak_bytes": 3240128
           }
         }
       },
       {
         "lookups": {
-          "first_ns": 2034750,
-          "start_no_resources_ns": 61.42,
-          "astart_no_resources_ns": 107.39084,
-          "cached_ns": 60.982834,
-          "async_cached_ns": 112.843208,
-          "transient_ns": 670.10792,
-          "async_scoped_cached_ns": 171.44125,
-          "async_empty_request_ns": 699.07291,
-          "async_request_ns": 3061.833,
-          "manual_rps": 7331.839710499083,
-          "anydi_rps": 3022.6981964315537
+          "first_ns": 522792,
+          "next_container_ns": 79542,
+          "start_no_resources_ns": 51.45583,
+          "astart_no_resources_ns": 88.81958,
+          "cached_ns": 53.127125,
+          "async_cached_ns": 100.207083,
+          "transient_ns": 585.45083,
+          "async_scoped_cached_ns": 163.44334,
+          "async_empty_request_ns": 619.47209,
+          "async_request_ns": 2572.084,
+          "manual_rps": 9959.07229608274,
+          "depends_rps": 6718.003409386731,
+          "dishka_rps": 8695.06937743686,
+          "wireup_rps": 4994.944716351475,
+          "starlette_ns": 3686.4625,
+          "anydi_rps": 8104.250419198431,
+          "tree_1000_ns": 8525958
         },
         "graphs": {
           "100": {
-            "register_ns": 1197000,
-            "build_ns": 186292,
-            "check_ns": 213708,
-            "peak_bytes": 46312
+            "register_ns": 886041,
+            "build_ns": 171542,
+            "check_ns": 216875,
+            "peak_bytes": 46216
           },
           "1000": {
-            "register_ns": 9843458,
-            "build_ns": 1930708,
-            "check_ns": 2264583,
-            "peak_bytes": 348296
+            "register_ns": 7840125,
+            "build_ns": 1640750,
+            "check_ns": 1808583,
+            "peak_bytes": 348208
           },
           "10000": {
-            "register_ns": 104545542,
-            "build_ns": 20886750,
-            "check_ns": 26604000,
-            "peak_bytes": 3240248
+            "register_ns": 80011917,
+            "build_ns": 16752791,
+            "check_ns": 19600625,
+            "peak_bytes": 3240128
           }
         }
       },
       {
         "lookups": {
-          "first_ns": 2111042,
-          "start_no_resources_ns": 62.21125,
-          "astart_no_resources_ns": 109.02916,
-          "cached_ns": 66.953083,
-          "async_cached_ns": 123.411083,
-          "transient_ns": 709.55167,
-          "async_scoped_cached_ns": 192.7825,
-          "async_empty_request_ns": 726.17167,
-          "async_request_ns": 3237.834,
-          "manual_rps": 6695.87927018987,
-          "anydi_rps": 2923.063860129383
+          "first_ns": 536791,
+          "next_container_ns": 77500,
+          "start_no_resources_ns": 51.96459,
+          "astart_no_resources_ns": 89.71666,
+          "cached_ns": 58.847667,
+          "async_cached_ns": 107.816166,
+          "transient_ns": 583.2175,
+          "async_scoped_cached_ns": 167.23583,
+          "async_empty_request_ns": 632.08625,
+          "async_request_ns": 2586.75,
+          "manual_rps": 9965.916565346515,
+          "depends_rps": 6704.2813949949605,
+          "dishka_rps": 8783.82134649007,
+          "wireup_rps": 5019.350650822557,
+          "starlette_ns": 3691.9208,
+          "anydi_rps": 8142.239451635155,
+          "tree_1000_ns": 9515000
         },
         "graphs": {
           "100": {
-            "register_ns": 1520791,
-            "build_ns": 189917,
-            "check_ns": 366959,
-            "peak_bytes": 46312
+            "register_ns": 885584,
+            "build_ns": 174166,
+            "check_ns": 206791,
+            "peak_bytes": 46216
           },
           "1000": {
-            "register_ns": 11038916,
-            "build_ns": 2196125,
-            "check_ns": 2232875,
-            "peak_bytes": 348296
+            "register_ns": 7818458,
+            "build_ns": 1614958,
+            "check_ns": 1788875,
+            "peak_bytes": 348208
           },
           "10000": {
-            "register_ns": 121371375,
-            "build_ns": 23614583,
-            "check_ns": 28538875,
-            "peak_bytes": 3240248
+            "register_ns": 80263375,
+            "build_ns": 16787917,
+            "check_ns": 19719000,
+            "peak_bytes": 3240128
           }
         }
       },
       {
         "lookups": {
-          "first_ns": 2114208,
-          "start_no_resources_ns": 62.03375,
-          "astart_no_resources_ns": 112.22958,
-          "cached_ns": 73.665584,
-          "async_cached_ns": 130.51625,
-          "transient_ns": 732.47,
-          "async_scoped_cached_ns": 214.66417,
-          "async_empty_request_ns": 787.20833,
-          "async_request_ns": 3850.25,
-          "manual_rps": 6301.279934253957,
-          "anydi_rps": 2447.9189934646683
+          "first_ns": 532333,
+          "next_container_ns": 80416,
+          "start_no_resources_ns": 51.715,
+          "astart_no_resources_ns": 89.11584,
+          "cached_ns": 53.482583,
+          "async_cached_ns": 100.007167,
+          "transient_ns": 584.83625,
+          "async_scoped_cached_ns": 164.53416,
+          "async_empty_request_ns": 618.59417,
+          "async_request_ns": 2590.959,
+          "manual_rps": 9967.729475822027,
+          "depends_rps": 6730.575364311911,
+          "dishka_rps": 8679.212010522711,
+          "wireup_rps": 5009.182457592575,
+          "starlette_ns": 3672.1875,
+          "anydi_rps": 8118.071966350786,
+          "tree_1000_ns": 8613333
         },
         "graphs": {
           "100": {
-            "register_ns": 1385083,
-            "build_ns": 185708,
-            "check_ns": 308292,
-            "peak_bytes": 46312
+            "register_ns": 879416,
+            "build_ns": 167625,
+            "check_ns": 208542,
+            "peak_bytes": 46216
           },
           "1000": {
-            "register_ns": 10555916,
-            "build_ns": 2318667,
-            "check_ns": 3001500,
-            "peak_bytes": 348296
+            "register_ns": 7808792,
+            "build_ns": 1639833,
+            "check_ns": 1795333,
+            "peak_bytes": 348208
           },
           "10000": {
-            "register_ns": 113453875,
-            "build_ns": 22433042,
-            "check_ns": 27414250,
-            "peak_bytes": 3240248
+            "register_ns": 80568625,
+            "build_ns": 16809542,
+            "check_ns": 19854708,
+            "peak_bytes": 3240128
           }
         }
       },
       {
         "lookups": {
-          "first_ns": 2197125,
-          "start_no_resources_ns": 66.67709,
-          "astart_no_resources_ns": 116.51667,
-          "cached_ns": 73.334625,
-          "async_cached_ns": 129.370416,
-          "transient_ns": 764.71083,
-          "async_scoped_cached_ns": 210.32208,
-          "async_empty_request_ns": 788.30625,
-          "async_request_ns": 3775.666,
-          "manual_rps": 5353.653403215214,
-          "anydi_rps": 2434.8596400324936
+          "first_ns": 537042,
+          "next_container_ns": 77166,
+          "start_no_resources_ns": 52.35542,
+          "astart_no_resources_ns": 88.995,
+          "cached_ns": 52.911666,
+          "async_cached_ns": 99.751833,
+          "transient_ns": 586.02125,
+          "async_scoped_cached_ns": 161.04375,
+          "async_empty_request_ns": 615.08375,
+          "async_request_ns": 2626.125,
+          "manual_rps": 9847.60428615401,
+          "depends_rps": 6719.024666379429,
+          "dishka_rps": 8787.433091935223,
+          "wireup_rps": 4989.149647238682,
+          "starlette_ns": 3677.0708,
+          "anydi_rps": 8102.688088650668,
+          "tree_1000_ns": 8604709
         },
         "graphs": {
           "100": {
-            "register_ns": 965375,
-            "build_ns": 181583,
-            "check_ns": 224375,
-            "peak_bytes": 46312
+            "register_ns": 863292,
+            "build_ns": 167750,
+            "check_ns": 201792,
+            "peak_bytes": 46216
           },
           "1000": {
-            "register_ns": 11078209,
-            "build_ns": 2257208,
-            "check_ns": 1976792,
-            "peak_bytes": 348296
+            "register_ns": 7869542,
+            "build_ns": 1625500,
+            "check_ns": 1787916,
+            "peak_bytes": 348208
           },
           "10000": {
-            "register_ns": 111834000,
-            "build_ns": 23406416,
-            "check_ns": 29932833,
-            "peak_bytes": 3240248
+            "register_ns": 80574125,
+            "build_ns": 16821250,
+            "check_ns": 19828500,
+            "peak_bytes": 3240128
           }
         }
       },
       {
         "lookups": {
-          "first_ns": 1650250,
-          "start_no_resources_ns": 58.28584,
-          "astart_no_resources_ns": 94.84708,
-          "cached_ns": 57.142791,
-          "async_cached_ns": 102.335417,
-          "transient_ns": 618.09875,
-          "async_scoped_cached_ns": 166.1975,
-          "async_empty_request_ns": 652.02667,
-          "async_request_ns": 2607.0,
-          "manual_rps": 8727.34252062426,
-          "anydi_rps": 3869.15672696425
+          "first_ns": 540875,
+          "next_container_ns": 77917,
+          "start_no_resources_ns": 51.725,
+          "astart_no_resources_ns": 88.81583,
+          "cached_ns": 52.068125,
+          "async_cached_ns": 98.756417,
+          "transient_ns": 585.55125,
+          "async_scoped_cached_ns": 162.00209,
+          "async_empty_request_ns": 618.01459,
+          "async_request_ns": 2695.125,
+          "manual_rps": 9925.36955823252,
+          "depends_rps": 6735.1368310061835,
+          "dishka_rps": 8830.944860057165,
+          "wireup_rps": 4987.666946065794,
+          "starlette_ns": 3658.2542,
+          "anydi_rps": 8177.615051234148,
+          "tree_1000_ns": 8776500
         },
         "graphs": {
           "100": {
-            "register_ns": 896958,
-            "build_ns": 179625,
-            "check_ns": 229416,
-            "peak_bytes": 46312
+            "register_ns": 892583,
+            "build_ns": 169792,
+            "check_ns": 208625,
+            "peak_bytes": 46216
           },
           "1000": {
-            "register_ns": 8827625,
-            "build_ns": 1824916,
-            "check_ns": 1928416,
-            "peak_bytes": 348296
+            "register_ns": 8017208,
+            "build_ns": 1642459,
+            "check_ns": 1791666,
+            "peak_bytes": 348208
           },
           "10000": {
-            "register_ns": 84704417,
-            "build_ns": 17919041,
-            "check_ns": 22339334,
-            "peak_bytes": 3240248
+            "register_ns": 80596750,
+            "build_ns": 16821458,
+            "check_ns": 19784916,
+            "peak_bytes": 3240128
           }
         }
       },
       {
         "lookups": {
-          "first_ns": 1370375,
-          "start_no_resources_ns": 53.6125,
-          "astart_no_resources_ns": 91.35791,
-          "cached_ns": 53.27725,
-          "async_cached_ns": 103.07525,
-          "transient_ns": 633.12667,
-          "async_scoped_cached_ns": 167.95667,
-          "async_empty_request_ns": 644.74875,
-          "async_request_ns": 2748.625,
-          "manual_rps": 8618.28745613518,
-          "anydi_rps": 3943.301896160771
+          "first_ns": 540208,
+          "next_container_ns": 78750,
+          "start_no_resources_ns": 51.61084,
+          "astart_no_resources_ns": 89.06625,
+          "cached_ns": 55.012292,
+          "async_cached_ns": 103.739,
+          "transient_ns": 581.9025,
+          "async_scoped_cached_ns": 166.3025,
+          "async_empty_request_ns": 616.06667,
+          "async_request_ns": 2563.541,
+          "manual_rps": 9875.043666208712,
+          "depends_rps": 6586.613710116794,
+          "dishka_rps": 8732.814094761949,
+          "wireup_rps": 5010.85373467773,
+          "starlette_ns": 3619.4667,
+          "anydi_rps": 8073.6233715249355,
+          "tree_1000_ns": 8496417
         },
         "graphs": {
           "100": {
-            "register_ns": 924959,
-            "build_ns": 175583,
-            "check_ns": 296916,
-            "peak_bytes": 46312
+            "register_ns": 887916,
+            "build_ns": 170917,
+            "check_ns": 208208,
+            "peak_bytes": 46216
           },
           "1000": {
-            "register_ns": 8554459,
-            "build_ns": 1736000,
-            "check_ns": 2121250,
-            "peak_bytes": 348296
+            "register_ns": 7814125,
+            "build_ns": 1650291,
+            "check_ns": 1784959,
+            "peak_bytes": 348208
           },
           "10000": {
-            "register_ns": 84821917,
-            "build_ns": 17541958,
-            "check_ns": 23427375,
-            "peak_bytes": 3240248
+            "register_ns": 80481333,
+            "build_ns": 16623459,
+            "check_ns": 19505541,
+            "peak_bytes": 3240128
           }
         }
       }
     ]
-  }
+  },
+  "anydi_commit": "0daa931e98b77d612054ca1510100e033a80a6d2"
 }

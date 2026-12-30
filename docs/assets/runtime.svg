@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="940" height="654" viewBox="0 0 940 654" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="914" viewBox="0 0 940 914" role="img" aria-labelledby="title description">
   <title id="title">AnyDI startup and async requests</title>
-  <desc id="description">Median time and peak memory for 0.94.0 and 2f2a283. Each row uses the first version as its baseline. Smaller values are better.</desc>
+  <desc id="description">Median time and peak memory for 0.95.0 and 0.96.0. Each row uses the first version as its baseline. Smaller values are better.</desc>
   <style>
     text { font: 16px system-ui, sans-serif; fill: #22354c; font-variant-numeric: tabular-nums }
     .heading { font-size: 24px; font-weight: 720; fill: #14283b }
@@ -9,108 +9,154 @@
     .lower { fill: #00765f }
     .higher { fill: #a74b13 }
   </style>
-  <rect width="940" height="654" rx="14" fill="#f8fafc"/>
+  <rect width="940" height="914" rx="14" fill="#f8fafc"/>
   <text class="heading" x="24" y="39">AnyDI startup and async requests</text>
   <text class="note" text-anchor="end" x="916" y="37">CPython 3.14.7 · 8 runs per version</text>
-  <text x="24" y="70">Each row compares medians against 0.94.0. Shorter bars are better.</text>
+  <text x="24" y="70">Each row compares medians against 0.95.0. Shorter bars are better.</text>
   <rect x="261" y="95" width="20" height="10" rx="2" fill="#7792c9"/>
-  <text x="290" y="106">0.94.0</text>
+  <text x="290" y="106">0.95.0</text>
   <rect x="390" y="95" width="20" height="10" rx="2" fill="#00836c"/>
-  <text x="419" y="106">2f2a283</text>
+  <text x="419" y="106">0.96.0</text>
   <g text-anchor="end">
-    <text class="label" x="640" y="106">0.94.0</text>
-    <text class="label" x="784" y="106">2f2a283</text>
+    <text class="label" x="640" y="106">0.95.0</text>
+    <text class="label" x="784" y="106">0.96.0</text>
     <text class="label" x="916" y="106">Change</text>
   </g>
   <rect x="12" y="124" width="916" height="36" rx="5" fill="#e7edf5"/>
   <text class="label" x="24" y="148">10,000 providers</text>
   <rect x="12" y="384" width="916" height="36" rx="5" fill="#e7edf5"/>
-  <text class="label" x="24" y="408">Async resolution in a chain of ten objects</text>
+  <text class="label" x="24" y="408">Async resolution of ten objects</text>
+  <rect x="12" y="644" width="916" height="36" rx="5" fill="#e7edf5"/>
+  <text class="label" x="24" y="668">First resolution and Starlette requests</text>
   <g transform="translate(0 188)">
     <text x="24" y="5">Registration</text>
-    <rect x="261" y="-13" width="249.44" height="10" rx="2" fill="#7792c9"/>
-    <rect x="261" y="3" width="146.74" height="10" rx="2" fill="#00836c"/>
+    <rect x="261" y="-13" width="253.14" height="10" rx="2" fill="#7792c9"/>
+    <rect x="261" y="3" width="253.84" height="10" rx="2" fill="#00836c"/>
     <g text-anchor="end">
-      <text x="640" y="5">175.39 ms</text>
-      <text x="784" y="5">103.18 ms</text>
-      <text class="label lower" x="916" y="5">-41.2%</text>
+      <text x="640" y="5">80.30 ms</text>
+      <text x="784" y="5">80.52 ms</text>
+      <text class="label higher" x="916" y="5">+0.3%</text>
     </g>
     <line x1="24" y1="27" x2="916" y2="27" stroke="#dce4ec"/>
   </g>
   <g transform="translate(0 243)">
     <text x="24" y="5">Build</text>
-    <rect x="261" y="-13" width="249.44" height="10" rx="2" fill="#7792c9"/>
-    <rect x="261" y="3" width="174.15" height="10" rx="2" fill="#00836c"/>
+    <rect x="261" y="-13" width="253.14" height="10" rx="2" fill="#7792c9"/>
+    <rect x="261" y="3" width="250.86" height="10" rx="2" fill="#00836c"/>
     <g text-anchor="end">
-      <text x="640" y="5">29.84 ms</text>
-      <text x="784" y="5">20.83 ms</text>
-      <text class="label lower" x="916" y="5">-30.2%</text>
+      <text x="640" y="5">16.95 ms</text>
+      <text x="784" y="5">16.79 ms</text>
+      <text class="label lower" x="916" y="5">-0.9%</text>
     </g>
     <line x1="24" y1="27" x2="916" y2="27" stroke="#dce4ec"/>
   </g>
   <g transform="translate(0 298)">
     <text x="24" y="5">Check</text>
-    <rect x="261" y="-13" width="249.44" height="10" rx="2" fill="#7792c9"/>
-    <rect x="261" y="3" width="199.93" height="10" rx="2" fill="#00836c"/>
+    <rect x="261" y="-13" width="253.14" height="10" rx="2" fill="#7792c9"/>
+    <rect x="261" y="3" width="252.86" height="10" rx="2" fill="#00836c"/>
     <g text-anchor="end">
-      <text x="640" y="5">32.90 ms</text>
-      <text x="784" y="5">26.37 ms</text>
-      <text class="label lower" x="916" y="5">-19.8%</text>
+      <text x="640" y="5">19.77 ms</text>
+      <text x="784" y="5">19.75 ms</text>
+      <text class="label lower" x="916" y="5">-0.1%</text>
     </g>
     <line x1="24" y1="27" x2="916" y2="27" stroke="#dce4ec"/>
   </g>
   <g transform="translate(0 353)">
     <text x="24" y="5">Peak memory</text>
-    <rect x="261" y="-13" width="249.44" height="10" rx="2" fill="#7792c9"/>
-    <rect x="261" y="3" width="224.39" height="10" rx="2" fill="#00836c"/>
+    <rect x="261" y="-13" width="253.14" height="10" rx="2" fill="#7792c9"/>
+    <rect x="261" y="3" width="253.14" height="10" rx="2" fill="#00836c"/>
     <g text-anchor="end">
-      <text x="640" y="5">3.44 MiB</text>
+      <text x="640" y="5">3.09 MiB</text>
       <text x="784" y="5">3.09 MiB</text>
-      <text class="label lower" x="916" y="5">-10.0%</text>
+      <text class="label" x="916" y="5">0.0%</text>
     </g>
     <line x1="24" y1="27" x2="916" y2="27" stroke="#dce4ec"/>
   </g>
   <g transform="translate(0 448)">
     <text x="24" y="5">Cached singleton</text>
-    <rect x="261" y="-13" width="249.44" height="10" rx="2" fill="#7792c9"/>
-    <rect x="261" y="3" width="238.1" height="10" rx="2" fill="#00836c"/>
+    <rect x="261" y="-13" width="253.14" height="10" rx="2" fill="#7792c9"/>
+    <rect x="261" y="3" width="253.73" height="10" rx="2" fill="#00836c"/>
     <g text-anchor="end">
-      <text x="640" y="5">123.75 ns</text>
-      <text x="784" y="5">118.13 ns</text>
-      <text class="label lower" x="916" y="5">-4.5%</text>
+      <text x="640" y="5">99.87 ns</text>
+      <text x="784" y="5">100.11 ns</text>
+      <text class="label higher" x="916" y="5">+0.2%</text>
     </g>
     <line x1="24" y1="27" x2="916" y2="27" stroke="#dce4ec"/>
   </g>
   <g transform="translate(0 503)">
     <text x="24" y="5">Cached scoped object</text>
-    <rect x="261" y="-13" width="249.44" height="10" rx="2" fill="#7792c9"/>
-    <rect x="261" y="3" width="178.87" height="10" rx="2" fill="#00836c"/>
+    <rect x="261" y="-13" width="253.14" height="10" rx="2" fill="#7792c9"/>
+    <rect x="261" y="3" width="254.33" height="10" rx="2" fill="#00836c"/>
     <g text-anchor="end">
-      <text x="640" y="5">252.88 ns</text>
-      <text x="784" y="5">181.34 ns</text>
-      <text class="label lower" x="916" y="5">-28.3%</text>
+      <text x="640" y="5">162.72 ns</text>
+      <text x="784" y="5">163.49 ns</text>
+      <text class="label higher" x="916" y="5">+0.5%</text>
     </g>
     <line x1="24" y1="27" x2="916" y2="27" stroke="#dce4ec"/>
   </g>
   <g transform="translate(0 558)">
     <text x="24" y="5">Empty request</text>
-    <rect x="261" y="-13" width="249.44" height="10" rx="2" fill="#7792c9"/>
-    <rect x="261" y="3" width="237.75" height="10" rx="2" fill="#00836c"/>
+    <rect x="261" y="-13" width="253.14" height="10" rx="2" fill="#7792c9"/>
+    <rect x="261" y="3" width="253.08" height="10" rx="2" fill="#00836c"/>
     <g text-anchor="end">
-      <text x="640" y="5">741.60 ns</text>
-      <text x="784" y="5">706.86 ns</text>
-      <text class="label lower" x="916" y="5">-4.7%</text>
+      <text x="640" y="5">619.18 ns</text>
+      <text x="784" y="5">619.03 ns</text>
+      <text class="label" x="916" y="5">0.0%</text>
     </g>
     <line x1="24" y1="27" x2="916" y2="27" stroke="#dce4ec"/>
   </g>
   <g transform="translate(0 613)">
     <text x="24" y="5">Request with two lookups</text>
-    <rect x="261" y="-13" width="249.44" height="10" rx="2" fill="#7792c9"/>
+    <rect x="261" y="-13" width="253.14" height="10" rx="2" fill="#7792c9"/>
     <rect x="261" y="3" width="258.0" height="10" rx="2" fill="#00836c"/>
     <g text-anchor="end">
-      <text x="640" y="5">2.99 µs</text>
-      <text x="784" y="5">3.09 µs</text>
-      <text class="label higher" x="916" y="5">+3.4%</text>
+      <text x="640" y="5">2.54 µs</text>
+      <text x="784" y="5">2.59 µs</text>
+      <text class="label higher" x="916" y="5">+1.9%</text>
+    </g>
+    <line x1="24" y1="27" x2="916" y2="27" stroke="#dce4ec"/>
+  </g>
+  <g transform="translate(0 708)">
+    <text x="24" y="5">First chain in process</text>
+    <rect x="261" y="-13" width="253.14" height="10" rx="2" fill="#7792c9"/>
+    <rect x="261" y="3" width="83.87" height="10" rx="2" fill="#00836c"/>
+    <g text-anchor="end">
+      <text x="640" y="5">1.62 ms</text>
+      <text x="784" y="5">0.54 ms</text>
+      <text class="label lower" x="916" y="5">-66.9%</text>
+    </g>
+    <line x1="24" y1="27" x2="916" y2="27" stroke="#dce4ec"/>
+  </g>
+  <g transform="translate(0 763)">
+    <text x="24" y="5">Next container</text>
+    <rect x="261" y="-13" width="253.14" height="10" rx="2" fill="#7792c9"/>
+    <rect x="261" y="3" width="15.24" height="10" rx="2" fill="#00836c"/>
+    <g text-anchor="end">
+      <text x="640" y="5">1.31 ms</text>
+      <text x="784" y="5">0.08 ms</text>
+      <text class="label lower" x="916" y="5">-94.0%</text>
+    </g>
+    <line x1="24" y1="27" x2="916" y2="27" stroke="#dce4ec"/>
+  </g>
+  <g transform="translate(0 818)">
+    <text x="24" y="5">All 1,000 tree nodes</text>
+    <rect x="261" y="-13" width="253.14" height="10" rx="2" fill="#7792c9"/>
+    <rect x="261" y="3" width="16.4" height="10" rx="2" fill="#00836c"/>
+    <g text-anchor="end">
+      <text x="640" y="5">132.55 ms</text>
+      <text x="784" y="5">8.59 ms</text>
+      <text class="label lower" x="916" y="5">-93.5%</text>
+    </g>
+    <line x1="24" y1="27" x2="916" y2="27" stroke="#dce4ec"/>
+  </g>
+  <g transform="translate(0 873)">
+    <text x="24" y="5">Starlette handler</text>
+    <rect x="261" y="-13" width="253.14" height="10" rx="2" fill="#7792c9"/>
+    <rect x="261" y="3" width="245.72" height="10" rx="2" fill="#00836c"/>
+    <g text-anchor="end">
+      <text x="640" y="5">3.78 µs</text>
+      <text x="784" y="5">3.67 µs</text>
+      <text class="label lower" x="916" y="5">-2.9%</text>
     </g>
     <line x1="24" y1="27" x2="916" y2="27" stroke="#dce4ec"/>
   </g>

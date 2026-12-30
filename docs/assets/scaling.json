@@ -2,11 +2,11 @@
   "python": "3.14.7",
   "platform": "macOS-14.2.1-arm64-arm-64bit-Mach-O",
   "versions": {
-    "anydi": "0.94.0",
+    "anydi": "0.96.0",
     "dishka": "1.10.1",
     "kink": "0.9.0",
-    "wireup": "2.14.0",
-    "inject": "5.6.0"
+    "inject": "5.6.0",
+    "wireup": "2.14.0"
   },
   "batch": 100000,
   "warmup": 2000,
@@ -16,3278 +16,3277 @@
       {
         "depth": 1,
         "name": "manual",
-        "ns": 6585959
+        "ns": 6493333
       },
       {
         "depth": 6,
         "name": "anydi",
-        "ns": 42662000
+        "ns": 40482291
       },
       {
         "depth": 4,
         "name": "dishka",
-        "ns": 55353834
+        "ns": 51201667
       },
       {
         "depth": 6,
         "name": "kink",
-        "ns": 86786750
-      },
-      {
-        "depth": 6,
-        "name": "wireup",
-        "ns": 99638333
-      },
-      {
-        "depth": 4,
-        "name": "inject",
-        "ns": 61901791
-      },
-      {
-        "depth": 10,
-        "name": "kink",
-        "ns": 148736292
-      },
-      {
-        "depth": 10,
-        "name": "manual",
-        "ns": 54967791
-      },
-      {
-        "depth": 2,
-        "name": "anydi",
-        "ns": 21582084
-      },
-      {
-        "depth": 1,
-        "name": "inject",
-        "ns": 13691125
-      },
-      {
-        "depth": 2,
-        "name": "wireup",
-        "ns": 32555083
-      },
-      {
-        "depth": 4,
-        "name": "anydi",
-        "ns": 33385417
-      },
-      {
-        "depth": 10,
-        "name": "inject",
-        "ns": 167116500
-      },
-      {
-        "depth": 1,
-        "name": "anydi",
-        "ns": 15815125
-      },
-      {
-        "depth": 8,
-        "name": "wireup",
-        "ns": 131890541
+        "ns": 84777333
       },
       {
         "depth": 6,
         "name": "inject",
-        "ns": 97354709
-      },
-      {
-        "depth": 2,
-        "name": "dishka",
-        "ns": 37221083
-      },
-      {
-        "depth": 1,
-        "name": "kink",
-        "ns": 13324750
-      },
-      {
-        "depth": 6,
-        "name": "dishka",
-        "ns": 71115042
-      },
-      {
-        "depth": 8,
-        "name": "kink",
-        "ns": 114951125
-      },
-      {
-        "depth": 1,
-        "name": "wireup",
-        "ns": 16359625
-      },
-      {
-        "depth": 10,
-        "name": "dishka",
-        "ns": 101717584
-      },
-      {
-        "depth": 2,
-        "name": "manual",
-        "ns": 11970208
-      },
-      {
-        "depth": 6,
-        "name": "manual",
-        "ns": 35428500
-      },
-      {
-        "depth": 2,
-        "name": "inject",
-        "ns": 32802000
-      },
-      {
-        "depth": 4,
-        "name": "kink",
-        "ns": 61959833
-      },
-      {
-        "depth": 2,
-        "name": "kink",
-        "ns": 28433292
-      },
-      {
-        "depth": 10,
-        "name": "wireup",
-        "ns": 184635209
-      },
-      {
-        "depth": 8,
-        "name": "anydi",
-        "ns": 56448416
-      },
-      {
-        "depth": 8,
-        "name": "inject",
-        "ns": 141046500
-      },
-      {
-        "depth": 4,
-        "name": "manual",
-        "ns": 23946333
-      },
-      {
-        "depth": 10,
-        "name": "anydi",
-        "ns": 61939625
+        "ns": 93510875
       },
       {
         "depth": 4,
         "name": "wireup",
-        "ns": 65690709
+        "ns": 63180084
       },
-      {
-        "depth": 1,
-        "name": "dishka",
-        "ns": 29076125
-      },
-      {
-        "depth": 8,
-        "name": "dishka",
-        "ns": 85545708
-      },
-      {
-        "depth": 8,
-        "name": "manual",
-        "ns": 42529375
-      }
-    ],
-    [
       {
         "depth": 10,
-        "name": "wireup",
-        "ns": 167030875
-      },
-      {
-        "depth": 6,
-        "name": "wireup",
-        "ns": 99949958
-      },
-      {
-        "depth": 1,
-        "name": "dishka",
-        "ns": 29672541
+        "name": "kink",
+        "ns": 137577417
       },
       {
         "depth": 10,
         "name": "manual",
-        "ns": 54913167
-      },
-      {
-        "depth": 6,
-        "name": "anydi",
-        "ns": 41586250
-      },
-      {
-        "depth": 8,
-        "name": "kink",
-        "ns": 118494583
-      },
-      {
-        "depth": 6,
-        "name": "inject",
-        "ns": 101558458
-      },
-      {
-        "depth": 4,
-        "name": "inject",
-        "ns": 62405958
-      },
-      {
-        "depth": 10,
-        "name": "kink",
-        "ns": 146759750
-      },
-      {
-        "depth": 2,
-        "name": "wireup",
-        "ns": 32740875
-      },
-      {
-        "depth": 2,
-        "name": "inject",
-        "ns": 27834000
-      },
-      {
-        "depth": 6,
-        "name": "manual",
-        "ns": 32909375
-      },
-      {
-        "depth": 1,
-        "name": "inject",
-        "ns": 13297875
-      },
-      {
-        "depth": 1,
-        "name": "anydi",
-        "ns": 16330875
-      },
-      {
-        "depth": 2,
-        "name": "kink",
-        "ns": 26074333
-      },
-      {
-        "depth": 10,
-        "name": "dishka",
-        "ns": 103285708
-      },
-      {
-        "depth": 10,
-        "name": "inject",
-        "ns": 172130417
-      },
-      {
-        "depth": 8,
-        "name": "inject",
-        "ns": 150294542
-      },
-      {
-        "depth": 6,
-        "name": "kink",
-        "ns": 92764458
-      },
-      {
-        "depth": 4,
-        "name": "anydi",
-        "ns": 34540042
-      },
-      {
-        "depth": 8,
-        "name": "dishka",
-        "ns": 87642333
-      },
-      {
-        "depth": 1,
-        "name": "manual",
-        "ns": 6633625
-      },
-      {
-        "depth": 8,
-        "name": "wireup",
-        "ns": 133581750
-      },
-      {
-        "depth": 1,
-        "name": "kink",
-        "ns": 13973833
-      },
-      {
-        "depth": 2,
-        "name": "manual",
-        "ns": 11889125
-      },
-      {
-        "depth": 8,
-        "name": "anydi",
-        "ns": 53070750
-      },
-      {
-        "depth": 4,
-        "name": "manual",
-        "ns": 23576083
-      },
-      {
-        "depth": 6,
-        "name": "dishka",
-        "ns": 70591375
-      },
-      {
-        "depth": 4,
-        "name": "kink",
-        "ns": 56210208
-      },
-      {
-        "depth": 4,
-        "name": "dishka",
-        "ns": 52257792
-      },
-      {
-        "depth": 8,
-        "name": "manual",
-        "ns": 42953167
-      },
-      {
-        "depth": 10,
-        "name": "anydi",
-        "ns": 67666791
+        "ns": 53018625
       },
       {
         "depth": 2,
         "name": "anydi",
-        "ns": 21871000
-      },
-      {
-        "depth": 4,
-        "name": "wireup",
-        "ns": 70729916
+        "ns": 21669584
       },
       {
         "depth": 1,
         "name": "wireup",
-        "ns": 15547000
-      },
-      {
-        "depth": 2,
-        "name": "dishka",
-        "ns": 38545792
-      }
-    ],
-    [
-      {
-        "depth": 4,
-        "name": "kink",
-        "ns": 58434583
-      },
-      {
-        "depth": 8,
-        "name": "dishka",
-        "ns": 86682583
-      },
-      {
-        "depth": 10,
-        "name": "manual",
-        "ns": 56227208
-      },
-      {
-        "depth": 8,
-        "name": "wireup",
-        "ns": 131454041
-      },
-      {
-        "depth": 4,
-        "name": "inject",
-        "ns": 64784542
-      },
-      {
-        "depth": 10,
-        "name": "inject",
-        "ns": 168038250
-      },
-      {
-        "depth": 1,
-        "name": "dishka",
-        "ns": 28914042
-      },
-      {
-        "depth": 6,
-        "name": "dishka",
-        "ns": 71094834
-      },
-      {
-        "depth": 6,
-        "name": "wireup",
-        "ns": 100034625
-      },
-      {
-        "depth": 10,
-        "name": "anydi",
-        "ns": 65709417
-      },
-      {
-        "depth": 1,
-        "name": "manual",
-        "ns": 6620375
-      },
-      {
-        "depth": 1,
-        "name": "wireup",
-        "ns": 15631209
-      },
-      {
-        "depth": 4,
-        "name": "dishka",
-        "ns": 55997459
-      },
-      {
-        "depth": 2,
-        "name": "anydi",
-        "ns": 22307208
-      },
-      {
-        "depth": 8,
-        "name": "inject",
-        "ns": 137550708
+        "ns": 15283334
       },
       {
         "depth": 2,
         "name": "inject",
-        "ns": 28010042
-      },
-      {
-        "depth": 4,
-        "name": "wireup",
-        "ns": 65386000
-      },
-      {
-        "depth": 4,
-        "name": "manual",
-        "ns": 23590458
+        "ns": 27025667
       },
       {
         "depth": 4,
         "name": "anydi",
-        "ns": 31149250
-      },
-      {
-        "depth": 10,
-        "name": "kink",
-        "ns": 156370792
-      },
-      {
-        "depth": 6,
-        "name": "manual",
-        "ns": 38480792
-      },
-      {
-        "depth": 1,
-        "name": "anydi",
-        "ns": 17081125
-      },
-      {
-        "depth": 8,
-        "name": "manual",
-        "ns": 51581000
-      },
-      {
-        "depth": 2,
-        "name": "manual",
-        "ns": 13461000
-      },
-      {
-        "depth": 6,
-        "name": "anydi",
-        "ns": 48864000
-      },
-      {
-        "depth": 2,
-        "name": "dishka",
-        "ns": 40394791
-      },
-      {
-        "depth": 2,
-        "name": "kink",
-        "ns": 28886125
-      },
-      {
-        "depth": 8,
-        "name": "kink",
-        "ns": 127813583
-      },
-      {
-        "depth": 6,
-        "name": "kink",
-        "ns": 91983083
-      },
-      {
-        "depth": 8,
-        "name": "anydi",
-        "ns": 59380875
-      },
-      {
-        "depth": 10,
-        "name": "dishka",
-        "ns": 112584083
-      },
-      {
-        "depth": 2,
-        "name": "wireup",
-        "ns": 35194250
-      },
-      {
-        "depth": 6,
-        "name": "inject",
-        "ns": 105814292
+        "ns": 30296291
       },
       {
         "depth": 10,
         "name": "wireup",
-        "ns": 165600416
+        "ns": 157787875
       },
       {
         "depth": 1,
-        "name": "inject",
-        "ns": 13890542
-      },
-      {
-        "depth": 1,
-        "name": "kink",
-        "ns": 13119042
-      }
-    ],
-    [
-      {
-        "depth": 4,
-        "name": "dishka",
-        "ns": 51851583
-      },
-      {
-        "depth": 2,
-        "name": "inject",
-        "ns": 27003375
-      },
-      {
-        "depth": 1,
-        "name": "inject",
-        "ns": 12933583
-      },
-      {
-        "depth": 6,
-        "name": "wireup",
-        "ns": 96957250
-      },
-      {
-        "depth": 2,
-        "name": "kink",
-        "ns": 24697125
+        "name": "anydi",
+        "ns": 15179125
       },
       {
         "depth": 8,
         "name": "inject",
-        "ns": 125066833
+        "ns": 125853000
       },
       {
-        "depth": 4,
-        "name": "anydi",
-        "ns": 30692208
-      },
-      {
-        "depth": 4,
+        "depth": 6,
         "name": "wireup",
-        "ns": 64863083
-      },
-      {
-        "depth": 1,
-        "name": "anydi",
-        "ns": 15246375
-      },
-      {
-        "depth": 8,
-        "name": "dishka",
-        "ns": 84352917
-      },
-      {
-        "depth": 6,
-        "name": "kink",
-        "ns": 83724458
-      },
-      {
-        "depth": 8,
-        "name": "manual",
-        "ns": 42014125
-      },
-      {
-        "depth": 8,
-        "name": "wireup",
-        "ns": 129265625
-      },
-      {
-        "depth": 2,
-        "name": "wireup",
-        "ns": 32147584
-      },
-      {
-        "depth": 1,
-        "name": "kink",
-        "ns": 13013042
-      },
-      {
-        "depth": 1,
-        "name": "wireup",
-        "ns": 15335333
-      },
-      {
-        "depth": 4,
-        "name": "manual",
-        "ns": 22659917
-      },
-      {
-        "depth": 10,
-        "name": "anydi",
-        "ns": 61343833
-      },
-      {
-        "depth": 8,
-        "name": "kink",
-        "ns": 111635458
-      },
-      {
-        "depth": 10,
-        "name": "dishka",
-        "ns": 99387917
-      },
-      {
-        "depth": 8,
-        "name": "anydi",
-        "ns": 50573417
-      },
-      {
-        "depth": 2,
-        "name": "manual",
-        "ns": 11786750
-      },
-      {
-        "depth": 2,
-        "name": "anydi",
-        "ns": 20859125
-      },
-      {
-        "depth": 4,
-        "name": "inject",
-        "ns": 62169042
-      },
-      {
-        "depth": 10,
-        "name": "kink",
-        "ns": 140283708
-      },
-      {
-        "depth": 10,
-        "name": "inject",
-        "ns": 161275875
-      },
-      {
-        "depth": 1,
-        "name": "manual",
-        "ns": 6536917
-      },
-      {
-        "depth": 6,
-        "name": "anydi",
-        "ns": 40861208
-      },
-      {
-        "depth": 1,
-        "name": "dishka",
-        "ns": 28512375
-      },
-      {
-        "depth": 6,
-        "name": "manual",
-        "ns": 32319125
-      },
-      {
-        "depth": 6,
-        "name": "dishka",
-        "ns": 68807875
-      },
-      {
-        "depth": 10,
-        "name": "manual",
-        "ns": 55539542
-      },
-      {
-        "depth": 6,
-        "name": "inject",
-        "ns": 98418666
+        "ns": 95394541
       },
       {
         "depth": 2,
         "name": "dishka",
-        "ns": 36906500
-      },
-      {
-        "depth": 10,
-        "name": "wireup",
-        "ns": 161120125
-      },
-      {
-        "depth": 4,
-        "name": "kink",
-        "ns": 54702417
-      }
-    ],
-    [
-      {
-        "depth": 8,
-        "name": "manual",
-        "ns": 42705750
-      },
-      {
-        "depth": 6,
-        "name": "inject",
-        "ns": 95437041
-      },
-      {
-        "depth": 6,
-        "name": "wireup",
-        "ns": 98993042
-      },
-      {
-        "depth": 4,
-        "name": "anydi",
-        "ns": 31214750
-      },
-      {
-        "depth": 10,
-        "name": "kink",
-        "ns": 142342333
-      },
-      {
-        "depth": 6,
-        "name": "dishka",
-        "ns": 68777375
-      },
-      {
-        "depth": 10,
-        "name": "inject",
-        "ns": 157951250
-      },
-      {
-        "depth": 8,
-        "name": "dishka",
-        "ns": 84381541
-      },
-      {
-        "depth": 8,
-        "name": "wireup",
-        "ns": 127829167
-      },
-      {
-        "depth": 4,
-        "name": "dishka",
-        "ns": 52499000
-      },
-      {
-        "depth": 10,
-        "name": "wireup",
-        "ns": 164258541
-      },
-      {
-        "depth": 10,
-        "name": "anydi",
-        "ns": 66436333
-      },
-      {
-        "depth": 2,
-        "name": "wireup",
-        "ns": 32431666
-      },
-      {
-        "depth": 8,
-        "name": "kink",
-        "ns": 114312791
-      },
-      {
-        "depth": 6,
-        "name": "kink",
-        "ns": 83065042
-      },
-      {
-        "depth": 6,
-        "name": "manual",
-        "ns": 32353875
+        "ns": 36169667
       },
       {
         "depth": 1,
         "name": "kink",
-        "ns": 12956750
+        "ns": 12873000
+      },
+      {
+        "depth": 6,
+        "name": "dishka",
+        "ns": 67174750
+      },
+      {
+        "depth": 8,
+        "name": "kink",
+        "ns": 109764500
       },
       {
         "depth": 1,
         "name": "inject",
-        "ns": 14043417
-      },
-      {
-        "depth": 2,
-        "name": "dishka",
-        "ns": 37077166
-      },
-      {
-        "depth": 2,
-        "name": "inject",
-        "ns": 29449083
+        "ns": 13134542
       },
       {
         "depth": 10,
         "name": "dishka",
-        "ns": 101004959
-      },
-      {
-        "depth": 4,
-        "name": "wireup",
-        "ns": 64956250
-      },
-      {
-        "depth": 2,
-        "name": "anydi",
-        "ns": 20896000
-      },
-      {
-        "depth": 1,
-        "name": "anydi",
-        "ns": 15256250
-      },
-      {
-        "depth": 2,
-        "name": "kink",
-        "ns": 24898041
-      },
-      {
-        "depth": 4,
-        "name": "inject",
-        "ns": 65054458
-      },
-      {
-        "depth": 4,
-        "name": "manual",
-        "ns": 22868250
-      },
-      {
-        "depth": 1,
-        "name": "manual",
-        "ns": 6543292
-      },
-      {
-        "depth": 8,
-        "name": "inject",
-        "ns": 131267083
-      },
-      {
-        "depth": 1,
-        "name": "dishka",
-        "ns": 28602625
-      },
-      {
-        "depth": 1,
-        "name": "wireup",
-        "ns": 15408125
-      },
-      {
-        "depth": 10,
-        "name": "manual",
-        "ns": 53733916
-      },
-      {
-        "depth": 8,
-        "name": "anydi",
-        "ns": 50638125
+        "ns": 97597417
       },
       {
         "depth": 2,
         "name": "manual",
-        "ns": 11844292
-      },
-      {
-        "depth": 6,
-        "name": "anydi",
-        "ns": 40978250
-      },
-      {
-        "depth": 4,
-        "name": "kink",
-        "ns": 54885000
-      }
-    ],
-    [
-      {
-        "depth": 8,
-        "name": "dishka",
-        "ns": 84043709
-      },
-      {
-        "depth": 2,
-        "name": "dishka",
-        "ns": 37253667
-      },
-      {
-        "depth": 6,
-        "name": "anydi",
-        "ns": 40702500
-      },
-      {
-        "depth": 4,
-        "name": "anydi",
-        "ns": 30654834
-      },
-      {
-        "depth": 10,
-        "name": "inject",
-        "ns": 160333833
-      },
-      {
-        "depth": 10,
-        "name": "manual",
-        "ns": 56887959
-      },
-      {
-        "depth": 2,
-        "name": "kink",
-        "ns": 25024666
-      },
-      {
-        "depth": 8,
-        "name": "wireup",
-        "ns": 131188667
-      },
-      {
-        "depth": 2,
-        "name": "wireup",
-        "ns": 32060625
-      },
-      {
-        "depth": 8,
-        "name": "kink",
-        "ns": 114421958
-      },
-      {
-        "depth": 6,
-        "name": "kink",
-        "ns": 86094833
-      },
-      {
-        "depth": 4,
-        "name": "dishka",
-        "ns": 52404083
-      },
-      {
-        "depth": 1,
-        "name": "dishka",
-        "ns": 28703042
-      },
-      {
-        "depth": 1,
-        "name": "wireup",
-        "ns": 15305875
-      },
-      {
-        "depth": 6,
-        "name": "inject",
-        "ns": 93823125
-      },
-      {
-        "depth": 2,
-        "name": "manual",
-        "ns": 11646458
-      },
-      {
-        "depth": 1,
-        "name": "manual",
-        "ns": 6589458
-      },
-      {
-        "depth": 10,
-        "name": "wireup",
-        "ns": 165055959
+        "ns": 11784125
       },
       {
         "depth": 6,
         "name": "manual",
-        "ns": 32756542
+        "ns": 31723542
+      },
+      {
+        "depth": 2,
+        "name": "wireup",
+        "ns": 31263625
+      },
+      {
+        "depth": 4,
+        "name": "kink",
+        "ns": 53900625
+      },
+      {
+        "depth": 2,
+        "name": "kink",
+        "ns": 24798333
+      },
+      {
+        "depth": 10,
+        "name": "inject",
+        "ns": 161457667
       },
       {
         "depth": 8,
         "name": "anydi",
-        "ns": 52832875
+        "ns": 51712333
       },
       {
-        "depth": 4,
-        "name": "inject",
-        "ns": 62526541
+        "depth": 8,
+        "name": "wireup",
+        "ns": 125820250
       },
       {
         "depth": 4,
         "name": "manual",
-        "ns": 23060666
+        "ns": 23433916
       },
       {
         "depth": 10,
         "name": "anydi",
-        "ns": 65549375
+        "ns": 60673375
       },
       {
         "depth": 4,
-        "name": "kink",
-        "ns": 55953750
-      },
-      {
-        "depth": 2,
         "name": "inject",
-        "ns": 27418166
+        "ns": 61105125
       },
       {
         "depth": 1,
-        "name": "kink",
-        "ns": 12978125
-      },
-      {
-        "depth": 1,
-        "name": "inject",
-        "ns": 13098625
-      },
-      {
-        "depth": 10,
         "name": "dishka",
-        "ns": 101755542
+        "ns": 28213625
       },
       {
-        "depth": 6,
+        "depth": 8,
         "name": "dishka",
-        "ns": 68726208
-      },
-      {
-        "depth": 2,
-        "name": "anydi",
-        "ns": 20955208
+        "ns": 82722375
       },
       {
         "depth": 8,
         "name": "manual",
-        "ns": 45844667
-      },
-      {
-        "depth": 8,
-        "name": "inject",
-        "ns": 132244334
-      },
-      {
-        "depth": 1,
-        "name": "anydi",
-        "ns": 15198709
-      },
-      {
-        "depth": 10,
-        "name": "kink",
-        "ns": 143053125
-      },
-      {
-        "depth": 6,
-        "name": "wireup",
-        "ns": 100856208
-      },
-      {
-        "depth": 4,
-        "name": "wireup",
-        "ns": 64550042
+        "ns": 41480666
       }
     ],
     [
       {
         "depth": 10,
         "name": "inject",
-        "ns": 159925167
-      },
-      {
-        "depth": 8,
-        "name": "anydi",
-        "ns": 50670292
-      },
-      {
-        "depth": 8,
-        "name": "wireup",
-        "ns": 131221500
-      },
-      {
-        "depth": 10,
-        "name": "kink",
-        "ns": 145931292
-      },
-      {
-        "depth": 2,
-        "name": "anydi",
-        "ns": 21293083
-      },
-      {
-        "depth": 6,
-        "name": "wireup",
-        "ns": 100921542
-      },
-      {
-        "depth": 10,
-        "name": "dishka",
-        "ns": 101164875
-      },
-      {
-        "depth": 6,
-        "name": "dishka",
-        "ns": 70540500
-      },
-      {
-        "depth": 1,
-        "name": "anydi",
-        "ns": 15481958
-      },
-      {
-        "depth": 4,
-        "name": "dishka",
-        "ns": 53223416
-      },
-      {
-        "depth": 10,
-        "name": "manual",
-        "ns": 56752500
-      },
-      {
-        "depth": 4,
-        "name": "manual",
-        "ns": 22600500
-      },
-      {
-        "depth": 8,
-        "name": "dishka",
-        "ns": 86069875
-      },
-      {
-        "depth": 8,
-        "name": "inject",
-        "ns": 141019583
-      },
-      {
-        "depth": 2,
-        "name": "kink",
-        "ns": 27637000
-      },
-      {
-        "depth": 6,
-        "name": "anydi",
-        "ns": 43694333
-      },
-      {
-        "depth": 1,
-        "name": "kink",
-        "ns": 13971125
-      },
-      {
-        "depth": 4,
-        "name": "inject",
-        "ns": 62971750
-      },
-      {
-        "depth": 4,
-        "name": "anydi",
-        "ns": 31786083
-      },
-      {
-        "depth": 2,
-        "name": "manual",
-        "ns": 11767500
-      },
-      {
-        "depth": 8,
-        "name": "kink",
-        "ns": 114077542
-      },
-      {
-        "depth": 2,
-        "name": "dishka",
-        "ns": 37155708
-      },
-      {
-        "depth": 10,
-        "name": "wireup",
-        "ns": 163241041
-      },
-      {
-        "depth": 2,
-        "name": "wireup",
-        "ns": 31658750
-      },
-      {
-        "depth": 2,
-        "name": "inject",
-        "ns": 27600625
+        "ns": 157590958
       },
       {
         "depth": 6,
         "name": "inject",
-        "ns": 95463417
-      },
-      {
-        "depth": 8,
-        "name": "manual",
-        "ns": 43246209
-      },
-      {
-        "depth": 4,
-        "name": "kink",
-        "ns": 56382333
-      },
-      {
-        "depth": 6,
-        "name": "manual",
-        "ns": 33098416
-      },
-      {
-        "depth": 6,
-        "name": "kink",
-        "ns": 88040959
-      },
-      {
-        "depth": 1,
-        "name": "wireup",
-        "ns": 15241292
-      },
-      {
-        "depth": 1,
-        "name": "manual",
-        "ns": 6507750
+        "ns": 95542542
       },
       {
         "depth": 1,
         "name": "dishka",
-        "ns": 28530667
-      },
-      {
-        "depth": 4,
-        "name": "wireup",
-        "ns": 64699000
+        "ns": 28021208
       },
       {
         "depth": 10,
-        "name": "anydi",
-        "ns": 61199292
-      },
-      {
-        "depth": 1,
-        "name": "inject",
-        "ns": 14063333
-      }
-    ],
-    [
-      {
-        "depth": 10,
-        "name": "anydi",
-        "ns": 61286958
-      },
-      {
-        "depth": 8,
         "name": "manual",
-        "ns": 42014375
+        "ns": 52728542
       },
       {
-        "depth": 2,
-        "name": "wireup",
-        "ns": 31734333
-      },
-      {
-        "depth": 1,
-        "name": "inject",
-        "ns": 13077084
-      },
-      {
-        "depth": 8,
-        "name": "inject",
-        "ns": 126186417
+        "depth": 6,
+        "name": "anydi",
+        "ns": 40056542
       },
       {
         "depth": 8,
         "name": "kink",
-        "ns": 112341125
-      },
-      {
-        "depth": 2,
-        "name": "dishka",
-        "ns": 37477833
-      },
-      {
-        "depth": 6,
-        "name": "inject",
-        "ns": 95335750
-      },
-      {
-        "depth": 4,
-        "name": "dishka",
-        "ns": 52439750
-      },
-      {
-        "depth": 4,
-        "name": "manual",
-        "ns": 23016125
-      },
-      {
-        "depth": 8,
-        "name": "wireup",
-        "ns": 128470208
+        "ns": 111630708
       },
       {
         "depth": 6,
         "name": "wireup",
-        "ns": 97400875
+        "ns": 97268500
       },
       {
-        "depth": 10,
+        "depth": 4,
         "name": "wireup",
-        "ns": 161265334
-      },
-      {
-        "depth": 4,
-        "name": "kink",
-        "ns": 54316000
-      },
-      {
-        "depth": 1,
-        "name": "manual",
-        "ns": 6487875
-      },
-      {
-        "depth": 6,
-        "name": "anydi",
-        "ns": 40927875
-      },
-      {
-        "depth": 10,
-        "name": "manual",
-        "ns": 53855667
-      },
-      {
-        "depth": 2,
-        "name": "anydi",
-        "ns": 21092041
-      },
-      {
-        "depth": 6,
-        "name": "kink",
-        "ns": 83128917
-      },
-      {
-        "depth": 10,
-        "name": "inject",
-        "ns": 160519500
-      },
-      {
-        "depth": 4,
-        "name": "anydi",
-        "ns": 30699917
-      },
-      {
-        "depth": 1,
-        "name": "dishka",
-        "ns": 28422792
+        "ns": 64381083
       },
       {
         "depth": 10,
         "name": "kink",
-        "ns": 144173375
-      },
-      {
-        "depth": 2,
-        "name": "manual",
-        "ns": 11771666
-      },
-      {
-        "depth": 4,
-        "name": "wireup",
-        "ns": 64463500
-      },
-      {
-        "depth": 1,
-        "name": "anydi",
-        "ns": 15304042
-      },
-      {
-        "depth": 6,
-        "name": "manual",
-        "ns": 34167834
+        "ns": 140306125
       },
       {
         "depth": 2,
         "name": "inject",
-        "ns": 27533750
-      },
-      {
-        "depth": 10,
-        "name": "dishka",
-        "ns": 99932958
-      },
-      {
-        "depth": 4,
-        "name": "inject",
-        "ns": 65360334
-      },
-      {
-        "depth": 8,
-        "name": "dishka",
-        "ns": 84504708
-      },
-      {
-        "depth": 1,
-        "name": "wireup",
-        "ns": 15405208
-      },
-      {
-        "depth": 1,
-        "name": "kink",
-        "ns": 13054583
-      },
-      {
-        "depth": 8,
-        "name": "anydi",
-        "ns": 50450458
-      },
-      {
-        "depth": 2,
-        "name": "kink",
-        "ns": 25010875
-      },
-      {
-        "depth": 6,
-        "name": "dishka",
-        "ns": 68959250
-      }
-    ],
-    [
-      {
-        "depth": 2,
-        "name": "inject",
-        "ns": 27432583
-      },
-      {
-        "depth": 10,
-        "name": "dishka",
-        "ns": 99778209
-      },
-      {
-        "depth": 8,
-        "name": "wireup",
-        "ns": 128174084
-      },
-      {
-        "depth": 10,
-        "name": "kink",
-        "ns": 142610792
-      },
-      {
-        "depth": 1,
-        "name": "inject",
-        "ns": 13175792
-      },
-      {
-        "depth": 4,
-        "name": "inject",
-        "ns": 62239125
+        "ns": 27461541
       },
       {
         "depth": 2,
         "name": "wireup",
-        "ns": 31649833
-      },
-      {
-        "depth": 8,
-        "name": "kink",
-        "ns": 114029958
-      },
-      {
-        "depth": 6,
-        "name": "kink",
-        "ns": 85964875
-      },
-      {
-        "depth": 4,
-        "name": "anydi",
-        "ns": 30587875
-      },
-      {
-        "depth": 8,
-        "name": "dishka",
-        "ns": 84218625
-      },
-      {
-        "depth": 8,
-        "name": "inject",
-        "ns": 130589208
-      },
-      {
-        "depth": 10,
-        "name": "wireup",
-        "ns": 160330708
-      },
-      {
-        "depth": 1,
-        "name": "kink",
-        "ns": 12998125
-      },
-      {
-        "depth": 2,
-        "name": "kink",
-        "ns": 25251500
+        "ns": 31324625
       },
       {
         "depth": 6,
         "name": "manual",
-        "ns": 32057792
-      },
-      {
-        "depth": 10,
-        "name": "manual",
-        "ns": 53450542
-      },
-      {
-        "depth": 6,
-        "name": "anydi",
-        "ns": 40643209
-      },
-      {
-        "depth": 4,
-        "name": "kink",
-        "ns": 54428875
-      },
-      {
-        "depth": 10,
-        "name": "inject",
-        "ns": 165664333
-      },
-      {
-        "depth": 1,
-        "name": "manual",
-        "ns": 6672542
-      },
-      {
-        "depth": 6,
-        "name": "dishka",
-        "ns": 68679834
-      },
-      {
-        "depth": 10,
-        "name": "anydi",
-        "ns": 65083333
-      },
-      {
-        "depth": 2,
-        "name": "manual",
-        "ns": 11746292
-      },
-      {
-        "depth": 4,
-        "name": "wireup",
-        "ns": 64733709
-      },
-      {
-        "depth": 8,
-        "name": "anydi",
-        "ns": 54807834
-      },
-      {
-        "depth": 2,
-        "name": "anydi",
-        "ns": 20962792
+        "ns": 31732833
       },
       {
         "depth": 1,
         "name": "wireup",
-        "ns": 15305584
-      },
-      {
-        "depth": 1,
-        "name": "dishka",
-        "ns": 28514208
+        "ns": 15149584
       },
       {
         "depth": 1,
         "name": "anydi",
-        "ns": 15219166
-      },
-      {
-        "depth": 6,
-        "name": "wireup",
-        "ns": 99725875
-      },
-      {
-        "depth": 4,
-        "name": "manual",
-        "ns": 22335792
-      },
-      {
-        "depth": 2,
-        "name": "dishka",
-        "ns": 37055541
-      },
-      {
-        "depth": 8,
-        "name": "manual",
-        "ns": 42026000
-      },
-      {
-        "depth": 6,
-        "name": "inject",
-        "ns": 96022208
-      },
-      {
-        "depth": 4,
-        "name": "dishka",
-        "ns": 52383500
-      }
-    ],
-    [
-      {
-        "depth": 1,
-        "name": "manual",
-        "ns": 6764334
-      },
-      {
-        "depth": 6,
-        "name": "anydi",
-        "ns": 41722292
-      },
-      {
-        "depth": 4,
-        "name": "dishka",
-        "ns": 52399125
-      },
-      {
-        "depth": 6,
-        "name": "kink",
-        "ns": 86180292
-      },
-      {
-        "depth": 6,
-        "name": "wireup",
-        "ns": 96937875
-      },
-      {
-        "depth": 4,
-        "name": "inject",
-        "ns": 61130667
-      },
-      {
-        "depth": 10,
-        "name": "kink",
-        "ns": 145139416
-      },
-      {
-        "depth": 10,
-        "name": "manual",
-        "ns": 53839291
-      },
-      {
-        "depth": 2,
-        "name": "anydi",
-        "ns": 20997958
-      },
-      {
-        "depth": 1,
-        "name": "inject",
-        "ns": 13903167
-      },
-      {
-        "depth": 2,
-        "name": "wireup",
-        "ns": 31712167
-      },
-      {
-        "depth": 4,
-        "name": "anydi",
-        "ns": 30873083
-      },
-      {
-        "depth": 10,
-        "name": "inject",
-        "ns": 162163750
-      },
-      {
-        "depth": 1,
-        "name": "anydi",
-        "ns": 15463750
-      },
-      {
-        "depth": 8,
-        "name": "wireup",
-        "ns": 128525416
-      },
-      {
-        "depth": 6,
-        "name": "inject",
-        "ns": 95129292
-      },
-      {
-        "depth": 2,
-        "name": "dishka",
-        "ns": 37111167
-      },
-      {
-        "depth": 1,
-        "name": "kink",
-        "ns": 13104041
-      },
-      {
-        "depth": 6,
-        "name": "dishka",
-        "ns": 68491208
-      },
-      {
-        "depth": 8,
-        "name": "kink",
-        "ns": 112905625
-      },
-      {
-        "depth": 1,
-        "name": "wireup",
-        "ns": 15769084
-      },
-      {
-        "depth": 10,
-        "name": "dishka",
-        "ns": 102074833
-      },
-      {
-        "depth": 2,
-        "name": "manual",
-        "ns": 12091792
-      },
-      {
-        "depth": 6,
-        "name": "manual",
-        "ns": 32579583
-      },
-      {
-        "depth": 2,
-        "name": "inject",
-        "ns": 28097750
-      },
-      {
-        "depth": 4,
-        "name": "kink",
-        "ns": 55840083
+        "ns": 14878125
       },
       {
         "depth": 2,
         "name": "kink",
-        "ns": 25985125
-      },
-      {
-        "depth": 10,
-        "name": "wireup",
-        "ns": 162560916
-      },
-      {
-        "depth": 8,
-        "name": "anydi",
-        "ns": 50893875
-      },
-      {
-        "depth": 8,
-        "name": "inject",
-        "ns": 130751000
-      },
-      {
-        "depth": 4,
-        "name": "manual",
-        "ns": 22699666
-      },
-      {
-        "depth": 10,
-        "name": "anydi",
-        "ns": 61278750
-      },
-      {
-        "depth": 4,
-        "name": "wireup",
-        "ns": 64509333
-      },
-      {
-        "depth": 1,
-        "name": "dishka",
-        "ns": 28657459
-      },
-      {
-        "depth": 8,
-        "name": "dishka",
-        "ns": 83776333
-      },
-      {
-        "depth": 8,
-        "name": "manual",
-        "ns": 41937542
-      }
-    ],
-    [
-      {
-        "depth": 10,
-        "name": "wireup",
-        "ns": 162921416
-      },
-      {
-        "depth": 6,
-        "name": "wireup",
-        "ns": 99394625
-      },
-      {
-        "depth": 1,
-        "name": "dishka",
-        "ns": 28514208
-      },
-      {
-        "depth": 10,
-        "name": "manual",
-        "ns": 53450125
-      },
-      {
-        "depth": 6,
-        "name": "anydi",
-        "ns": 40586375
-      },
-      {
-        "depth": 8,
-        "name": "kink",
-        "ns": 110457000
-      },
-      {
-        "depth": 6,
-        "name": "inject",
-        "ns": 93852541
-      },
-      {
-        "depth": 4,
-        "name": "inject",
-        "ns": 61940083
-      },
-      {
-        "depth": 10,
-        "name": "kink",
-        "ns": 140050417
-      },
-      {
-        "depth": 2,
-        "name": "wireup",
-        "ns": 31706875
-      },
-      {
-        "depth": 2,
-        "name": "inject",
-        "ns": 27501875
-      },
-      {
-        "depth": 6,
-        "name": "manual",
-        "ns": 32120333
-      },
-      {
-        "depth": 1,
-        "name": "inject",
-        "ns": 12988125
-      },
-      {
-        "depth": 1,
-        "name": "anydi",
-        "ns": 15088833
-      },
-      {
-        "depth": 2,
-        "name": "kink",
-        "ns": 25037709
+        "ns": 24426542
       },
       {
         "depth": 10,
         "name": "dishka",
-        "ns": 99920292
+        "ns": 98010292
       },
       {
         "depth": 10,
-        "name": "inject",
-        "ns": 159429250
+        "name": "wireup",
+        "ns": 159625083
       },
       {
         "depth": 8,
-        "name": "inject",
-        "ns": 128087334
+        "name": "wireup",
+        "ns": 126657750
       },
       {
         "depth": 6,
         "name": "kink",
-        "ns": 83024292
+        "ns": 82624750
       },
       {
         "depth": 4,
         "name": "anydi",
-        "ns": 30554833
+        "ns": 30299250
       },
       {
         "depth": 8,
         "name": "dishka",
-        "ns": 83892583
+        "ns": 82505042
       },
       {
         "depth": 1,
         "name": "manual",
-        "ns": 6613916
+        "ns": 6558417
       },
       {
         "depth": 8,
-        "name": "wireup",
-        "ns": 128664667
+        "name": "inject",
+        "ns": 129244916
       },
       {
         "depth": 1,
         "name": "kink",
-        "ns": 13026375
+        "ns": 13123667
       },
       {
         "depth": 2,
         "name": "manual",
-        "ns": 11633750
+        "ns": 11708000
       },
       {
         "depth": 8,
         "name": "anydi",
-        "ns": 50700292
+        "ns": 50054625
       },
       {
         "depth": 4,
         "name": "manual",
-        "ns": 22372125
+        "ns": 22198209
       },
       {
         "depth": 6,
         "name": "dishka",
-        "ns": 68542542
+        "ns": 67703333
       },
       {
         "depth": 4,
         "name": "kink",
-        "ns": 54386375
+        "ns": 53789959
       },
       {
         "depth": 4,
         "name": "dishka",
-        "ns": 51684167
+        "ns": 51811084
       },
       {
         "depth": 8,
         "name": "manual",
-        "ns": 42078625
+        "ns": 41695792
       },
       {
         "depth": 10,
         "name": "anydi",
-        "ns": 64864166
+        "ns": 63661041
       },
       {
         "depth": 2,
         "name": "anydi",
-        "ns": 21068458
+        "ns": 20778958
       },
       {
         "depth": 4,
-        "name": "wireup",
-        "ns": 67119292
+        "name": "inject",
+        "ns": 62519084
       },
       {
         "depth": 1,
-        "name": "wireup",
-        "ns": 15287375
+        "name": "inject",
+        "ns": 12942083
       },
       {
         "depth": 2,
         "name": "dishka",
-        "ns": 36700667
+        "ns": 36288333
       }
     ],
     [
       {
         "depth": 4,
         "name": "kink",
-        "ns": 55991000
+        "ns": 54119708
       },
       {
         "depth": 8,
         "name": "dishka",
-        "ns": 83884166
+        "ns": 82399916
       },
       {
         "depth": 10,
         "name": "manual",
-        "ns": 53293875
-      },
-      {
-        "depth": 8,
-        "name": "wireup",
-        "ns": 128536334
-      },
-      {
-        "depth": 4,
-        "name": "inject",
-        "ns": 61660916
-      },
-      {
-        "depth": 10,
-        "name": "inject",
-        "ns": 156253834
-      },
-      {
-        "depth": 1,
-        "name": "dishka",
-        "ns": 28785375
-      },
-      {
-        "depth": 6,
-        "name": "dishka",
-        "ns": 68555292
-      },
-      {
-        "depth": 6,
-        "name": "wireup",
-        "ns": 97167416
-      },
-      {
-        "depth": 10,
-        "name": "anydi",
-        "ns": 64774458
-      },
-      {
-        "depth": 1,
-        "name": "manual",
-        "ns": 6570875
-      },
-      {
-        "depth": 1,
-        "name": "wireup",
-        "ns": 15353000
-      },
-      {
-        "depth": 4,
-        "name": "dishka",
-        "ns": 52752750
-      },
-      {
-        "depth": 2,
-        "name": "anydi",
-        "ns": 21242292
+        "ns": 52513250
       },
       {
         "depth": 8,
         "name": "inject",
-        "ns": 136564500
-      },
-      {
-        "depth": 2,
-        "name": "inject",
-        "ns": 28808959
+        "ns": 125161583
       },
       {
         "depth": 4,
         "name": "wireup",
-        "ns": 66603667
-      },
-      {
-        "depth": 4,
-        "name": "manual",
-        "ns": 23937500
-      },
-      {
-        "depth": 4,
-        "name": "anydi",
-        "ns": 32024833
-      },
-      {
-        "depth": 10,
-        "name": "kink",
-        "ns": 150582625
-      },
-      {
-        "depth": 6,
-        "name": "manual",
-        "ns": 34852167
-      },
-      {
-        "depth": 1,
-        "name": "anydi",
-        "ns": 15912666
-      },
-      {
-        "depth": 8,
-        "name": "manual",
-        "ns": 47612083
-      },
-      {
-        "depth": 2,
-        "name": "manual",
-        "ns": 12572334
-      },
-      {
-        "depth": 6,
-        "name": "anydi",
-        "ns": 45087125
-      },
-      {
-        "depth": 2,
-        "name": "dishka",
-        "ns": 38154333
-      },
-      {
-        "depth": 2,
-        "name": "kink",
-        "ns": 26899875
-      },
-      {
-        "depth": 8,
-        "name": "kink",
-        "ns": 120845208
-      },
-      {
-        "depth": 6,
-        "name": "kink",
-        "ns": 90925083
-      },
-      {
-        "depth": 8,
-        "name": "anydi",
-        "ns": 53937916
-      },
-      {
-        "depth": 10,
-        "name": "dishka",
-        "ns": 100837959
-      },
-      {
-        "depth": 2,
-        "name": "wireup",
-        "ns": 32166541
-      },
-      {
-        "depth": 6,
-        "name": "inject",
-        "ns": 94605084
+        "ns": 63024125
       },
       {
         "depth": 10,
         "name": "wireup",
-        "ns": 162867875
+        "ns": 157846709
+      },
+      {
+        "depth": 1,
+        "name": "dishka",
+        "ns": 27915084
+      },
+      {
+        "depth": 6,
+        "name": "dishka",
+        "ns": 67424750
+      },
+      {
+        "depth": 6,
+        "name": "inject",
+        "ns": 93967333
+      },
+      {
+        "depth": 10,
+        "name": "anydi",
+        "ns": 63692208
+      },
+      {
+        "depth": 1,
+        "name": "manual",
+        "ns": 6539833
       },
       {
         "depth": 1,
         "name": "inject",
-        "ns": 13280500
+        "ns": 13905625
+      },
+      {
+        "depth": 4,
+        "name": "dishka",
+        "ns": 51651000
+      },
+      {
+        "depth": 2,
+        "name": "anydi",
+        "ns": 20468750
+      },
+      {
+        "depth": 8,
+        "name": "wireup",
+        "ns": 129588000
+      },
+      {
+        "depth": 2,
+        "name": "wireup",
+        "ns": 31389125
+      },
+      {
+        "depth": 4,
+        "name": "inject",
+        "ns": 60391750
+      },
+      {
+        "depth": 4,
+        "name": "manual",
+        "ns": 22797375
+      },
+      {
+        "depth": 4,
+        "name": "anydi",
+        "ns": 30096125
+      },
+      {
+        "depth": 10,
+        "name": "kink",
+        "ns": 142422417
+      },
+      {
+        "depth": 6,
+        "name": "manual",
+        "ns": 33011084
+      },
+      {
+        "depth": 1,
+        "name": "anydi",
+        "ns": 14955750
+      },
+      {
+        "depth": 8,
+        "name": "manual",
+        "ns": 41257250
+      },
+      {
+        "depth": 2,
+        "name": "manual",
+        "ns": 11577167
+      },
+      {
+        "depth": 6,
+        "name": "anydi",
+        "ns": 41564625
+      },
+      {
+        "depth": 2,
+        "name": "dishka",
+        "ns": 36364459
+      },
+      {
+        "depth": 2,
+        "name": "kink",
+        "ns": 24776500
+      },
+      {
+        "depth": 8,
+        "name": "kink",
+        "ns": 113014291
+      },
+      {
+        "depth": 6,
+        "name": "kink",
+        "ns": 85094750
+      },
+      {
+        "depth": 8,
+        "name": "anydi",
+        "ns": 53563875
+      },
+      {
+        "depth": 10,
+        "name": "dishka",
+        "ns": 97924000
+      },
+      {
+        "depth": 2,
+        "name": "inject",
+        "ns": 28604083
+      },
+      {
+        "depth": 6,
+        "name": "wireup",
+        "ns": 95252792
+      },
+      {
+        "depth": 10,
+        "name": "inject",
+        "ns": 169681916
+      },
+      {
+        "depth": 1,
+        "name": "wireup",
+        "ns": 15507292
       },
       {
         "depth": 1,
         "name": "kink",
-        "ns": 13549667
+        "ns": 13501083
       }
     ],
     [
       {
         "depth": 4,
         "name": "dishka",
-        "ns": 52773541
+        "ns": 52345375
       },
       {
         "depth": 2,
-        "name": "inject",
-        "ns": 27791500
+        "name": "wireup",
+        "ns": 31677792
       },
       {
         "depth": 1,
-        "name": "inject",
-        "ns": 13406708
+        "name": "wireup",
+        "ns": 15250292
       },
       {
         "depth": 6,
-        "name": "wireup",
-        "ns": 97718583
+        "name": "inject",
+        "ns": 92204250
       },
       {
         "depth": 2,
         "name": "kink",
-        "ns": 24988125
+        "ns": 24869584
       },
       {
         "depth": 8,
-        "name": "inject",
-        "ns": 125922959
+        "name": "wireup",
+        "ns": 125313208
       },
       {
         "depth": 4,
         "name": "anydi",
-        "ns": 31266458
-      },
-      {
-        "depth": 4,
-        "name": "wireup",
-        "ns": 65227750
-      },
-      {
-        "depth": 1,
-        "name": "anydi",
-        "ns": 15546000
-      },
-      {
-        "depth": 8,
-        "name": "dishka",
-        "ns": 85172375
-      },
-      {
-        "depth": 6,
-        "name": "kink",
-        "ns": 84375459
-      },
-      {
-        "depth": 8,
-        "name": "manual",
-        "ns": 42606167
-      },
-      {
-        "depth": 8,
-        "name": "wireup",
-        "ns": 129897291
-      },
-      {
-        "depth": 2,
-        "name": "wireup",
-        "ns": 32332042
-      },
-      {
-        "depth": 1,
-        "name": "kink",
-        "ns": 13369917
-      },
-      {
-        "depth": 1,
-        "name": "wireup",
-        "ns": 15687125
-      },
-      {
-        "depth": 4,
-        "name": "manual",
-        "ns": 23330750
-      },
-      {
-        "depth": 10,
-        "name": "anydi",
-        "ns": 61867708
-      },
-      {
-        "depth": 8,
-        "name": "kink",
-        "ns": 112808459
-      },
-      {
-        "depth": 10,
-        "name": "dishka",
-        "ns": 101252333
-      },
-      {
-        "depth": 8,
-        "name": "anydi",
-        "ns": 51292333
-      },
-      {
-        "depth": 2,
-        "name": "manual",
-        "ns": 12083916
-      },
-      {
-        "depth": 2,
-        "name": "anydi",
-        "ns": 21328000
+        "ns": 30260583
       },
       {
         "depth": 4,
         "name": "inject",
-        "ns": 62192750
+        "ns": 60522583
+      },
+      {
+        "depth": 1,
+        "name": "anydi",
+        "ns": 14927708
+      },
+      {
+        "depth": 8,
+        "name": "dishka",
+        "ns": 82677542
+      },
+      {
+        "depth": 6,
+        "name": "kink",
+        "ns": 82074417
+      },
+      {
+        "depth": 8,
+        "name": "manual",
+        "ns": 41537125
+      },
+      {
+        "depth": 8,
+        "name": "inject",
+        "ns": 122769958
+      },
+      {
+        "depth": 2,
+        "name": "inject",
+        "ns": 27125334
+      },
+      {
+        "depth": 1,
+        "name": "kink",
+        "ns": 13010125
+      },
+      {
+        "depth": 1,
+        "name": "inject",
+        "ns": 12870250
+      },
+      {
+        "depth": 4,
+        "name": "manual",
+        "ns": 22222750
+      },
+      {
+        "depth": 10,
+        "name": "anydi",
+        "ns": 59965916
+      },
+      {
+        "depth": 8,
+        "name": "kink",
+        "ns": 109892209
+      },
+      {
+        "depth": 10,
+        "name": "dishka",
+        "ns": 99391000
+      },
+      {
+        "depth": 8,
+        "name": "anydi",
+        "ns": 49645750
+      },
+      {
+        "depth": 2,
+        "name": "manual",
+        "ns": 11918000
+      },
+      {
+        "depth": 2,
+        "name": "anydi",
+        "ns": 20909666
+      },
+      {
+        "depth": 4,
+        "name": "wireup",
+        "ns": 63934792
       },
       {
         "depth": 10,
         "name": "kink",
-        "ns": 142027500
-      },
-      {
-        "depth": 10,
-        "name": "inject",
-        "ns": 163585334
-      },
-      {
-        "depth": 1,
-        "name": "manual",
-        "ns": 6777083
-      },
-      {
-        "depth": 6,
-        "name": "anydi",
-        "ns": 41161292
-      },
-      {
-        "depth": 1,
-        "name": "dishka",
-        "ns": 29002375
-      },
-      {
-        "depth": 6,
-        "name": "manual",
-        "ns": 32661666
-      },
-      {
-        "depth": 6,
-        "name": "dishka",
-        "ns": 69812625
-      },
-      {
-        "depth": 10,
-        "name": "manual",
-        "ns": 56217291
-      },
-      {
-        "depth": 6,
-        "name": "inject",
-        "ns": 97768709
-      },
-      {
-        "depth": 2,
-        "name": "dishka",
-        "ns": 37423500
+        "ns": 137931166
       },
       {
         "depth": 10,
         "name": "wireup",
-        "ns": 162778916
+        "ns": 157840125
+      },
+      {
+        "depth": 1,
+        "name": "manual",
+        "ns": 6628083
+      },
+      {
+        "depth": 6,
+        "name": "anydi",
+        "ns": 40196292
+      },
+      {
+        "depth": 1,
+        "name": "dishka",
+        "ns": 28105334
+      },
+      {
+        "depth": 6,
+        "name": "manual",
+        "ns": 31666209
+      },
+      {
+        "depth": 6,
+        "name": "dishka",
+        "ns": 67756375
+      },
+      {
+        "depth": 10,
+        "name": "manual",
+        "ns": 55357834
+      },
+      {
+        "depth": 6,
+        "name": "wireup",
+        "ns": 95280208
+      },
+      {
+        "depth": 2,
+        "name": "dishka",
+        "ns": 36344667
+      },
+      {
+        "depth": 10,
+        "name": "inject",
+        "ns": 159550750
       },
       {
         "depth": 4,
         "name": "kink",
-        "ns": 55344250
+        "ns": 53701208
       }
     ],
     [
       {
         "depth": 8,
         "name": "manual",
-        "ns": 43461791
-      },
-      {
-        "depth": 6,
-        "name": "inject",
-        "ns": 97670666
+        "ns": 42109792
       },
       {
         "depth": 6,
         "name": "wireup",
-        "ns": 100020625
+        "ns": 99530917
+      },
+      {
+        "depth": 6,
+        "name": "inject",
+        "ns": 97137500
       },
       {
         "depth": 4,
         "name": "anydi",
-        "ns": 32385291
+        "ns": 30515625
       },
       {
         "depth": 10,
         "name": "kink",
-        "ns": 147071167
+        "ns": 144595958
       },
       {
         "depth": 6,
         "name": "dishka",
-        "ns": 71826750
+        "ns": 68069959
       },
       {
         "depth": 10,
-        "name": "inject",
-        "ns": 166138250
+        "name": "wireup",
+        "ns": 161258750
       },
       {
         "depth": 8,
         "name": "dishka",
-        "ns": 85535208
+        "ns": 82967500
       },
       {
         "depth": 8,
-        "name": "wireup",
-        "ns": 130884209
+        "name": "inject",
+        "ns": 129740583
       },
       {
         "depth": 4,
         "name": "dishka",
-        "ns": 52867041
+        "ns": 52521708
       },
       {
         "depth": 10,
-        "name": "wireup",
-        "ns": 166933375
+        "name": "inject",
+        "ns": 163731250
       },
       {
         "depth": 10,
         "name": "anydi",
-        "ns": 65252000
+        "ns": 64489667
       },
       {
         "depth": 2,
-        "name": "wireup",
-        "ns": 32435416
+        "name": "inject",
+        "ns": 28614917
       },
       {
         "depth": 8,
         "name": "kink",
-        "ns": 118844917
+        "ns": 120449916
       },
       {
         "depth": 6,
         "name": "kink",
-        "ns": 86448750
+        "ns": 85412125
       },
       {
         "depth": 6,
         "name": "manual",
-        "ns": 32742875
+        "ns": 31603167
       },
       {
         "depth": 1,
         "name": "kink",
-        "ns": 13095000
+        "ns": 12749500
       },
       {
         "depth": 1,
-        "name": "inject",
-        "ns": 13533042
+        "name": "wireup",
+        "ns": 15113375
       },
       {
         "depth": 2,
         "name": "dishka",
-        "ns": 38184958
+        "ns": 36091625
       },
       {
         "depth": 2,
-        "name": "inject",
-        "ns": 28828333
+        "name": "wireup",
+        "ns": 31315375
       },
       {
         "depth": 10,
         "name": "dishka",
-        "ns": 103084084
+        "ns": 98260000
       },
       {
         "depth": 4,
-        "name": "wireup",
-        "ns": 66512792
+        "name": "inject",
+        "ns": 64683959
       },
       {
         "depth": 2,
         "name": "anydi",
-        "ns": 21526959
+        "ns": 20981000
       },
       {
         "depth": 1,
         "name": "anydi",
-        "ns": 15677292
+        "ns": 15345958
       },
       {
         "depth": 2,
         "name": "kink",
-        "ns": 26011500
+        "ns": 24523292
       },
       {
         "depth": 4,
-        "name": "inject",
-        "ns": 67296666
+        "name": "wireup",
+        "ns": 63476333
       },
       {
         "depth": 4,
         "name": "manual",
-        "ns": 23620250
+        "ns": 22611417
       },
       {
         "depth": 1,
         "name": "manual",
-        "ns": 6517459
+        "ns": 6549292
       },
       {
         "depth": 8,
-        "name": "inject",
-        "ns": 131876708
+        "name": "wireup",
+        "ns": 126541667
       },
       {
         "depth": 1,
         "name": "dishka",
-        "ns": 28737708
+        "ns": 27962916
       },
       {
         "depth": 1,
-        "name": "wireup",
-        "ns": 15444042
+        "name": "inject",
+        "ns": 13754166
       },
       {
         "depth": 10,
         "name": "manual",
-        "ns": 54305084
+        "ns": 53658584
       },
       {
         "depth": 8,
         "name": "anydi",
-        "ns": 50868000
+        "ns": 50915958
       },
       {
         "depth": 2,
         "name": "manual",
-        "ns": 11667916
+        "ns": 11645333
       },
       {
         "depth": 6,
         "name": "anydi",
-        "ns": 41051917
+        "ns": 41020625
       },
       {
         "depth": 4,
         "name": "kink",
-        "ns": 54692750
+        "ns": 54246292
       }
     ],
     [
       {
         "depth": 8,
         "name": "dishka",
-        "ns": 84980541
+        "ns": 82519458
       },
       {
         "depth": 2,
         "name": "dishka",
-        "ns": 37046375
+        "ns": 36159583
       },
       {
         "depth": 6,
         "name": "anydi",
-        "ns": 41588250
+        "ns": 40014917
       },
       {
         "depth": 4,
         "name": "anydi",
-        "ns": 31044542
+        "ns": 30122291
       },
       {
         "depth": 10,
-        "name": "inject",
-        "ns": 168718542
+        "name": "wireup",
+        "ns": 161025042
       },
       {
         "depth": 10,
         "name": "manual",
-        "ns": 57450625
+        "ns": 55060000
       },
       {
         "depth": 2,
         "name": "kink",
-        "ns": 25676792
+        "ns": 24519666
       },
       {
         "depth": 8,
-        "name": "wireup",
-        "ns": 134157750
+        "name": "inject",
+        "ns": 127849542
       },
       {
         "depth": 2,
-        "name": "wireup",
-        "ns": 32268375
+        "name": "inject",
+        "ns": 28323042
       },
       {
         "depth": 8,
         "name": "kink",
-        "ns": 116486000
+        "ns": 116565583
       },
       {
         "depth": 6,
         "name": "kink",
-        "ns": 87937833
+        "ns": 85182583
       },
       {
         "depth": 4,
         "name": "dishka",
-        "ns": 54273667
+        "ns": 51407000
       },
       {
         "depth": 1,
         "name": "dishka",
-        "ns": 30294000
+        "ns": 28031166
       },
       {
         "depth": 1,
-        "name": "wireup",
-        "ns": 16171875
+        "name": "inject",
+        "ns": 12867250
       },
       {
         "depth": 6,
-        "name": "inject",
-        "ns": 103782416
+        "name": "wireup",
+        "ns": 95989042
       },
       {
         "depth": 2,
         "name": "manual",
-        "ns": 12253417
+        "ns": 11586500
       },
       {
         "depth": 1,
         "name": "manual",
-        "ns": 6956875
+        "ns": 6541292
       },
       {
         "depth": 10,
-        "name": "wireup",
-        "ns": 167827333
+        "name": "inject",
+        "ns": 157140916
       },
       {
         "depth": 6,
         "name": "manual",
-        "ns": 33537542
+        "ns": 31861292
       },
       {
         "depth": 8,
         "name": "anydi",
-        "ns": 55835250
+        "ns": 53783875
       },
       {
         "depth": 4,
-        "name": "inject",
-        "ns": 62292791
+        "name": "wireup",
+        "ns": 63580958
       },
       {
         "depth": 4,
         "name": "manual",
-        "ns": 23482209
+        "ns": 22471209
       },
       {
         "depth": 10,
         "name": "anydi",
-        "ns": 68178583
+        "ns": 63685500
       },
       {
         "depth": 4,
         "name": "kink",
-        "ns": 56667125
+        "ns": 53819750
       },
       {
         "depth": 2,
-        "name": "inject",
-        "ns": 29080208
+        "name": "wireup",
+        "ns": 31390250
       },
       {
         "depth": 1,
         "name": "kink",
-        "ns": 14013667
+        "ns": 12834500
       },
       {
         "depth": 1,
-        "name": "inject",
-        "ns": 13653792
+        "name": "wireup",
+        "ns": 15088541
       },
       {
         "depth": 10,
         "name": "dishka",
-        "ns": 103888167
+        "ns": 97372041
       },
       {
         "depth": 6,
         "name": "dishka",
-        "ns": 71752125
+        "ns": 67609375
       },
       {
         "depth": 2,
         "name": "anydi",
-        "ns": 21453500
+        "ns": 20519500
       },
       {
         "depth": 8,
         "name": "manual",
-        "ns": 46391792
+        "ns": 43983416
       },
       {
         "depth": 8,
-        "name": "inject",
-        "ns": 137810833
+        "name": "wireup",
+        "ns": 129260583
       },
       {
         "depth": 1,
         "name": "anydi",
-        "ns": 16061291
+        "ns": 14959417
       },
       {
         "depth": 10,
         "name": "kink",
-        "ns": 147410709
+        "ns": 143701292
       },
       {
         "depth": 6,
+        "name": "inject",
+        "ns": 95585458
+      },
+      {
+        "depth": 4,
+        "name": "inject",
+        "ns": 62360334
+      }
+    ],
+    [
+      {
+        "depth": 10,
         "name": "wireup",
-        "ns": 103157541
+        "ns": 159939750
+      },
+      {
+        "depth": 8,
+        "name": "anydi",
+        "ns": 49891917
+      },
+      {
+        "depth": 8,
+        "name": "inject",
+        "ns": 127283542
+      },
+      {
+        "depth": 10,
+        "name": "kink",
+        "ns": 144476958
+      },
+      {
+        "depth": 2,
+        "name": "anydi",
+        "ns": 20480667
+      },
+      {
+        "depth": 6,
+        "name": "inject",
+        "ns": 94235333
+      },
+      {
+        "depth": 10,
+        "name": "dishka",
+        "ns": 97836875
+      },
+      {
+        "depth": 6,
+        "name": "dishka",
+        "ns": 69880708
+      },
+      {
+        "depth": 1,
+        "name": "anydi",
+        "ns": 15166500
+      },
+      {
+        "depth": 4,
+        "name": "dishka",
+        "ns": 51459625
+      },
+      {
+        "depth": 10,
+        "name": "manual",
+        "ns": 52607916
+      },
+      {
+        "depth": 4,
+        "name": "manual",
+        "ns": 22619875
+      },
+      {
+        "depth": 8,
+        "name": "dishka",
+        "ns": 82425959
+      },
+      {
+        "depth": 8,
+        "name": "wireup",
+        "ns": 127444333
+      },
+      {
+        "depth": 2,
+        "name": "kink",
+        "ns": 24504208
+      },
+      {
+        "depth": 6,
+        "name": "anydi",
+        "ns": 40107292
+      },
+      {
+        "depth": 1,
+        "name": "kink",
+        "ns": 12909083
       },
       {
         "depth": 4,
         "name": "wireup",
-        "ns": 66445834
+        "ns": 63307042
+      },
+      {
+        "depth": 4,
+        "name": "anydi",
+        "ns": 30310458
+      },
+      {
+        "depth": 2,
+        "name": "manual",
+        "ns": 11658500
+      },
+      {
+        "depth": 8,
+        "name": "kink",
+        "ns": 111044791
+      },
+      {
+        "depth": 2,
+        "name": "dishka",
+        "ns": 36085000
+      },
+      {
+        "depth": 10,
+        "name": "inject",
+        "ns": 163479958
+      },
+      {
+        "depth": 2,
+        "name": "inject",
+        "ns": 26964667
+      },
+      {
+        "depth": 2,
+        "name": "wireup",
+        "ns": 31285333
+      },
+      {
+        "depth": 6,
+        "name": "wireup",
+        "ns": 98364583
+      },
+      {
+        "depth": 8,
+        "name": "manual",
+        "ns": 44286250
+      },
+      {
+        "depth": 4,
+        "name": "kink",
+        "ns": 55787458
+      },
+      {
+        "depth": 6,
+        "name": "manual",
+        "ns": 35419791
+      },
+      {
+        "depth": 6,
+        "name": "kink",
+        "ns": 87213958
+      },
+      {
+        "depth": 1,
+        "name": "inject",
+        "ns": 13429000
+      },
+      {
+        "depth": 1,
+        "name": "manual",
+        "ns": 6815125
+      },
+      {
+        "depth": 1,
+        "name": "dishka",
+        "ns": 29383000
+      },
+      {
+        "depth": 4,
+        "name": "inject",
+        "ns": 61918583
+      },
+      {
+        "depth": 10,
+        "name": "anydi",
+        "ns": 60130291
+      },
+      {
+        "depth": 1,
+        "name": "wireup",
+        "ns": 15185917
+      }
+    ],
+    [
+      {
+        "depth": 10,
+        "name": "anydi",
+        "ns": 61611166
+      },
+      {
+        "depth": 8,
+        "name": "manual",
+        "ns": 42364917
+      },
+      {
+        "depth": 2,
+        "name": "inject",
+        "ns": 27650166
+      },
+      {
+        "depth": 1,
+        "name": "wireup",
+        "ns": 15516875
+      },
+      {
+        "depth": 8,
+        "name": "wireup",
+        "ns": 130065625
+      },
+      {
+        "depth": 8,
+        "name": "kink",
+        "ns": 111588917
+      },
+      {
+        "depth": 2,
+        "name": "dishka",
+        "ns": 36261750
+      },
+      {
+        "depth": 6,
+        "name": "wireup",
+        "ns": 97084625
+      },
+      {
+        "depth": 4,
+        "name": "dishka",
+        "ns": 52401416
+      },
+      {
+        "depth": 4,
+        "name": "manual",
+        "ns": 23093291
+      },
+      {
+        "depth": 8,
+        "name": "inject",
+        "ns": 130496708
+      },
+      {
+        "depth": 6,
+        "name": "inject",
+        "ns": 92673625
+      },
+      {
+        "depth": 10,
+        "name": "inject",
+        "ns": 162291417
+      },
+      {
+        "depth": 4,
+        "name": "kink",
+        "ns": 53998000
+      },
+      {
+        "depth": 1,
+        "name": "manual",
+        "ns": 6536083
+      },
+      {
+        "depth": 6,
+        "name": "anydi",
+        "ns": 40288208
+      },
+      {
+        "depth": 10,
+        "name": "manual",
+        "ns": 53379167
+      },
+      {
+        "depth": 2,
+        "name": "anydi",
+        "ns": 20507250
+      },
+      {
+        "depth": 6,
+        "name": "kink",
+        "ns": 82280750
+      },
+      {
+        "depth": 10,
+        "name": "wireup",
+        "ns": 158768083
+      },
+      {
+        "depth": 4,
+        "name": "anydi",
+        "ns": 30194792
+      },
+      {
+        "depth": 1,
+        "name": "dishka",
+        "ns": 27992875
+      },
+      {
+        "depth": 10,
+        "name": "kink",
+        "ns": 142440875
+      },
+      {
+        "depth": 2,
+        "name": "manual",
+        "ns": 11504667
+      },
+      {
+        "depth": 4,
+        "name": "inject",
+        "ns": 60991875
+      },
+      {
+        "depth": 1,
+        "name": "anydi",
+        "ns": 14942916
+      },
+      {
+        "depth": 6,
+        "name": "manual",
+        "ns": 33570500
+      },
+      {
+        "depth": 2,
+        "name": "wireup",
+        "ns": 31064958
+      },
+      {
+        "depth": 10,
+        "name": "dishka",
+        "ns": 97812042
+      },
+      {
+        "depth": 4,
+        "name": "wireup",
+        "ns": 63969500
+      },
+      {
+        "depth": 8,
+        "name": "dishka",
+        "ns": 82540584
+      },
+      {
+        "depth": 1,
+        "name": "inject",
+        "ns": 12837542
+      },
+      {
+        "depth": 1,
+        "name": "kink",
+        "ns": 12958291
+      },
+      {
+        "depth": 8,
+        "name": "anydi",
+        "ns": 49917875
+      },
+      {
+        "depth": 2,
+        "name": "kink",
+        "ns": 24822917
+      },
+      {
+        "depth": 6,
+        "name": "dishka",
+        "ns": 67567333
+      }
+    ],
+    [
+      {
+        "depth": 2,
+        "name": "wireup",
+        "ns": 31160834
+      },
+      {
+        "depth": 10,
+        "name": "dishka",
+        "ns": 97975584
+      },
+      {
+        "depth": 8,
+        "name": "inject",
+        "ns": 127692084
+      },
+      {
+        "depth": 10,
+        "name": "kink",
+        "ns": 138095083
+      },
+      {
+        "depth": 1,
+        "name": "wireup",
+        "ns": 15127417
+      },
+      {
+        "depth": 4,
+        "name": "wireup",
+        "ns": 63184250
+      },
+      {
+        "depth": 2,
+        "name": "inject",
+        "ns": 28323458
+      },
+      {
+        "depth": 8,
+        "name": "kink",
+        "ns": 109575708
+      },
+      {
+        "depth": 6,
+        "name": "kink",
+        "ns": 81967416
+      },
+      {
+        "depth": 4,
+        "name": "anydi",
+        "ns": 30218958
+      },
+      {
+        "depth": 8,
+        "name": "dishka",
+        "ns": 82590834
+      },
+      {
+        "depth": 8,
+        "name": "wireup",
+        "ns": 126647041
+      },
+      {
+        "depth": 10,
+        "name": "inject",
+        "ns": 159667250
+      },
+      {
+        "depth": 1,
+        "name": "kink",
+        "ns": 12875709
+      },
+      {
+        "depth": 2,
+        "name": "kink",
+        "ns": 24550333
+      },
+      {
+        "depth": 6,
+        "name": "manual",
+        "ns": 31677750
+      },
+      {
+        "depth": 10,
+        "name": "manual",
+        "ns": 53037583
+      },
+      {
+        "depth": 6,
+        "name": "anydi",
+        "ns": 40065125
+      },
+      {
+        "depth": 4,
+        "name": "kink",
+        "ns": 53512625
+      },
+      {
+        "depth": 10,
+        "name": "wireup",
+        "ns": 158377292
+      },
+      {
+        "depth": 1,
+        "name": "manual",
+        "ns": 6446875
+      },
+      {
+        "depth": 6,
+        "name": "dishka",
+        "ns": 67658541
+      },
+      {
+        "depth": 10,
+        "name": "anydi",
+        "ns": 63501167
+      },
+      {
+        "depth": 2,
+        "name": "manual",
+        "ns": 11661958
+      },
+      {
+        "depth": 4,
+        "name": "inject",
+        "ns": 60381208
+      },
+      {
+        "depth": 8,
+        "name": "anydi",
+        "ns": 53181459
+      },
+      {
+        "depth": 2,
+        "name": "anydi",
+        "ns": 20673833
+      },
+      {
+        "depth": 1,
+        "name": "inject",
+        "ns": 13643667
+      },
+      {
+        "depth": 1,
+        "name": "dishka",
+        "ns": 27981084
+      },
+      {
+        "depth": 1,
+        "name": "anydi",
+        "ns": 15004334
+      },
+      {
+        "depth": 6,
+        "name": "inject",
+        "ns": 96745708
+      },
+      {
+        "depth": 4,
+        "name": "manual",
+        "ns": 22163708
+      },
+      {
+        "depth": 2,
+        "name": "dishka",
+        "ns": 36603583
+      },
+      {
+        "depth": 8,
+        "name": "manual",
+        "ns": 41241792
+      },
+      {
+        "depth": 6,
+        "name": "wireup",
+        "ns": 95233625
+      },
+      {
+        "depth": 4,
+        "name": "dishka",
+        "ns": 53086291
+      }
+    ],
+    [
+      {
+        "depth": 1,
+        "name": "manual",
+        "ns": 7270125
+      },
+      {
+        "depth": 6,
+        "name": "anydi",
+        "ns": 42344708
+      },
+      {
+        "depth": 4,
+        "name": "dishka",
+        "ns": 52804708
+      },
+      {
+        "depth": 6,
+        "name": "kink",
+        "ns": 82879959
+      },
+      {
+        "depth": 6,
+        "name": "inject",
+        "ns": 94730875
+      },
+      {
+        "depth": 4,
+        "name": "wireup",
+        "ns": 63409666
+      },
+      {
+        "depth": 10,
+        "name": "kink",
+        "ns": 142650041
+      },
+      {
+        "depth": 10,
+        "name": "manual",
+        "ns": 53703792
+      },
+      {
+        "depth": 2,
+        "name": "anydi",
+        "ns": 20712625
+      },
+      {
+        "depth": 1,
+        "name": "wireup",
+        "ns": 15470959
+      },
+      {
+        "depth": 2,
+        "name": "inject",
+        "ns": 28145750
+      },
+      {
+        "depth": 4,
+        "name": "anydi",
+        "ns": 30651042
+      },
+      {
+        "depth": 10,
+        "name": "wireup",
+        "ns": 157960916
+      },
+      {
+        "depth": 1,
+        "name": "anydi",
+        "ns": 15279333
+      },
+      {
+        "depth": 8,
+        "name": "inject",
+        "ns": 126759417
+      },
+      {
+        "depth": 6,
+        "name": "wireup",
+        "ns": 95592334
+      },
+      {
+        "depth": 2,
+        "name": "dishka",
+        "ns": 36538458
+      },
+      {
+        "depth": 1,
+        "name": "kink",
+        "ns": 13129042
+      },
+      {
+        "depth": 6,
+        "name": "dishka",
+        "ns": 68179000
+      },
+      {
+        "depth": 8,
+        "name": "kink",
+        "ns": 111745334
+      },
+      {
+        "depth": 1,
+        "name": "inject",
+        "ns": 13355292
+      },
+      {
+        "depth": 10,
+        "name": "dishka",
+        "ns": 99817291
+      },
+      {
+        "depth": 2,
+        "name": "manual",
+        "ns": 11949083
+      },
+      {
+        "depth": 6,
+        "name": "manual",
+        "ns": 32252000
+      },
+      {
+        "depth": 2,
+        "name": "wireup",
+        "ns": 31605417
+      },
+      {
+        "depth": 4,
+        "name": "kink",
+        "ns": 54545292
+      },
+      {
+        "depth": 2,
+        "name": "kink",
+        "ns": 25342041
+      },
+      {
+        "depth": 10,
+        "name": "inject",
+        "ns": 162962250
+      },
+      {
+        "depth": 8,
+        "name": "anydi",
+        "ns": 50494000
+      },
+      {
+        "depth": 8,
+        "name": "wireup",
+        "ns": 126696250
+      },
+      {
+        "depth": 4,
+        "name": "manual",
+        "ns": 22918208
+      },
+      {
+        "depth": 10,
+        "name": "anydi",
+        "ns": 61167834
+      },
+      {
+        "depth": 4,
+        "name": "inject",
+        "ns": 62687625
+      },
+      {
+        "depth": 1,
+        "name": "dishka",
+        "ns": 28220833
+      },
+      {
+        "depth": 8,
+        "name": "dishka",
+        "ns": 83453625
+      },
+      {
+        "depth": 8,
+        "name": "manual",
+        "ns": 42193875
       }
     ],
     [
       {
         "depth": 10,
         "name": "inject",
-        "ns": 165130958
-      },
-      {
-        "depth": 8,
-        "name": "anydi",
-        "ns": 51938541
-      },
-      {
-        "depth": 8,
-        "name": "wireup",
-        "ns": 133975959
-      },
-      {
-        "depth": 10,
-        "name": "kink",
-        "ns": 147401166
-      },
-      {
-        "depth": 2,
-        "name": "anydi",
-        "ns": 21303958
-      },
-      {
-        "depth": 6,
-        "name": "wireup",
-        "ns": 102407459
-      },
-      {
-        "depth": 10,
-        "name": "dishka",
-        "ns": 102022208
-      },
-      {
-        "depth": 6,
-        "name": "dishka",
-        "ns": 73544167
-      },
-      {
-        "depth": 1,
-        "name": "anydi",
-        "ns": 15699875
-      },
-      {
-        "depth": 4,
-        "name": "dishka",
-        "ns": 54188917
-      },
-      {
-        "depth": 10,
-        "name": "manual",
-        "ns": 55503375
-      },
-      {
-        "depth": 4,
-        "name": "manual",
-        "ns": 23545000
-      },
-      {
-        "depth": 8,
-        "name": "dishka",
-        "ns": 85746333
-      },
-      {
-        "depth": 8,
-        "name": "inject",
-        "ns": 133074750
-      },
-      {
-        "depth": 2,
-        "name": "kink",
-        "ns": 25434584
-      },
-      {
-        "depth": 6,
-        "name": "anydi",
-        "ns": 42194083
-      },
-      {
-        "depth": 1,
-        "name": "kink",
-        "ns": 13455583
-      },
-      {
-        "depth": 4,
-        "name": "inject",
-        "ns": 63077459
-      },
-      {
-        "depth": 4,
-        "name": "anydi",
-        "ns": 31666333
-      },
-      {
-        "depth": 2,
-        "name": "manual",
-        "ns": 12366125
-      },
-      {
-        "depth": 8,
-        "name": "kink",
-        "ns": 114727375
-      },
-      {
-        "depth": 2,
-        "name": "dishka",
-        "ns": 38055416
-      },
-      {
-        "depth": 10,
-        "name": "wireup",
-        "ns": 169786333
-      },
-      {
-        "depth": 2,
-        "name": "wireup",
-        "ns": 32698666
-      },
-      {
-        "depth": 2,
-        "name": "inject",
-        "ns": 29913625
+        "ns": 157660959
       },
       {
         "depth": 6,
         "name": "inject",
-        "ns": 101982750
-      },
-      {
-        "depth": 8,
-        "name": "manual",
-        "ns": 46876542
-      },
-      {
-        "depth": 4,
-        "name": "kink",
-        "ns": 58320417
-      },
-      {
-        "depth": 6,
-        "name": "manual",
-        "ns": 36981000
-      },
-      {
-        "depth": 6,
-        "name": "kink",
-        "ns": 88979292
-      },
-      {
-        "depth": 1,
-        "name": "wireup",
-        "ns": 16173000
-      },
-      {
-        "depth": 1,
-        "name": "manual",
-        "ns": 6752541
+        "ns": 94598042
       },
       {
         "depth": 1,
         "name": "dishka",
-        "ns": 29346834
+        "ns": 29197042
+      },
+      {
+        "depth": 10,
+        "name": "manual",
+        "ns": 54433209
+      },
+      {
+        "depth": 6,
+        "name": "anydi",
+        "ns": 40958542
+      },
+      {
+        "depth": 8,
+        "name": "kink",
+        "ns": 113897292
+      },
+      {
+        "depth": 6,
+        "name": "wireup",
+        "ns": 96039750
       },
       {
         "depth": 4,
         "name": "wireup",
-        "ns": 69123875
+        "ns": 63331750
+      },
+      {
+        "depth": 10,
+        "name": "kink",
+        "ns": 140231500
+      },
+      {
+        "depth": 2,
+        "name": "inject",
+        "ns": 28519166
+      },
+      {
+        "depth": 2,
+        "name": "wireup",
+        "ns": 31200542
+      },
+      {
+        "depth": 6,
+        "name": "manual",
+        "ns": 31663625
+      },
+      {
+        "depth": 1,
+        "name": "wireup",
+        "ns": 15321083
+      },
+      {
+        "depth": 1,
+        "name": "anydi",
+        "ns": 15228583
+      },
+      {
+        "depth": 2,
+        "name": "kink",
+        "ns": 24526000
+      },
+      {
+        "depth": 10,
+        "name": "dishka",
+        "ns": 97770250
+      },
+      {
+        "depth": 10,
+        "name": "wireup",
+        "ns": 158251791
+      },
+      {
+        "depth": 8,
+        "name": "wireup",
+        "ns": 126645834
+      },
+      {
+        "depth": 6,
+        "name": "kink",
+        "ns": 82138958
+      },
+      {
+        "depth": 4,
+        "name": "anydi",
+        "ns": 30212084
+      },
+      {
+        "depth": 8,
+        "name": "dishka",
+        "ns": 82427958
+      },
+      {
+        "depth": 1,
+        "name": "manual",
+        "ns": 6502500
+      },
+      {
+        "depth": 8,
+        "name": "inject",
+        "ns": 130022792
+      },
+      {
+        "depth": 1,
+        "name": "kink",
+        "ns": 12772208
+      },
+      {
+        "depth": 2,
+        "name": "manual",
+        "ns": 11511708
+      },
+      {
+        "depth": 8,
+        "name": "anydi",
+        "ns": 49517500
+      },
+      {
+        "depth": 4,
+        "name": "manual",
+        "ns": 22423958
+      },
+      {
+        "depth": 6,
+        "name": "dishka",
+        "ns": 67483125
+      },
+      {
+        "depth": 4,
+        "name": "kink",
+        "ns": 54004708
+      },
+      {
+        "depth": 4,
+        "name": "dishka",
+        "ns": 50788000
+      },
+      {
+        "depth": 8,
+        "name": "manual",
+        "ns": 41419500
       },
       {
         "depth": 10,
         "name": "anydi",
-        "ns": 62827083
+        "ns": 63671125
+      },
+      {
+        "depth": 2,
+        "name": "anydi",
+        "ns": 20627042
+      },
+      {
+        "depth": 4,
+        "name": "inject",
+        "ns": 61906000
       },
       {
         "depth": 1,
         "name": "inject",
-        "ns": 13596166
+        "ns": 12930792
+      },
+      {
+        "depth": 2,
+        "name": "dishka",
+        "ns": 36146125
+      }
+    ],
+    [
+      {
+        "depth": 4,
+        "name": "kink",
+        "ns": 54757542
+      },
+      {
+        "depth": 8,
+        "name": "dishka",
+        "ns": 82754959
+      },
+      {
+        "depth": 10,
+        "name": "manual",
+        "ns": 53304708
+      },
+      {
+        "depth": 8,
+        "name": "inject",
+        "ns": 128821250
+      },
+      {
+        "depth": 4,
+        "name": "wireup",
+        "ns": 65300667
+      },
+      {
+        "depth": 10,
+        "name": "wireup",
+        "ns": 163887791
+      },
+      {
+        "depth": 1,
+        "name": "dishka",
+        "ns": 28264459
+      },
+      {
+        "depth": 6,
+        "name": "dishka",
+        "ns": 67832500
+      },
+      {
+        "depth": 6,
+        "name": "inject",
+        "ns": 93954292
+      },
+      {
+        "depth": 10,
+        "name": "anydi",
+        "ns": 64091458
+      },
+      {
+        "depth": 1,
+        "name": "manual",
+        "ns": 6552792
+      },
+      {
+        "depth": 1,
+        "name": "inject",
+        "ns": 13870917
+      },
+      {
+        "depth": 4,
+        "name": "dishka",
+        "ns": 52365500
+      },
+      {
+        "depth": 2,
+        "name": "anydi",
+        "ns": 20600666
+      },
+      {
+        "depth": 8,
+        "name": "wireup",
+        "ns": 133962375
+      },
+      {
+        "depth": 2,
+        "name": "wireup",
+        "ns": 31295875
+      },
+      {
+        "depth": 4,
+        "name": "inject",
+        "ns": 61251250
+      },
+      {
+        "depth": 4,
+        "name": "manual",
+        "ns": 22664375
+      },
+      {
+        "depth": 4,
+        "name": "anydi",
+        "ns": 30841209
+      },
+      {
+        "depth": 10,
+        "name": "kink",
+        "ns": 148367125
+      },
+      {
+        "depth": 6,
+        "name": "manual",
+        "ns": 36016500
+      },
+      {
+        "depth": 1,
+        "name": "anydi",
+        "ns": 15639292
+      },
+      {
+        "depth": 8,
+        "name": "manual",
+        "ns": 43976833
+      },
+      {
+        "depth": 2,
+        "name": "manual",
+        "ns": 12139708
+      },
+      {
+        "depth": 6,
+        "name": "anydi",
+        "ns": 43501500
+      },
+      {
+        "depth": 2,
+        "name": "dishka",
+        "ns": 38311083
+      },
+      {
+        "depth": 2,
+        "name": "kink",
+        "ns": 26198041
+      },
+      {
+        "depth": 8,
+        "name": "kink",
+        "ns": 117973208
+      },
+      {
+        "depth": 6,
+        "name": "kink",
+        "ns": 88373209
+      },
+      {
+        "depth": 8,
+        "name": "anydi",
+        "ns": 55847458
+      },
+      {
+        "depth": 10,
+        "name": "dishka",
+        "ns": 101861500
+      },
+      {
+        "depth": 2,
+        "name": "inject",
+        "ns": 28452292
+      },
+      {
+        "depth": 6,
+        "name": "wireup",
+        "ns": 97922875
+      },
+      {
+        "depth": 10,
+        "name": "inject",
+        "ns": 163335375
+      },
+      {
+        "depth": 1,
+        "name": "wireup",
+        "ns": 15418375
+      },
+      {
+        "depth": 1,
+        "name": "kink",
+        "ns": 13364709
+      }
+    ],
+    [
+      {
+        "depth": 4,
+        "name": "dishka",
+        "ns": 51186917
+      },
+      {
+        "depth": 2,
+        "name": "wireup",
+        "ns": 31159750
+      },
+      {
+        "depth": 1,
+        "name": "wireup",
+        "ns": 15066958
+      },
+      {
+        "depth": 6,
+        "name": "inject",
+        "ns": 93688583
+      },
+      {
+        "depth": 2,
+        "name": "kink",
+        "ns": 24905459
+      },
+      {
+        "depth": 8,
+        "name": "wireup",
+        "ns": 126389166
+      },
+      {
+        "depth": 4,
+        "name": "anydi",
+        "ns": 30572542
+      },
+      {
+        "depth": 4,
+        "name": "inject",
+        "ns": 60601833
+      },
+      {
+        "depth": 1,
+        "name": "anydi",
+        "ns": 15367292
+      },
+      {
+        "depth": 8,
+        "name": "dishka",
+        "ns": 83663042
+      },
+      {
+        "depth": 6,
+        "name": "kink",
+        "ns": 81997833
+      },
+      {
+        "depth": 8,
+        "name": "manual",
+        "ns": 41422208
+      },
+      {
+        "depth": 8,
+        "name": "inject",
+        "ns": 124513333
+      },
+      {
+        "depth": 2,
+        "name": "inject",
+        "ns": 27669167
+      },
+      {
+        "depth": 1,
+        "name": "kink",
+        "ns": 12935000
+      },
+      {
+        "depth": 1,
+        "name": "inject",
+        "ns": 14219416
+      },
+      {
+        "depth": 4,
+        "name": "manual",
+        "ns": 22615917
+      },
+      {
+        "depth": 10,
+        "name": "anydi",
+        "ns": 60289000
+      },
+      {
+        "depth": 8,
+        "name": "kink",
+        "ns": 110148417
+      },
+      {
+        "depth": 10,
+        "name": "dishka",
+        "ns": 98194500
+      },
+      {
+        "depth": 8,
+        "name": "anydi",
+        "ns": 50110042
+      },
+      {
+        "depth": 2,
+        "name": "manual",
+        "ns": 11737875
+      },
+      {
+        "depth": 2,
+        "name": "anydi",
+        "ns": 20563750
+      },
+      {
+        "depth": 4,
+        "name": "wireup",
+        "ns": 63690959
+      },
+      {
+        "depth": 10,
+        "name": "kink",
+        "ns": 137938333
+      },
+      {
+        "depth": 10,
+        "name": "wireup",
+        "ns": 158487333
+      },
+      {
+        "depth": 1,
+        "name": "manual",
+        "ns": 6510166
+      },
+      {
+        "depth": 6,
+        "name": "anydi",
+        "ns": 40681500
+      },
+      {
+        "depth": 1,
+        "name": "dishka",
+        "ns": 28010750
+      },
+      {
+        "depth": 6,
+        "name": "manual",
+        "ns": 32054333
+      },
+      {
+        "depth": 6,
+        "name": "dishka",
+        "ns": 67600042
+      },
+      {
+        "depth": 10,
+        "name": "manual",
+        "ns": 54666167
+      },
+      {
+        "depth": 6,
+        "name": "wireup",
+        "ns": 96630667
+      },
+      {
+        "depth": 2,
+        "name": "dishka",
+        "ns": 36690625
+      },
+      {
+        "depth": 10,
+        "name": "inject",
+        "ns": 159639708
+      },
+      {
+        "depth": 4,
+        "name": "kink",
+        "ns": 53557250
+      }
+    ],
+    [
+      {
+        "depth": 8,
+        "name": "manual",
+        "ns": 42150000
+      },
+      {
+        "depth": 6,
+        "name": "wireup",
+        "ns": 97845500
+      },
+      {
+        "depth": 6,
+        "name": "inject",
+        "ns": 96076875
+      },
+      {
+        "depth": 4,
+        "name": "anydi",
+        "ns": 30935875
+      },
+      {
+        "depth": 10,
+        "name": "kink",
+        "ns": 141774750
+      },
+      {
+        "depth": 6,
+        "name": "dishka",
+        "ns": 67711292
+      },
+      {
+        "depth": 10,
+        "name": "wireup",
+        "ns": 159287167
+      },
+      {
+        "depth": 8,
+        "name": "dishka",
+        "ns": 82593584
+      },
+      {
+        "depth": 8,
+        "name": "inject",
+        "ns": 129274333
+      },
+      {
+        "depth": 4,
+        "name": "dishka",
+        "ns": 51585333
+      },
+      {
+        "depth": 10,
+        "name": "inject",
+        "ns": 162131916
+      },
+      {
+        "depth": 10,
+        "name": "anydi",
+        "ns": 63804417
+      },
+      {
+        "depth": 2,
+        "name": "inject",
+        "ns": 29136167
+      },
+      {
+        "depth": 8,
+        "name": "kink",
+        "ns": 114873416
+      },
+      {
+        "depth": 6,
+        "name": "kink",
+        "ns": 84007083
+      },
+      {
+        "depth": 6,
+        "name": "manual",
+        "ns": 31621291
+      },
+      {
+        "depth": 1,
+        "name": "kink",
+        "ns": 12996000
+      },
+      {
+        "depth": 1,
+        "name": "wireup",
+        "ns": 15193875
+      },
+      {
+        "depth": 2,
+        "name": "dishka",
+        "ns": 36260458
+      },
+      {
+        "depth": 2,
+        "name": "wireup",
+        "ns": 31473167
+      },
+      {
+        "depth": 10,
+        "name": "dishka",
+        "ns": 97892667
+      },
+      {
+        "depth": 4,
+        "name": "inject",
+        "ns": 62740667
+      },
+      {
+        "depth": 2,
+        "name": "anydi",
+        "ns": 20563666
+      },
+      {
+        "depth": 1,
+        "name": "anydi",
+        "ns": 14945416
+      },
+      {
+        "depth": 2,
+        "name": "kink",
+        "ns": 25094917
+      },
+      {
+        "depth": 4,
+        "name": "wireup",
+        "ns": 64013500
+      },
+      {
+        "depth": 4,
+        "name": "manual",
+        "ns": 22665542
+      },
+      {
+        "depth": 1,
+        "name": "manual",
+        "ns": 6396334
+      },
+      {
+        "depth": 8,
+        "name": "wireup",
+        "ns": 129602542
+      },
+      {
+        "depth": 1,
+        "name": "dishka",
+        "ns": 28414333
+      },
+      {
+        "depth": 1,
+        "name": "inject",
+        "ns": 12957416
+      },
+      {
+        "depth": 10,
+        "name": "manual",
+        "ns": 53356583
+      },
+      {
+        "depth": 8,
+        "name": "anydi",
+        "ns": 50572500
+      },
+      {
+        "depth": 2,
+        "name": "manual",
+        "ns": 11696542
+      },
+      {
+        "depth": 6,
+        "name": "anydi",
+        "ns": 40383791
+      },
+      {
+        "depth": 4,
+        "name": "kink",
+        "ns": 54400083
+      }
+    ],
+    [
+      {
+        "depth": 8,
+        "name": "dishka",
+        "ns": 82457459
+      },
+      {
+        "depth": 2,
+        "name": "dishka",
+        "ns": 36243875
+      },
+      {
+        "depth": 6,
+        "name": "anydi",
+        "ns": 40598167
+      },
+      {
+        "depth": 4,
+        "name": "anydi",
+        "ns": 30794500
+      },
+      {
+        "depth": 10,
+        "name": "wireup",
+        "ns": 162628958
+      },
+      {
+        "depth": 10,
+        "name": "manual",
+        "ns": 56357917
+      },
+      {
+        "depth": 2,
+        "name": "kink",
+        "ns": 24575500
+      },
+      {
+        "depth": 8,
+        "name": "inject",
+        "ns": 130043500
+      },
+      {
+        "depth": 2,
+        "name": "inject",
+        "ns": 27044291
+      },
+      {
+        "depth": 8,
+        "name": "kink",
+        "ns": 113015333
+      },
+      {
+        "depth": 6,
+        "name": "kink",
+        "ns": 85922333
+      },
+      {
+        "depth": 4,
+        "name": "dishka",
+        "ns": 51252458
+      },
+      {
+        "depth": 1,
+        "name": "dishka",
+        "ns": 27906542
+      },
+      {
+        "depth": 1,
+        "name": "inject",
+        "ns": 12939625
+      },
+      {
+        "depth": 6,
+        "name": "wireup",
+        "ns": 95535041
+      },
+      {
+        "depth": 2,
+        "name": "manual",
+        "ns": 11515834
+      },
+      {
+        "depth": 1,
+        "name": "manual",
+        "ns": 6456333
+      },
+      {
+        "depth": 10,
+        "name": "inject",
+        "ns": 157440833
+      },
+      {
+        "depth": 6,
+        "name": "manual",
+        "ns": 31630916
+      },
+      {
+        "depth": 8,
+        "name": "anydi",
+        "ns": 52343000
+      },
+      {
+        "depth": 4,
+        "name": "wireup",
+        "ns": 63946042
+      },
+      {
+        "depth": 4,
+        "name": "manual",
+        "ns": 22355625
+      },
+      {
+        "depth": 10,
+        "name": "anydi",
+        "ns": 64238666
+      },
+      {
+        "depth": 4,
+        "name": "kink",
+        "ns": 54102083
+      },
+      {
+        "depth": 2,
+        "name": "wireup",
+        "ns": 31181209
+      },
+      {
+        "depth": 1,
+        "name": "kink",
+        "ns": 12866042
+      },
+      {
+        "depth": 1,
+        "name": "wireup",
+        "ns": 15107541
+      },
+      {
+        "depth": 10,
+        "name": "dishka",
+        "ns": 98622375
+      },
+      {
+        "depth": 6,
+        "name": "dishka",
+        "ns": 67208500
+      },
+      {
+        "depth": 2,
+        "name": "anydi",
+        "ns": 20628041
+      },
+      {
+        "depth": 8,
+        "name": "manual",
+        "ns": 44454542
+      },
+      {
+        "depth": 8,
+        "name": "wireup",
+        "ns": 130023333
+      },
+      {
+        "depth": 1,
+        "name": "anydi",
+        "ns": 15043083
+      },
+      {
+        "depth": 10,
+        "name": "kink",
+        "ns": 141125875
+      },
+      {
+        "depth": 6,
+        "name": "inject",
+        "ns": 96901500
+      },
+      {
+        "depth": 4,
+        "name": "inject",
+        "ns": 64387167
+      }
+    ],
+    [
+      {
+        "depth": 10,
+        "name": "wireup",
+        "ns": 160941125
+      },
+      {
+        "depth": 8,
+        "name": "anydi",
+        "ns": 49771208
+      },
+      {
+        "depth": 8,
+        "name": "inject",
+        "ns": 124916458
+      },
+      {
+        "depth": 10,
+        "name": "kink",
+        "ns": 139771167
+      },
+      {
+        "depth": 2,
+        "name": "anydi",
+        "ns": 21109541
+      },
+      {
+        "depth": 6,
+        "name": "inject",
+        "ns": 98332750
+      },
+      {
+        "depth": 10,
+        "name": "dishka",
+        "ns": 101108167
+      },
+      {
+        "depth": 6,
+        "name": "dishka",
+        "ns": 69624667
+      },
+      {
+        "depth": 1,
+        "name": "anydi",
+        "ns": 15661958
+      },
+      {
+        "depth": 4,
+        "name": "dishka",
+        "ns": 52927334
+      },
+      {
+        "depth": 10,
+        "name": "manual",
+        "ns": 52900000
+      },
+      {
+        "depth": 4,
+        "name": "manual",
+        "ns": 21917625
+      },
+      {
+        "depth": 8,
+        "name": "dishka",
+        "ns": 82558541
+      },
+      {
+        "depth": 8,
+        "name": "wireup",
+        "ns": 126411542
+      },
+      {
+        "depth": 2,
+        "name": "kink",
+        "ns": 24688125
+      },
+      {
+        "depth": 6,
+        "name": "anydi",
+        "ns": 40148667
+      },
+      {
+        "depth": 1,
+        "name": "kink",
+        "ns": 12908375
+      },
+      {
+        "depth": 4,
+        "name": "wireup",
+        "ns": 63511458
+      },
+      {
+        "depth": 4,
+        "name": "anydi",
+        "ns": 30307583
+      },
+      {
+        "depth": 2,
+        "name": "manual",
+        "ns": 11603458
+      },
+      {
+        "depth": 8,
+        "name": "kink",
+        "ns": 109642292
+      },
+      {
+        "depth": 2,
+        "name": "dishka",
+        "ns": 36172833
+      },
+      {
+        "depth": 10,
+        "name": "inject",
+        "ns": 163378458
+      },
+      {
+        "depth": 2,
+        "name": "inject",
+        "ns": 28765250
+      },
+      {
+        "depth": 2,
+        "name": "wireup",
+        "ns": 31519791
+      },
+      {
+        "depth": 6,
+        "name": "wireup",
+        "ns": 99125958
+      },
+      {
+        "depth": 8,
+        "name": "manual",
+        "ns": 44447625
+      },
+      {
+        "depth": 4,
+        "name": "kink",
+        "ns": 56534958
+      },
+      {
+        "depth": 6,
+        "name": "manual",
+        "ns": 35133709
+      },
+      {
+        "depth": 6,
+        "name": "kink",
+        "ns": 85335584
+      },
+      {
+        "depth": 1,
+        "name": "inject",
+        "ns": 12979084
+      },
+      {
+        "depth": 1,
+        "name": "manual",
+        "ns": 6455333
+      },
+      {
+        "depth": 1,
+        "name": "dishka",
+        "ns": 27983916
+      },
+      {
+        "depth": 4,
+        "name": "inject",
+        "ns": 62266750
+      },
+      {
+        "depth": 10,
+        "name": "anydi",
+        "ns": 60183250
+      },
+      {
+        "depth": 1,
+        "name": "wireup",
+        "ns": 15088125
       }
     ],
     [
       {
         "depth": 10,
         "name": "anydi",
-        "ns": 62789458
+        "ns": 59932167
       },
       {
         "depth": 8,
         "name": "manual",
-        "ns": 43346583
+        "ns": 41265584
       },
       {
         "depth": 2,
-        "name": "wireup",
-        "ns": 32579416
+        "name": "inject",
+        "ns": 26789625
       },
       {
         "depth": 1,
-        "name": "inject",
-        "ns": 13648209
+        "name": "wireup",
+        "ns": 15136667
       },
       {
         "depth": 8,
-        "name": "inject",
-        "ns": 135250000
+        "name": "wireup",
+        "ns": 127753541
       },
       {
         "depth": 8,
         "name": "kink",
-        "ns": 119140541
+        "ns": 110525083
       },
       {
         "depth": 2,
         "name": "dishka",
-        "ns": 38371500
+        "ns": 36315167
       },
       {
         "depth": 6,
-        "name": "inject",
-        "ns": 98214333
+        "name": "wireup",
+        "ns": 95573917
       },
       {
         "depth": 4,
         "name": "dishka",
-        "ns": 53903958
+        "ns": 51514250
       },
       {
         "depth": 4,
         "name": "manual",
-        "ns": 24111542
+        "ns": 23067916
       },
       {
         "depth": 8,
-        "name": "wireup",
-        "ns": 132316958
+        "name": "inject",
+        "ns": 124185250
       },
       {
         "depth": 6,
-        "name": "wireup",
-        "ns": 100094334
-      },
-      {
-        "depth": 10,
-        "name": "wireup",
-        "ns": 165508208
-      },
-      {
-        "depth": 4,
-        "name": "kink",
-        "ns": 56436875
-      },
-      {
-        "depth": 1,
-        "name": "manual",
-        "ns": 6862334
-      },
-      {
-        "depth": 6,
-        "name": "anydi",
-        "ns": 42347125
-      },
-      {
-        "depth": 10,
-        "name": "manual",
-        "ns": 55610625
-      },
-      {
-        "depth": 2,
-        "name": "anydi",
-        "ns": 22165750
-      },
-      {
-        "depth": 6,
-        "name": "kink",
-        "ns": 87584542
+        "name": "inject",
+        "ns": 93655750
       },
       {
         "depth": 10,
         "name": "inject",
-        "ns": 171274083
+        "ns": 155516375
+      },
+      {
+        "depth": 4,
+        "name": "kink",
+        "ns": 53555917
+      },
+      {
+        "depth": 1,
+        "name": "manual",
+        "ns": 6588125
+      },
+      {
+        "depth": 6,
+        "name": "anydi",
+        "ns": 40022958
+      },
+      {
+        "depth": 10,
+        "name": "manual",
+        "ns": 53032166
+      },
+      {
+        "depth": 2,
+        "name": "anydi",
+        "ns": 20572834
+      },
+      {
+        "depth": 6,
+        "name": "kink",
+        "ns": 82005583
+      },
+      {
+        "depth": 10,
+        "name": "wireup",
+        "ns": 158324375
       },
       {
         "depth": 4,
         "name": "anydi",
-        "ns": 32406042
+        "ns": 30818416
       },
       {
         "depth": 1,
         "name": "dishka",
-        "ns": 29523458
+        "ns": 29239375
       },
       {
         "depth": 10,
         "name": "kink",
-        "ns": 150778000
+        "ns": 142545000
       },
       {
         "depth": 2,
         "name": "manual",
-        "ns": 12090167
+        "ns": 11773834
       },
       {
         "depth": 4,
-        "name": "wireup",
-        "ns": 66925917
+        "name": "inject",
+        "ns": 59134250
       },
       {
         "depth": 1,
         "name": "anydi",
-        "ns": 15574917
+        "ns": 15127500
       },
       {
         "depth": 6,
         "name": "manual",
-        "ns": 35450750
+        "ns": 33437584
       },
       {
         "depth": 2,
-        "name": "inject",
-        "ns": 28370375
+        "name": "wireup",
+        "ns": 31671167
       },
       {
         "depth": 10,
         "name": "dishka",
-        "ns": 102403709
+        "ns": 97988208
       },
       {
         "depth": 4,
-        "name": "inject",
-        "ns": 67100375
+        "name": "wireup",
+        "ns": 63530583
       },
       {
         "depth": 8,
         "name": "dishka",
-        "ns": 85927167
+        "ns": 82881708
       },
       {
         "depth": 1,
-        "name": "wireup",
-        "ns": 16079500
+        "name": "inject",
+        "ns": 13071125
       },
       {
         "depth": 1,
         "name": "kink",
-        "ns": 13330250
+        "ns": 12887750
       },
       {
         "depth": 8,
         "name": "anydi",
-        "ns": 52030167
+        "ns": 49986333
       },
       {
         "depth": 2,
         "name": "kink",
-        "ns": 26111958
+        "ns": 24726500
       },
       {
         "depth": 6,
         "name": "dishka",
-        "ns": 70667833
+        "ns": 67564916
       }
     ],
     [
       {
         "depth": 2,
-        "name": "inject",
-        "ns": 28540000
+        "name": "wireup",
+        "ns": 31040292
       },
       {
         "depth": 10,
         "name": "dishka",
-        "ns": 102416333
+        "ns": 97887291
       },
       {
         "depth": 8,
-        "name": "wireup",
-        "ns": 132737709
+        "name": "inject",
+        "ns": 128671292
       },
       {
         "depth": 10,
         "name": "kink",
-        "ns": 150981500
+        "ns": 139651333
       },
       {
         "depth": 1,
-        "name": "inject",
-        "ns": 14492667
+        "name": "wireup",
+        "ns": 15240166
       },
       {
         "depth": 4,
-        "name": "inject",
-        "ns": 63256375
+        "name": "wireup",
+        "ns": 63172167
       },
       {
         "depth": 2,
-        "name": "wireup",
-        "ns": 32692125
+        "name": "inject",
+        "ns": 27017208
       },
       {
         "depth": 8,
         "name": "kink",
-        "ns": 119546708
+        "ns": 110011083
       },
       {
         "depth": 6,
         "name": "kink",
-        "ns": 90384416
+        "ns": 82372750
       },
       {
         "depth": 4,
         "name": "anydi",
-        "ns": 31702083
+        "ns": 30217541
       },
       {
         "depth": 8,
         "name": "dishka",
-        "ns": 86563917
+        "ns": 82809625
       },
       {
         "depth": 8,
-        "name": "inject",
-        "ns": 131752000
-      },
-      {
-        "depth": 10,
         "name": "wireup",
-        "ns": 166685167
-      },
-      {
-        "depth": 1,
-        "name": "kink",
-        "ns": 13659083
-      },
-      {
-        "depth": 2,
-        "name": "kink",
-        "ns": 25646375
-      },
-      {
-        "depth": 6,
-        "name": "manual",
-        "ns": 33287750
-      },
-      {
-        "depth": 10,
-        "name": "manual",
-        "ns": 55854708
-      },
-      {
-        "depth": 6,
-        "name": "anydi",
-        "ns": 42836792
-      },
-      {
-        "depth": 4,
-        "name": "kink",
-        "ns": 57795875
+        "ns": 126033292
       },
       {
         "depth": 10,
         "name": "inject",
-        "ns": 170467917
+        "ns": 161553292
+      },
+      {
+        "depth": 1,
+        "name": "kink",
+        "ns": 12882958
+      },
+      {
+        "depth": 2,
+        "name": "kink",
+        "ns": 24541417
+      },
+      {
+        "depth": 6,
+        "name": "manual",
+        "ns": 31702834
+      },
+      {
+        "depth": 10,
+        "name": "manual",
+        "ns": 53723625
+      },
+      {
+        "depth": 6,
+        "name": "anydi",
+        "ns": 40264500
+      },
+      {
+        "depth": 4,
+        "name": "kink",
+        "ns": 53709917
+      },
+      {
+        "depth": 10,
+        "name": "wireup",
+        "ns": 157786291
       },
       {
         "depth": 1,
         "name": "manual",
-        "ns": 6976667
+        "ns": 6471417
       },
       {
         "depth": 6,
         "name": "dishka",
-        "ns": 71858834
+        "ns": 67651292
       },
       {
         "depth": 10,
         "name": "anydi",
-        "ns": 69024084
+        "ns": 64014791
       },
       {
         "depth": 2,
         "name": "manual",
-        "ns": 12119708
+        "ns": 11520750
       },
       {
         "depth": 4,
-        "name": "wireup",
-        "ns": 68349083
+        "name": "inject",
+        "ns": 60563291
       },
       {
         "depth": 8,
         "name": "anydi",
-        "ns": 56902000
+        "ns": 53378209
       },
       {
         "depth": 2,
         "name": "anydi",
-        "ns": 22514458
+        "ns": 20600916
       },
       {
         "depth": 1,
-        "name": "wireup",
-        "ns": 16562125
+        "name": "inject",
+        "ns": 12864625
       },
       {
         "depth": 1,
         "name": "dishka",
-        "ns": 29580375
+        "ns": 28149292
       },
       {
         "depth": 1,
         "name": "anydi",
-        "ns": 16106208
-      },
-      {
-        "depth": 6,
-        "name": "wireup",
-        "ns": 102901334
-      },
-      {
-        "depth": 4,
-        "name": "manual",
-        "ns": 23108292
-      },
-      {
-        "depth": 2,
-        "name": "dishka",
-        "ns": 38461792
-      },
-      {
-        "depth": 8,
-        "name": "manual",
-        "ns": 43947792
+        "ns": 14924375
       },
       {
         "depth": 6,
         "name": "inject",
-        "ns": 98672750
+        "ns": 95311416
+      },
+      {
+        "depth": 4,
+        "name": "manual",
+        "ns": 21085792
+      },
+      {
+        "depth": 2,
+        "name": "dishka",
+        "ns": 36420084
+      },
+      {
+        "depth": 8,
+        "name": "manual",
+        "ns": 41269000
+      },
+      {
+        "depth": 6,
+        "name": "wireup",
+        "ns": 95241375
       },
       {
         "depth": 4,
         "name": "dishka",
-        "ns": 54447375
+        "ns": 51319291
       }
     ]
-  ],
-  "anydi_commit": "2f2a2833adc50e3bcdf98d6414982e70922f50bd"
+  ]
 }
