@@ -1,27 +1,27 @@
 {
-  "python": "3.14.7",
+  "python": "3.14.0",
   "platform": "macOS-14.2.1-arm64-arm-64bit-Mach-O",
-  "anydi_commit": "1144c9425a3c340c17e4b577b68b1beaac1a1fcb",
+  "anydi_commit": null,
   "samples": {
     "0.96.0": [
       {
         "references_ns": {
-          "6": 168625,
-          "100": 170000,
-          "1000": 7374125,
-          "5000": 163490250
+          "6": 39042,
+          "100": 155833,
+          "1000": 4953750,
+          "5000": 102945417
         },
         "cache_capacity": 128,
         "nodes": 256,
         "shared": [
           {
-            "elapsed_ns": 4438375,
+            "elapsed_ns": 7238541,
             "hits": 255,
             "misses": 2,
             "entries": 2
           },
           {
-            "elapsed_ns": 3939417,
+            "elapsed_ns": 6003250,
             "hits": 257,
             "misses": 0,
             "entries": 2
@@ -29,13 +29,13 @@
         ],
         "unique": [
           {
-            "elapsed_ns": 63351916,
+            "elapsed_ns": 41939541,
             "hits": 0,
             "misses": 257,
             "entries": 128
           },
           {
-            "elapsed_ns": 63864583,
+            "elapsed_ns": 41275041,
             "hits": 0,
             "misses": 257,
             "entries": 128
@@ -44,22 +44,22 @@
       },
       {
         "references_ns": {
-          "6": 41583,
-          "100": 275125,
-          "1000": 6284750,
-          "5000": 124336208
+          "6": 30042,
+          "100": 172625,
+          "1000": 4503042,
+          "5000": 103780875
         },
         "cache_capacity": 128,
         "nodes": 256,
         "shared": [
           {
-            "elapsed_ns": 3661875,
+            "elapsed_ns": 6588792,
             "hits": 255,
             "misses": 2,
             "entries": 2
           },
           {
-            "elapsed_ns": 2354083,
+            "elapsed_ns": 5327166,
             "hits": 257,
             "misses": 0,
             "entries": 2
@@ -67,13 +67,13 @@
         ],
         "unique": [
           {
-            "elapsed_ns": 36801208,
+            "elapsed_ns": 41763083,
             "hits": 0,
             "misses": 257,
             "entries": 128
           },
           {
-            "elapsed_ns": 37531959,
+            "elapsed_ns": 41402791,
             "hits": 0,
             "misses": 257,
             "entries": 128
@@ -82,22 +82,22 @@
       },
       {
         "references_ns": {
-          "6": 45625,
-          "100": 163875,
-          "1000": 5257917,
-          "5000": 114177667
+          "6": 34416,
+          "100": 146958,
+          "1000": 4531334,
+          "5000": 104897833
         },
         "cache_capacity": 128,
         "nodes": 256,
         "shared": [
           {
-            "elapsed_ns": 2823708,
+            "elapsed_ns": 6594500,
             "hits": 255,
             "misses": 2,
             "entries": 2
           },
           {
-            "elapsed_ns": 2604833,
+            "elapsed_ns": 5471750,
             "hits": 257,
             "misses": 0,
             "entries": 2
@@ -105,13 +105,13 @@
         ],
         "unique": [
           {
-            "elapsed_ns": 36798833,
+            "elapsed_ns": 40827375,
             "hits": 0,
             "misses": 257,
             "entries": 128
           },
           {
-            "elapsed_ns": 37171625,
+            "elapsed_ns": 39556291,
             "hits": 0,
             "misses": 257,
             "entries": 128
@@ -120,22 +120,22 @@
       },
       {
         "references_ns": {
-          "6": 33917,
-          "100": 177333,
-          "1000": 5374792,
-          "5000": 112298292
+          "6": 26083,
+          "100": 182750,
+          "1000": 4742458,
+          "5000": 101713500
         },
         "cache_capacity": 128,
         "nodes": 256,
         "shared": [
           {
-            "elapsed_ns": 2824750,
+            "elapsed_ns": 6588541,
             "hits": 255,
             "misses": 2,
             "entries": 2
           },
           {
-            "elapsed_ns": 2377292,
+            "elapsed_ns": 5598834,
             "hits": 257,
             "misses": 0,
             "entries": 2
@@ -143,13 +143,13 @@
         ],
         "unique": [
           {
-            "elapsed_ns": 35945625,
+            "elapsed_ns": 40762333,
             "hits": 0,
             "misses": 257,
             "entries": 128
           },
           {
-            "elapsed_ns": 39071958,
+            "elapsed_ns": 41419000,
             "hits": 0,
             "misses": 257,
             "entries": 128
@@ -158,22 +158,22 @@
       },
       {
         "references_ns": {
-          "6": 33708,
-          "100": 162125,
-          "1000": 5302875,
-          "5000": 114382167
+          "6": 31792,
+          "100": 167292,
+          "1000": 4575750,
+          "5000": 98656042
         },
         "cache_capacity": 128,
         "nodes": 256,
         "shared": [
           {
-            "elapsed_ns": 2833917,
+            "elapsed_ns": 6834584,
             "hits": 255,
             "misses": 2,
             "entries": 2
           },
           {
-            "elapsed_ns": 2425000,
+            "elapsed_ns": 5438708,
             "hits": 257,
             "misses": 0,
             "entries": 2
@@ -181,13 +181,13 @@
         ],
         "unique": [
           {
-            "elapsed_ns": 36066625,
+            "elapsed_ns": 41121834,
             "hits": 0,
             "misses": 257,
             "entries": 128
           },
           {
-            "elapsed_ns": 36592167,
+            "elapsed_ns": 40406375,
             "hits": 0,
             "misses": 257,
             "entries": 128
@@ -196,22 +196,22 @@
       },
       {
         "references_ns": {
-          "6": 32459,
-          "100": 168584,
-          "1000": 5310833,
-          "5000": 112558875
+          "6": 31292,
+          "100": 165958,
+          "1000": 4722167,
+          "5000": 100324750
         },
         "cache_capacity": 128,
         "nodes": 256,
         "shared": [
           {
-            "elapsed_ns": 2908875,
+            "elapsed_ns": 6976708,
             "hits": 255,
             "misses": 2,
             "entries": 2
           },
           {
-            "elapsed_ns": 2309542,
+            "elapsed_ns": 5591208,
             "hits": 257,
             "misses": 0,
             "entries": 2
@@ -219,13 +219,13 @@
         ],
         "unique": [
           {
-            "elapsed_ns": 36607959,
+            "elapsed_ns": 42559500,
             "hits": 0,
             "misses": 257,
             "entries": 128
           },
           {
-            "elapsed_ns": 36741750,
+            "elapsed_ns": 40961208,
             "hits": 0,
             "misses": 257,
             "entries": 128
@@ -234,22 +234,22 @@
       },
       {
         "references_ns": {
-          "6": 32667,
-          "100": 161792,
-          "1000": 5250584,
-          "5000": 112488083
+          "6": 30459,
+          "100": 147708,
+          "1000": 4521750,
+          "5000": 104879584
         },
         "cache_capacity": 128,
         "nodes": 256,
         "shared": [
           {
-            "elapsed_ns": 2840250,
+            "elapsed_ns": 6736292,
             "hits": 255,
             "misses": 2,
             "entries": 2
           },
           {
-            "elapsed_ns": 2334667,
+            "elapsed_ns": 6291000,
             "hits": 257,
             "misses": 0,
             "entries": 2
@@ -257,13 +257,13 @@
         ],
         "unique": [
           {
-            "elapsed_ns": 37305375,
+            "elapsed_ns": 42310958,
             "hits": 0,
             "misses": 257,
             "entries": 128
           },
           {
-            "elapsed_ns": 35880083,
+            "elapsed_ns": 40620875,
             "hits": 0,
             "misses": 257,
             "entries": 128
@@ -271,25 +271,25 @@
         ]
       }
     ],
-    "checkout": [
+    "0.100.0": [
       {
         "references_ns": {
-          "6": 158583,
-          "100": 133375,
-          "1000": 1315542,
-          "5000": 8241000
+          "6": 25125,
+          "100": 121375,
+          "1000": 995917,
+          "5000": 9847000
         },
         "cache_capacity": 128,
         "nodes": 256,
         "shared": [
           {
-            "elapsed_ns": 4581042,
+            "elapsed_ns": 6996708,
             "hits": 255,
             "misses": 2,
             "entries": 2
           },
           {
-            "elapsed_ns": 3619209,
+            "elapsed_ns": 5432458,
             "hits": 257,
             "misses": 0,
             "entries": 2
@@ -297,13 +297,13 @@
         ],
         "unique": [
           {
-            "elapsed_ns": 58963125,
+            "elapsed_ns": 41250708,
             "hits": 0,
             "misses": 257,
             "entries": 128
           },
           {
-            "elapsed_ns": 55754875,
+            "elapsed_ns": 40433250,
             "hits": 0,
             "misses": 257,
             "entries": 128
@@ -312,22 +312,22 @@
       },
       {
         "references_ns": {
-          "6": 36708,
-          "100": 250042,
-          "1000": 1466167,
-          "5000": 6630375
+          "6": 28125,
+          "100": 116875,
+          "1000": 1011209,
+          "5000": 9709042
         },
         "cache_capacity": 128,
         "nodes": 256,
         "shared": [
           {
-            "elapsed_ns": 3459750,
+            "elapsed_ns": 6837750,
             "hits": 255,
             "misses": 2,
             "entries": 2
           },
           {
-            "elapsed_ns": 2945584,
+            "elapsed_ns": 5536709,
             "hits": 257,
             "misses": 0,
             "entries": 2
@@ -335,13 +335,13 @@
         ],
         "unique": [
           {
-            "elapsed_ns": 51108958,
+            "elapsed_ns": 41770625,
             "hits": 0,
             "misses": 257,
             "entries": 128
           },
           {
-            "elapsed_ns": 48631917,
+            "elapsed_ns": 40833042,
             "hits": 0,
             "misses": 257,
             "entries": 128
@@ -350,22 +350,22 @@
       },
       {
         "references_ns": {
-          "6": 30791,
-          "100": 120916,
-          "1000": 1105709,
-          "5000": 5709667
+          "6": 28625,
+          "100": 116417,
+          "1000": 980667,
+          "5000": 9180208
         },
         "cache_capacity": 128,
         "nodes": 256,
         "shared": [
           {
-            "elapsed_ns": 2839917,
+            "elapsed_ns": 6420542,
             "hits": 255,
             "misses": 2,
             "entries": 2
           },
           {
-            "elapsed_ns": 2368833,
+            "elapsed_ns": 5417042,
             "hits": 257,
             "misses": 0,
             "entries": 2
@@ -373,13 +373,13 @@
         ],
         "unique": [
           {
-            "elapsed_ns": 36594917,
+            "elapsed_ns": 39817000,
             "hits": 0,
             "misses": 257,
             "entries": 128
           },
           {
-            "elapsed_ns": 37549500,
+            "elapsed_ns": 39382583,
             "hits": 0,
             "misses": 257,
             "entries": 128
@@ -388,22 +388,22 @@
       },
       {
         "references_ns": {
-          "6": 29417,
-          "100": 129542,
-          "1000": 1052542,
-          "5000": 5745500
+          "6": 28708,
+          "100": 163959,
+          "1000": 1034084,
+          "5000": 9492000
         },
         "cache_capacity": 128,
         "nodes": 256,
         "shared": [
           {
-            "elapsed_ns": 3004542,
+            "elapsed_ns": 6475042,
             "hits": 255,
             "misses": 2,
             "entries": 2
           },
           {
-            "elapsed_ns": 2384208,
+            "elapsed_ns": 5757542,
             "hits": 257,
             "misses": 0,
             "entries": 2
@@ -411,13 +411,13 @@
         ],
         "unique": [
           {
-            "elapsed_ns": 36483167,
+            "elapsed_ns": 40470958,
             "hits": 0,
             "misses": 257,
             "entries": 128
           },
           {
-            "elapsed_ns": 39591000,
+            "elapsed_ns": 41341250,
             "hits": 0,
             "misses": 257,
             "entries": 128
@@ -426,22 +426,22 @@
       },
       {
         "references_ns": {
-          "6": 34542,
-          "100": 123834,
-          "1000": 1095875,
-          "5000": 5650167
+          "6": 31959,
+          "100": 138875,
+          "1000": 980917,
+          "5000": 9805958
         },
         "cache_capacity": 128,
         "nodes": 256,
         "shared": [
           {
-            "elapsed_ns": 2906250,
+            "elapsed_ns": 7136000,
             "hits": 255,
             "misses": 2,
             "entries": 2
           },
           {
-            "elapsed_ns": 2347333,
+            "elapsed_ns": 6557916,
             "hits": 257,
             "misses": 0,
             "entries": 2
@@ -449,13 +449,13 @@
         ],
         "unique": [
           {
-            "elapsed_ns": 37335542,
+            "elapsed_ns": 41344291,
             "hits": 0,
             "misses": 257,
             "entries": 128
           },
           {
-            "elapsed_ns": 36942917,
+            "elapsed_ns": 41447875,
             "hits": 0,
             "misses": 257,
             "entries": 128
@@ -464,22 +464,22 @@
       },
       {
         "references_ns": {
-          "6": 27042,
-          "100": 128916,
-          "1000": 1095625,
-          "5000": 5635542
+          "6": 33125,
+          "100": 151375,
+          "1000": 1013792,
+          "5000": 9534875
         },
         "cache_capacity": 128,
         "nodes": 256,
         "shared": [
           {
-            "elapsed_ns": 3085542,
+            "elapsed_ns": 6869959,
             "hits": 255,
             "misses": 2,
             "entries": 2
           },
           {
-            "elapsed_ns": 2347959,
+            "elapsed_ns": 5498209,
             "hits": 257,
             "misses": 0,
             "entries": 2
@@ -487,13 +487,13 @@
         ],
         "unique": [
           {
-            "elapsed_ns": 38191625,
+            "elapsed_ns": 41838458,
             "hits": 0,
             "misses": 257,
             "entries": 128
           },
           {
-            "elapsed_ns": 37994667,
+            "elapsed_ns": 41447708,
             "hits": 0,
             "misses": 257,
             "entries": 128
@@ -502,22 +502,22 @@
       },
       {
         "references_ns": {
-          "6": 33417,
-          "100": 123583,
-          "1000": 1057667,
-          "5000": 6495208
+          "6": 32500,
+          "100": 119666,
+          "1000": 1054916,
+          "5000": 9743709
         },
         "cache_capacity": 128,
         "nodes": 256,
         "shared": [
           {
-            "elapsed_ns": 2839375,
+            "elapsed_ns": 7017833,
             "hits": 255,
             "misses": 2,
             "entries": 2
           },
           {
-            "elapsed_ns": 2325917,
+            "elapsed_ns": 6522541,
             "hits": 257,
             "misses": 0,
             "entries": 2
@@ -525,13 +525,13 @@
         ],
         "unique": [
           {
-            "elapsed_ns": 36264458,
+            "elapsed_ns": 42696750,
             "hits": 0,
             "misses": 257,
             "entries": 128
           },
           {
-            "elapsed_ns": 36471916,
+            "elapsed_ns": 40806917,
             "hits": 0,
             "misses": 257,
             "entries": 128

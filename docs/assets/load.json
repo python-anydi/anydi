@@ -1,6 +1,6 @@
 {
-  "anydi_commit": "1144c9425a3c340c17e4b577b68b1beaac1a1fcb",
-  "python": "3.14.7",
+  "anydi_commit": "a4ed886bc6f1615dd71fe8d32c343d0ef2440ec0",
+  "python": "3.14.0",
   "platform": "macOS-14.2.1-arm64-arm-64bit-Mach-O",
   "versions": {
     "fastapi": "0.140.7",
@@ -12,34 +12,34 @@
     {
       "workers": 1,
       "requests": 10000,
-      "requests_per_second": 5031.5,
-      "p50_ms": 0.161,
-      "p95_ms": 0.315,
-      "p99_ms": 0.466
+      "requests_per_second": 6914.7,
+      "p50_ms": 0.138,
+      "p95_ms": 0.148,
+      "p99_ms": 0.238
     },
     {
       "workers": 10,
       "requests": 10000,
-      "requests_per_second": 5992.7,
-      "p50_ms": 1.638,
-      "p95_ms": 2.074,
-      "p99_ms": 2.373
+      "requests_per_second": 7473.2,
+      "p50_ms": 1.293,
+      "p95_ms": 1.658,
+      "p99_ms": 1.739
     },
     {
       "workers": 100,
       "requests": 10000,
-      "requests_per_second": 6077.2,
-      "p50_ms": 16.36,
-      "p95_ms": 18.362,
-      "p99_ms": 19.324
+      "requests_per_second": 7006.6,
+      "p50_ms": 14.123,
+      "p95_ms": 15.644,
+      "p99_ms": 16.067
     },
     {
       "workers": 500,
       "requests": 10000,
-      "requests_per_second": 5551.3,
-      "p50_ms": 87.325,
-      "p95_ms": 102.841,
-      "p99_ms": 109.326
+      "requests_per_second": 6909.1,
+      "p50_ms": 72.458,
+      "p95_ms": 74.574,
+      "p99_ms": 78.096
     }
   ],
   "memory_workers": 100,
@@ -47,62 +47,62 @@
     {
       "requests": 10000,
       "live_roots": 0,
-      "traced_bytes": 31363,
-      "peak_bytes": 3279193
+      "traced_bytes": 31401,
+      "peak_bytes": 3114569
     },
     {
       "requests": 20000,
       "live_roots": 0,
-      "traced_bytes": 31826,
-      "peak_bytes": 3469453
+      "traced_bytes": 48328,
+      "peak_bytes": 3391037
     },
     {
       "requests": 30000,
       "live_roots": 0,
-      "traced_bytes": 48537,
-      "peak_bytes": 3486275
+      "traced_bytes": 48608,
+      "peak_bytes": 3391484
     },
     {
       "requests": 40000,
       "live_roots": 0,
-      "traced_bytes": 48864,
-      "peak_bytes": 3486547
+      "traced_bytes": 57080,
+      "peak_bytes": 3399901
     },
     {
       "requests": 50000,
       "live_roots": 0,
-      "traced_bytes": 49191,
-      "peak_bytes": 3486913
+      "traced_bytes": 57407,
+      "peak_bytes": 3400173
     },
     {
       "requests": 60000,
       "live_roots": 0,
-      "traced_bytes": 49550,
-      "peak_bytes": 3487217
+      "traced_bytes": 57672,
+      "peak_bytes": 3400477
     },
     {
       "requests": 70000,
       "live_roots": 0,
-      "traced_bytes": 49830,
-      "peak_bytes": 3487528
+      "traced_bytes": 57905,
+      "peak_bytes": 3400741
     },
     {
       "requests": 80000,
       "live_roots": 0,
-      "traced_bytes": 50204,
-      "peak_bytes": 3487847
+      "traced_bytes": 58232,
+      "peak_bytes": 3401013
     },
     {
       "requests": 90000,
       "live_roots": 0,
-      "traced_bytes": 50578,
-      "peak_bytes": 3488213
+      "traced_bytes": 58559,
+      "peak_bytes": 3401285
     },
     {
       "requests": 100000,
       "live_roots": 0,
-      "traced_bytes": 50969,
-      "peak_bytes": 3488549
+      "traced_bytes": 58950,
+      "peak_bytes": 3401668
     }
   ]
 }

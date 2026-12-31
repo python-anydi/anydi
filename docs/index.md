@@ -25,7 +25,7 @@ Main features:
 * **Resource management**: Context manager protocol support for lifecycle management.
 * **Modular**: Container and module composition for large applications.
 * **Auto-scan**: Automatic discovery of injectable callables.
-* **Generic support**: Automatic TypeVar resolution for generic base classes.
+* **Generic support**: Open generic providers, aliases and inherited constructor dependencies.
 * **Framework integrations**: Extensions for popular frameworks.
 * **Testing**: Provider override mechanism for test isolation.
 
@@ -34,12 +34,11 @@ Main features:
 ## Performance
 
 In seven paired runs, creating 5,000 distinct [lazy references](benchmarks.md#creating-lazy-references)
-took **5.75 ms** in `AnyDI 0.97.0` and **114.18 ms** in `0.96.0`.
-With six references the difference was under a microsecond.
+took **9.71 ms** in `AnyDI 0.100.0` and **102.95 ms** in `0.96.0`.
 See [request latency with up to 500 workers](benchmarks.md#overlapping-fastapi-requests)
 for a separate in-process FastAPI workload.
 
-Compare `AnyDI 0.96.0` with nine other Python DI frameworks across three
+Compare `AnyDI 0.100.0` with nine other Python DI frameworks across three
 synchronous workloads.
 
 * **Singleton** retrieves the cached application once.
