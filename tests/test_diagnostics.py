@@ -238,6 +238,23 @@ def test_graph_queries(capsys: pytest.CaptureFixture[str]) -> None:
     )["unreachable"]
 
 
+def test_generic_queries_keep_snapshot_ids(capsys: pytest.CaptureFixture[str]) -> None:
+    container = Container()
+    container.register(
+        tuple[Repository, ...], lambda: (), alias=Annotated[list[Port], "db.replica"]
+    )
+    (record,) = run_cli(container, capsys, "--snapshot")["providers"]
+    assert record["id"] == f"tuple[{__name__}.Repository, ellipsis]"
+    assert record["aliases"] == [f"Annotated[list[{__name__}.Port], 'db.replica']"]
+    for query in (
+        record["id"],
+        "tuple[Repository, ...]",
+        f"tuple[{__name__}.Repository, ...]",
+        "Annotated[list[Port], 'db.replica']",
+    ):
+        assert run_cli(container, capsys, "--explain", query)["id"] == record["id"]
+
+
 def test_snapshot_is_stable_and_omits_values(
     capsys: pytest.CaptureFixture[str],
 ) -> None:

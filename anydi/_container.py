@@ -120,7 +120,6 @@ class Container:
         self._injector = Injector(self)
         self._modules = ModuleRegistrar(self)
         self._scanner = Scanner(self)
-        self._graph = Graph(self)
 
         # Build state
         self._ready = False
@@ -1226,11 +1225,7 @@ class Container:
         """Draw the dependency graph."""
         if not self.ready:
             self.build()
-        return self._graph.draw(
-            output_format=output_format,
-            full_path=full_path,
-            **kwargs,
-        )
+        return Graph(self, full_path=full_path).draw(output_format, **kwargs)
 
     def _register_provided_dependencies(self, roots: Iterable[Any] = ()) -> None:
         """Discover decorated dependencies and aliases before linking providers."""

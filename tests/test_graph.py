@@ -1,6 +1,11 @@
 """Tests for the graph method."""
 
 import json
+import re
+from collections.abc import Callable
+from typing import Annotated, Literal
+
+import pytest
 
 from anydi import Container
 
@@ -46,6 +51,90 @@ class GraphController:
 
 class GraphCurrentUser:
     pass
+
+
+@pytest.mark.parametrize("full_path", [False, True])
+def test_generic_labels_and_named_aliases(full_path: bool) -> None:
+    container = Container()
+    replica = Annotated[list[GraphDatabase], "db.replica"]
+    container.register(replica, lambda: [], alias=Annotated[GraphCache, "cache.v2"])
+
+    @container.provider(scope="singleton")
+    def grouped(items: replica) -> dict[str, tuple[GraphDatabase, ...]]:
+        return {"items": tuple(items)}
+
+    prefix = f"{__name__}." if full_path else ""
+    annotated = "typing.Annotated" if full_path else "Annotated"
+    source = f"dict[str, tuple[{prefix}GraphDatabase, ...]]"
+    target = f"{annotated}[list[{prefix}GraphDatabase], 'db.replica']"
+    alias = f"{annotated}[{prefix}GraphCache, 'cache.v2']"
+    for fmt in ("tree", "mermaid", "dot"):
+        graph = container.graph(fmt, full_path=full_path)
+        assert source in graph
+        assert target in graph
+    assert f"[alias: {alias}]" in container.graph(full_path=full_path)
+    data = json.loads(container.graph("json", full_path=full_path))
+    child, parent = data["providers"]
+    assert child["type"] == target
+    assert child["aliases"] == [alias]
+    assert parent["type"] == source
+    assert parent["dependencies"] == [{"name": "items", "type": target}]
+
+
+def test_same_short_names_keep_distinct_graph_nodes() -> None:
+    container = Container()
+    first = type("Item", (), {"__module__": "first"})
+    second = type("Item", (), {"__module__": "second"})
+    container.register(list[first], lambda: [])
+    container.register(list[second], lambda: [])
+
+    @container.provider(scope="singleton")
+    def combine(left: list[first], right: list[second]) -> int:
+        return len(left) + len(right)
+
+    for fmt in ("tree", "json", "dot", "mermaid"):
+        graph = container.graph(fmt)
+        assert "list[first.Item]" in graph
+        assert "list[second.Item]" in graph
+    ids = re.findall(r'-->\|\w+\| (\w+)\["', container.graph("mermaid"))
+    assert len(set(ids)) == 2
+
+
+def test_graph_escapes_quoted_metadata() -> None:
+    container = Container()
+    named = Annotated[Literal["db.v2"], 'a"b']
+    container.register(named, lambda: "db.v2")
+
+    @container.provider(scope="singleton")
+    def length(value: named) -> int:
+        return len(value)
+
+    assert """Annotated[Literal['db.v2'], 'a"b']""" in container.graph()
+    assert r"a\"b" in container.graph("dot")
+    assert "a#quot;b" in container.graph("mermaid")
+
+
+def test_standalone_generic_provider_in_diagrams() -> None:
+    container = Container()
+    container.register(Callable[[GraphCache], GraphDatabase | None], lambda: None)
+    for fmt in ("mermaid", "dot"):
+        graph = container.graph(fmt)
+        assert "Callable[[GraphCache], GraphDatabase | None]" in graph
+        assert "Container (singleton)" not in graph
+
+
+def test_opaque_qualifiers_are_not_formatted_or_merged() -> None:
+    class Tag:
+        def __repr__(self) -> str:
+            raise AssertionError("Do not display metadata values")
+
+    container = Container()
+    for _ in range(2):
+        container.register(Annotated[GraphDatabase, Tag()], GraphDatabase)
+    records = json.loads(container.graph("json"))["providers"]
+    assert len(records) == 2
+    assert records[0]["type"].endswith("Tag]#1")
+    assert records[1]["type"].endswith("Tag]#2")
 
 
 class TestContainerGraph:

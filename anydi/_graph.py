@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import json
-from collections import defaultdict
-from typing import TYPE_CHECKING, Any, Literal
+from collections import Counter, defaultdict
+from types import UnionType
+from typing import TYPE_CHECKING, Annotated, Any, Literal, Union, get_args, get_origin
 
 from typing_extensions import type_repr
 
@@ -16,107 +17,138 @@ if TYPE_CHECKING:
     from ._container import Container
 
 
+def _type_label(key: Any, full_path: bool) -> str:
+    """Shorten the type names, keeping brackets, ellipses and qualifiers intact."""
+    if type(key) is str:
+        return repr(key)
+    if key is Ellipsis:
+        return "..."
+    if isinstance(key, list):  # Callable[[A, B], C]
+        return "[" + ", ".join(_type_label(arg, full_path) for arg in key) + "]"
+    origin = get_origin(key)
+    args = get_args(key)
+    if not args:
+        label = type_repr(key)
+        return label if full_path else label.rsplit(".", 1)[-1]
+    if origin in (Union, UnionType):
+        return " | ".join(
+            "None" if arg is type(None) else _type_label(arg, full_path) for arg in args
+        )
+    if origin is Annotated or origin is Literal:
+        # Metadata is data. Never split dotted strings or call arbitrary reprs.
+        start = 1 if origin is Annotated else 0
+        parts = [_type_label(arg, full_path) for arg in args[:start]]
+        parts.extend(
+            repr(arg)
+            if type(arg) in (str, bytes, int, float, bool, type(None))
+            else _type_label(arg if isinstance(arg, type) else type(arg), full_path)
+            for arg in args[start:]
+        )
+    else:
+        parts = [_type_label(arg, full_path) for arg in args]
+    return f"{_type_label(origin, full_path)}[{', '.join(parts)}]"
+
+
+def _labels(container: Container, full_path: bool) -> dict[Any, str]:
+    """Use qualified labels for collisions and keep repeated local names distinct."""
+    labels = {
+        key: _type_label(key, full_path)
+        for key in (*container.providers, *container.aliases)
+    }
+    if not full_path:
+        counts = Counter(labels.values())
+        for key, label in labels.items():
+            if counts[label] > 1:
+                labels[key] = _type_label(key, True)
+    counts = Counter(labels.values())
+    seen: Counter[str] = Counter()
+    for key, label in labels.items():
+        if counts[label] > 1:
+            seen[label] += 1
+            labels[key] = f"{label}#{seen[label]}"
+    return labels
+
+
 class Graph:
     """Graph generator for the dependency container."""
 
-    def __init__(self, container: Container) -> None:
+    def __init__(self, container: Container, *, full_path: bool) -> None:
         self._container = container
+        self._labels = _labels(container, full_path)
 
     def _get_aliases_for(self, dependency_type: Any) -> list[str]:
         """Get list of alias names that point to a dependency type."""
         return sorted(
-            type_repr(alias).rsplit(".", 1)[-1]
+            self._labels[alias]
             for alias in self._container.get_aliases_for(dependency_type)
         )
 
     def draw(
         self,
         output_format: Literal["tree", "mermaid", "dot", "json"] = "tree",
-        *,
-        full_path: bool = False,
         **kwargs: Any,
     ) -> str:
         """Draw the dependency graph."""
-        if output_format == "mermaid":
-            return self._mermaid(full_path=full_path)
-        if output_format == "dot":
-            return self._dot(full_path=full_path)
+        if output_format in ("mermaid", "dot"):
+            return self._diagram(mermaid=output_format == "mermaid")
         if output_format == "json":
-            return self._json(full_path=full_path, ident=kwargs.get("ident", 2))
-        return self._tree(full_path=full_path)
+            return self._json(ident=kwargs.get("ident", 2))
+        return self._tree()
 
-    def _mermaid(self, full_path: bool) -> str:
-        """Generate mermaid format dependency graph."""
-        lines: list[str] = ["graph TD"]
-        seen_nodes: set[str] = set()
+    def _diagram_nodes(self, *, mermaid: bool) -> dict[Any, str]:
+        nodes: dict[Any, str] = {}
+        used: set[str] = set()
+        for key, provider in self._container.providers.items():
+            name = self._labels[key]
+            scope = self._get_scope_label(provider.scope, provider.from_context)
+            label = f"{name} ({scope})"
+            if not mermaid:
+                nodes[key] = json.dumps(label, ensure_ascii=False)
+                continue
 
-        for provider in self._container.providers.values():
-            dependency_repr = self._get_name(provider, full_path)
-            scope_label = self._get_scope_label(provider.scope, provider.from_context)
-            node_id = dependency_repr.replace(".", "_")
+            # Mermaid interprets brackets in an identifier as node syntax.
+            node_id = name.replace(".", "_")
+            if not node_id.isidentifier() or node_id in used:
+                node_id = f"node_{len(nodes)}"
+                while node_id in used:
+                    node_id += "_"
+            used.add(node_id)
+            label = label.replace('"', "#quot;")
+            nodes[key] = f'{node_id}["{label}"]'
+        return nodes
 
-            if node_id not in seen_nodes:
-                seen_nodes.add(node_id)
-
+    def _diagram(self, *, mermaid: bool) -> str:
+        """Render the same nodes and edges in Mermaid and Graphviz."""
+        lines = ["graph TD"] if mermaid else ["digraph G {", "    node [shape=box];"]
+        nodes = self._diagram_nodes(mermaid=mermaid)
+        connected: set[Any] = set()
+        for key, provider in self._container.providers.items():
             for param in provider.parameters:
                 if param.provider is None:
                     continue
-
-                dep_name = self._get_name(param.provider, full_path)
-                dep_scope = self._get_scope_label(
-                    param.provider.scope, param.provider.from_context
-                )
-                dep_node_id = dep_name.replace(".", "_")
-
-                if dep_node_id not in seen_nodes:
-                    seen_nodes.add(dep_node_id)
-
-                # Use dashed line for from_context dependencies
-                if param.provider.from_context:
-                    arrow = "-.->"
+                child = param.provider.dependency_type
+                connected.update((key, child))
+                if mermaid:
+                    arrow = "-.->" if param.provider.from_context else "-->"
+                    lines.append(
+                        f"    {nodes[key]} {arrow}|{param.name}| {nodes[child]}"
+                    )
                 else:
-                    arrow = "-->"
-
-                lines.append(
-                    f'    {node_id}["{dependency_repr} ({scope_label})"] '
-                    f"{arrow}|{param.name}| "
-                    f'{dep_node_id}["{dep_name} ({dep_scope})"]'
-                )
-
-        return "\n".join(lines)
-
-    def _dot(self, full_path: bool) -> str:
-        """Generate DOT format dependency graph."""
-        lines: list[str] = ["digraph G {"]
-        lines.append("    node [shape=box];")
-        seen_edges: set[tuple[str, str]] = set()
-
-        for provider in self._container.providers.values():
-            provider_name = self._get_name(provider, full_path)
-            scope_label = self._get_scope_label(provider.scope, provider.from_context)
-            node_id = f'"{provider_name} ({scope_label})"'
-
-            for param in provider.parameters:
-                if param.provider is None:
-                    continue
-
-                dep_name = self._get_name(param.provider, full_path)
-                dep_scope = self._get_scope_label(
-                    param.provider.scope, param.provider.from_context
-                )
-                dep_node_id = f'"{dep_name} ({dep_scope})"'
-
-                if (node_id, dep_node_id) not in seen_edges:
                     style = " [style=dashed]" if param.provider.from_context else ""
                     lines.append(
-                        f'    {node_id} -> {dep_node_id} [label="{param.name}"]{style};'
+                        f"    {nodes[key]} -> {nodes[child]} "
+                        f'[label="{param.name}"]{style};'
                     )
-                    seen_edges.add((node_id, dep_node_id))
 
-        lines.append("}")
+        # A standalone provider has no edge to introduce its label.
+        for key, node in nodes.items():
+            if key not in connected and key is not type(self._container):
+                lines.append(f"    {node}" if mermaid else f"    {node};")
+        if not mermaid:
+            lines.append("}")
         return "\n".join(lines)
 
-    def _json(self, full_path: bool, ident: int) -> str:
+    def _json(self, ident: int) -> str:
         """Generate JSON format dependency graph."""
         container_type = type(self._container)
         providers: list[dict[str, Any]] = []
@@ -133,13 +165,13 @@ class Graph:
                 dependencies.append(
                     {
                         "name": param.name,
-                        "type": self._get_name(param.provider, full_path),
+                        "type": self._labels[param.provider.dependency_type],
                     }
                 )
 
             aliases = self._get_aliases_for(provider.dependency_type)
             provider_data: dict[str, Any] = {
-                "type": self._get_name(provider, full_path),
+                "type": self._labels[provider.dependency_type],
                 "scope": provider.scope,
                 "from_context": provider.from_context,
                 "dependencies": dependencies,
@@ -150,7 +182,7 @@ class Graph:
 
         return json.dumps({"providers": providers}, indent=ident)
 
-    def _tree(self, full_path: bool) -> str:
+    def _tree(self) -> str:
         """Generate tree format dependency graph."""
         lines: list[str] = []
 
@@ -174,15 +206,15 @@ class Graph:
         for i, provider in enumerate(root_providers):
             if i > 0:
                 lines.append("")
-            lines.append(self._format_tree_node(provider, full_path))
-            self._render_tree_children(provider, "", set(), lines, full_path)
+            lines.append(self._format_tree_node(provider))
+            self._render_tree_children(provider, "", set(), lines)
 
         return "\n".join(lines)
 
     def _format_tree_node(
-        self, provider: Provider, full_path: bool, param_name: str | None = None
+        self, provider: Provider, param_name: str | None = None
     ) -> str:
-        name = self._get_name(provider, full_path)
+        name = self._labels[provider.dependency_type]
         scope_label = Graph._get_scope_label(provider.scope, provider.from_context)
         context_marker = " [context]" if provider.from_context else ""
         aliases = self._get_aliases_for(provider.dependency_type)
@@ -197,7 +229,6 @@ class Graph:
         prefix: str,
         visited: set[Any],
         lines: list[str],
-        full_path: bool,
     ) -> None:
         if provider.dependency_type in visited:
             return
@@ -210,18 +241,10 @@ class Graph:
                 continue
             is_last = i == len(deps) - 1
             connector = "└── " if is_last else "├── "
-            node_text = self._format_tree_node(dep_provider, full_path, param.name)
+            node_text = self._format_tree_node(dep_provider, param.name)
             lines.append(f"{prefix}{connector}{node_text}")
             extension = "    " if is_last else "│   "
-            self._render_tree_children(
-                dep_provider, prefix + extension, visited, lines, full_path
-            )
-
-    @staticmethod
-    def _get_name(provider: Provider, full_path: bool) -> str:
-        if full_path:
-            return type_repr(provider.dependency_type)
-        return type_repr(provider.dependency_type).rsplit(".", 1)[-1]
+            self._render_tree_children(dep_provider, prefix + extension, visited, lines)
 
     @staticmethod
     def _get_scope_label(scope: str, from_context: bool) -> str:
@@ -259,12 +282,21 @@ class GraphIndex:
                     self.reverse[child].add(key)
 
     def select(self, name: str) -> Any:
+        # Snapshot IDs take precedence. Graph labels can differ even with a
+        # full path, e.g. a variadic tuple uses "..." instead of "ellipsis".
         matches = self.names.get(name) or [
             key
             for full, keys in self.names.items()
-            if full.rsplit(".", 1)[-1] == name
+            if "[" not in full and full.rsplit(".", 1)[-1] == name
             for key in keys
         ]
+        if not matches and ("[" in name or " | " in name):
+            matches = [
+                key
+                for key in (*self.ids, *self.aliases)
+                if get_args(key)
+                and name in (_type_label(key, False), _type_label(key, True))
+            ]
         if len(matches) == 1:
             return matches[0]
         if not matches:
