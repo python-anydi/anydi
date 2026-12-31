@@ -329,13 +329,13 @@ def _extract_dependency_type(annotation: Any) -> tuple[Any, bool]:
     """Extract the actual type and whether it has an explicit injection marker.
 
     Handles Provide[T] and Annotated[T, Inject()].
-    Returns (unwrapped_type, is_explicit).
+    Keep the provider's metadata when Python flattens nested Annotated types.
     """
     if get_origin(annotation) is Annotated:
-        args = get_args(annotation)
-        for arg in args[1:]:
-            if is_marker(arg):
-                return args[0], True
+        origin, *metadata = get_args(annotation)
+        qualifiers = [item for item in metadata if not is_marker(item)]
+        if len(qualifiers) != len(metadata):
+            return (Annotated[origin, *qualifiers] if qualifiers else origin), True
     return annotation, False
 
 
