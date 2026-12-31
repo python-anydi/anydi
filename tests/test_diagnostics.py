@@ -5,7 +5,7 @@ from collections.abc import AsyncIterator, Iterator
 from contextvars import Context
 from dataclasses import replace
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, Generic, TypeVar
 from unittest.mock import patch
 
 import pytest
@@ -253,6 +253,32 @@ def test_generic_queries_keep_snapshot_ids(capsys: pytest.CaptureFixture[str]) -
         "Annotated[list[Port], 'db.replica']",
     ):
         assert run_cli(container, capsys, "--explain", query)["id"] == record["id"]
+
+
+def test_open_alias_cli_uses_concrete_provider(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    T = TypeVar("T")
+
+    class Store(Generic[T]): ...
+
+    class SQLStore(Store[T]): ...
+
+    class Consumer:
+        def __init__(self, store: Store[Database]) -> None:
+            self.store = store
+
+    c = Container()
+    c.register(SQLStore, alias=Store)
+    c.register(Consumer)
+    result = run_cli(c, capsys, "--explain", "Store[Database]")
+    assert result["id"] == run_cli(c, capsys, "--explain", "SQLStore[Database]")["id"]
+    assert result["alias"] in result["provider"]["aliases"]
+    assert result["dependents"]["direct"] == [
+        f"{Consumer.__module__}.{Consumer.__qualname__}"
+    ]
+    assert SQLStore[Database] not in c.providers
+    assert Store[Database] not in c.aliases
 
 
 def test_snapshot_is_stable_and_omits_values(

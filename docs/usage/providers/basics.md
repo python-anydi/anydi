@@ -142,6 +142,42 @@ each return position. Register partial patterns, qualified keys such as
 for each concrete type. Python's type checker checks type variable bounds.
 The container calls the original factory with the resolved dependencies.
 
+### Open generic aliases
+
+Use `alias` when you want to resolve a generic implementation through both
+its concrete class and an interface. The two keys share one provider,
+including its scope, cached instance and resource cleanup.
+
+```python
+container = Container()
+container.register(SQLRepository, alias=Repository)
+container.register(Handler)
+container.build()
+
+users = container.resolve(Repository[User])
+assert users is container.resolve(SQLRepository[User])
+assert users is container.resolve(Handler[User]).repo
+assert users is not container.resolve(Repository[Order])
+```
+
+You can also call `container.alias(Repository, SQLRepository)` after registering
+`SQLRepository`. Both generic classes must take the same number of type
+arguments. AnyDI matches them by position. A generic factory can use
+`@container.provider(scope="singleton", alias=Repository)` with a return
+annotation of `SQLRepository[T]`.
+
+An explicit provider or alias for `Repository[User]` takes precedence even if
+you already resolved that key before `build()`. Other specializations keep
+their existing bindings. Objects already handed to application code keep
+their original dependencies.
+
+In tests, `container.override(Repository[User], fake)` also affects
+`SQLRepository[User]` while those keys are aliases. To change the implementation
+for all generated specializations, register the replacement under the canonical
+key with `container.register(SQLRepository, NewRepository, override=True)`.
+To inspect an alias in the CLI, use a concrete key that appears in the graph,
+such as `anydi myapp:container --explain 'Repository[User]'`.
+
 ### Validation and lifetime
 
 - Each concrete key has its own scope and cache entry. In tests,

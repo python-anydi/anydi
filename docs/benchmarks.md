@@ -9,16 +9,16 @@ Application code, I/O and async resource management are outside the timed work.
 ![Singleton, transient and scoped resolution times for ten Python DI frameworks](assets/frameworks.svg)
 
 The chart estimates the time for **100,000 operations** from the median time
-per operation on CPython 3.14.7 (Apple M1 Pro, macOS arm64). Shorter bars
+per operation on CPython 3.14.0 (Apple M1 Pro, macOS arm64). Shorter bars
 are faster. The axis uses milliseconds on a logarithmic scale, so equal
 distances represent equal ratios. Bar labels use seconds for values of
 1,000 ms or more. Bold values mark the lowest median for each scenario.
 The chart lists libraries alphabetically.
 
 The framework comparison and both chain-length experiments use AnyDI
-[`0.96.0`](https://github.com/python-anydi/anydi/tree/0.96.0).
+[`0.100.0`](https://github.com/python-anydi/anydi/tree/0.100.0).
 See [first resolution and ASGI requests](#first-resolution-and-asgi-requests)
-for the comparison with `0.95.0`.
+for the comparison with `0.96.0`.
 
 [Explore all 30 results, quartiles and package versions](assets/benchmarks.html)
 or [download the measurement summary](assets/frameworks.json).
@@ -35,9 +35,9 @@ checks happen outside the timed section.
   The timer includes setup and cleanup. Both lookups must return the same
   instance, and all ten objects must change between requests.
 
-For cached lookups, Dependency Injector took 83.8 ns and AnyDI took 84.5 ns.
-AnyDI had the lowest median for fresh chains (609 ns) and scoped requests
-(1.79 µs). Dishka followed at 986 ns and 1.87 µs respectively.
+For cached lookups, Dependency Injector took 78.2 ns and AnyDI took 80.7 ns.
+AnyDI had the lowest median for fresh chains (600 ns) and scoped requests
+(1.74 µs). Dishka followed at 976 ns and 1.84 µs respectively.
 
 ### Scope implementations
 
@@ -96,10 +96,10 @@ is logarithmic, so the zero baseline appears only in the legend.
 
 ![Overhead per 100,000 resolutions for AnyDI, Dependency Injector, Injector, Dishka and Inject](assets/scaling-overhead.svg)
 
-Across the six chain lengths, AnyDI added **7.2–9.3 ms** per 100,000 calls
-in this run. For ten objects, direct construction took **53.4 ms** and AnyDI
-took **61.8 ms**. The difference between the unrounded medians was **8.3 ms**,
-or about **83 ns per call**.
+Across the six chain lengths, AnyDI added **7.2–8.4 ms** per 100,000 calls
+in this run. For ten objects, direct construction took **52.1 ms** and AnyDI
+took **59.3 ms**. The difference between the unrounded medians was **7.2 ms**,
+or about **72 ns per call**.
 
 Each of **nine fresh Python processes** ran all 36 combinations in shuffled
 order, with 2,000 warmup calls before each timed batch. Dependency Injector
@@ -117,11 +117,11 @@ comparison. Each call builds a fresh chain of **1, 2, 4, 6, 8 or
 10 objects**. The dashed line below shows the time for direct construction.
 Shading spans the 25th to 75th percentiles.
 
-![Time to build 100,000 chains with AnyDI, Dishka, Kink, Wireup, Inject and direct constructors](assets/scaling.svg)
+![Time to build 100,000 chains with AnyDI, Dishka, Kink, Inject, Wireup and direct constructors](assets/scaling.svg)
 
 Among the five libraries, Kink had the lowest median for a single object
-(**12.9 ms** per 100,000 calls). AnyDI had the lowest median at the other
-five lengths tested, including **63.6 ms** for chains of ten objects.
+(**12.8 ms** per 100,000 calls). AnyDI had the lowest median at the other
+five lengths tested, including **59.3 ms** for chains of ten objects.
 
 ### How the measurements were taken
 
@@ -144,27 +144,26 @@ for the entire batch.
 
 ## First resolution and ASGI requests
 
-The [raw results](assets/runtime.json) compare AnyDI `0.95.0` and `0.96.0`
-on CPython 3.14.7, Apple M1 Pro, macOS arm64. Each column shows the median
+The [raw results](assets/runtime.json) compare AnyDI `0.96.0` and `0.100.0`
+on CPython 3.14.0, Apple M1 Pro, macOS arm64. Each column shows the median
 of eight fresh processes. The runner alternates which version runs first
-and keeps the dependencies fixed. The [development run](assets/asgi.json)
-records the earlier measurements for commit
-[`ff0a51b`](https://github.com/python-anydi/anydi/commit/ff0a51bb3e011ebc05e87a576d95e29113150eb6).
+and keeps the dependencies fixed. The same setup also produced a
+[second series of eight pairs](assets/runtime-repeat.json).
 
 ### Compiling resolvers
 
-| Operation | 0.95.0 | 0.96.0 |
+| Operation | 0.96.0 | 0.100.0 |
 | --- | ---: | ---: |
-| First singleton chain in a new process | 1.618 ms | 0.536 ms |
-| First singleton chain in a subsequent container | 1.312 ms | 0.079 ms |
-| Resolve all 1,000 nodes in a balanced tree | 132.55 ms | 8.59 ms |
-| Cached singleton | 52.8 ns | 53.7 ns |
-| Cached async singleton | 99.9 ns | 100.1 ns |
-| Cached async lookup in an open request | 162.7 ns | 163.5 ns |
-| Transient chain | 598.8 ns | 585.2 ns |
+| First singleton chain in a new process | 0.544 ms | 0.556 ms |
+| First singleton chain in a subsequent container | 0.079 ms | 0.078 ms |
+| Resolve all 1,000 nodes in a balanced tree | 9.21 ms | 8.82 ms |
+| Cached singleton | 50.2 ns | 51.6 ns |
+| Cached async singleton | 98.6 ns | 98.9 ns |
+| Cached async lookup in an open request | 163.2 ns | 162.2 ns |
+| Transient chain | 606.6 ns | 587.5 ns |
 
 The timer starts after `build()`. The first call compiles resolvers and
-constructs the ten objects. In `0.96.0`, providers that generate identical
+constructs the ten objects. In both versions, providers that generate identical
 Python code can reuse it even within the first chain. Each provider keeps
 its own factory, defaults and scope state. The process caches up to 128
 programs.
@@ -175,20 +174,20 @@ in parent-first order. Repeated constructor shapes benefit most from reuse.
 
 ### FastAPI throughput
 
-| FastAPI route | 0.95.0 run (requests/s) | 0.96.0 run (requests/s) |
+| FastAPI route | 0.96.0 run (requests/s) | 0.100.0 run (requests/s) |
 | --- | ---: | ---: |
-| Manual construction | 9,934 | 9,935 |
-| FastAPI `Depends` | 6,714 | 6,719 |
-| AnyDI | 4,728 | 8,103 |
-| Dishka | 8,798 | 8,758 |
-| Wireup | 4,985 | 4,992 |
+| Manual construction | 10,016 | 9,892 |
+| FastAPI `Depends` | 6,667 | 6,688 |
+| AnyDI | 7,921 | 8,132 |
+| Dishka | 8,582 | 8,725 |
+| Wireup | 4,548 | 4,750 |
 
 Only the AnyDI implementation changes between columns. The other routes
 show run-to-run variation. Each route constructs the same ten objects for
 each request and returns the same JSON string. The native FastAPI route
 uses ten async dependencies. Dishka and Wireup use their FastAPI integrations
 with request-scoped providers. AnyDI uses `RequestScopedMiddleware` and
-`Inject()`. The injected parameter now looks up the container on the event
+`Inject()`. The injected parameter looks up the container on the event
 loop, saving a trip to a worker thread.
 
 HTTPX sends 20 warmup requests and 1,000 timed requests sequentially through
@@ -196,24 +195,24 @@ its in-process ASGI transport. These numbers include client overhead and
 exclude network I/O. They don't measure concurrent throughput.
 
 Calling the Starlette middleware and an `@container.inject` handler directly
-took **3.78 µs** per request on `0.95.0` and **3.67 µs** on `0.96.0`. This
+took **3.69 µs** on `0.96.0` and **3.61 µs** on `0.100.0`. This
 measurement covers 10,000 fresh HTTP scopes after 20 warmups and excludes
 routing, response serialization and the client.
 
 ## Startup and requests
 
-![Registration, memory, async scopes and first resolution in AnyDI 0.95.0 and 0.96.0](assets/runtime.svg)
+![Registration, memory, async scopes and first resolution in AnyDI 0.96.0 and 0.100.0](assets/runtime.svg)
 
 ### Registration, validation and memory
 
 | Version | Providers | Register (ms) | Build (ms) | Check (ms) | Peak (MiB) |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 0.95.0 | 100 | 0.895 | 0.174 | 0.213 | 0.044 |
-| 0.96.0 | 100 | 0.886 | 0.170 | 0.207 | 0.044 |
-| 0.95.0 | 1,000 | 7.772 | 1.643 | 1.765 | 0.332 |
-| 0.96.0 | 1,000 | 7.816 | 1.636 | 1.790 | 0.332 |
-| 0.95.0 | 10,000 | 80.302 | 16.946 | 19.774 | 3.090 |
-| 0.96.0 | 10,000 | 80.525 | 16.793 | 19.752 | 3.090 |
+| 0.96.0 | 100 | 0.829 | 0.165 | 0.194 | 0.044 |
+| 0.100.0 | 100 | 0.847 | 0.167 | 0.198 | 0.040 |
+| 0.96.0 | 1,000 | 11.435 | 1.602 | 1.749 | 0.332 |
+| 0.100.0 | 1,000 | 10.752 | 1.604 | 1.710 | 0.328 |
+| 0.96.0 | 10,000 | 86.538 | 17.273 | 19.521 | 3.090 |
+| 0.100.0 | 10,000 | 86.757 | 17.419 | 19.727 | 3.086 |
 
 Each class except the root takes its parent as its only dependency. The
 runner generates the classes before timing registration, which includes
@@ -230,17 +229,17 @@ After resolving ten singletons, the runner calls `start()` and `astart()`
 100,000 times each. These numbers exclude registration, validation and
 resource initialization.
 
-| Operation | 0.95.0 | 0.96.0 |
+| Operation | 0.96.0 | 0.100.0 |
 | --- | ---: | ---: |
-| `start()` | 52.7 ns | 51.7 ns |
-| `astart()` | 90.1 ns | 89.0 ns |
+| `start()` | 51.4 ns | 51.3 ns |
+| `astart()` | 89.7 ns | 88.7 ns |
 
 ### Resolving a chain and serving a request
 
-| Operation | 0.95.0 | 0.96.0 |
+| Operation | 0.96.0 | 0.100.0 |
 | --- | ---: | ---: |
-| Open and close an empty async request | 619.2 ns | 619.0 ns |
-| Open an async request, resolve twice and close | 2.540 µs | 2.589 µs |
+| Open and close an empty async request | 621.5 ns | 613.5 ns |
+| Open an async request, resolve twice and close | 2.528 µs | 2.457 µs |
 
 Each process averages one million calls for each cached singleton lookup,
 100,000 calls for the transient, scoped cache and empty request cases, and
@@ -248,42 +247,44 @@ Each process averages one million calls for each cached singleton lookup,
 
 ### Repeat measurements
 
-In a [second series of eight pairs](assets/runtime-repeat.json), the first
-lookup went from 1.709 ms to 0.549 ms. FastAPI throughput went from 4,346
-to 7,965 requests/s. The control routes also varied more in this series,
-so use the figures as a guide to the size of the change on this machine.
+The following table shows the second run on the same machine. Compare
+the variation across both runs before interpreting small differences.
 
-The small changes in cached singleton time and full async request time
-reversed direction in the second series. The cached lookup went from
-54.0 ns to 52.3 ns and the async request went from 2.612 µs to 2.598 µs.
+| Operation | 0.96.0 | 0.100.0 |
+| --- | ---: | ---: |
+| First singleton chain | 0.546 ms | 0.551 ms |
+| Cached singleton | 50.7 ns | 51.8 ns |
+| Async request with two lookups | 2.487 µs | 2.498 µs |
+| FastAPI with manual construction | 9,899 requests/s | 9,892 requests/s |
+| FastAPI with AnyDI | 8,107 requests/s | 7,975 requests/s |
 
 ### Reproduce the runtime comparison
 
 Fetch both release tags and run the following command from the repository root.
 
 ```sh
-uv run --locked --group benchmarks python -m benchmarks.runtime --rounds 8 0.95.0 0.96.0
+uv run --locked --group benchmarks python -m benchmarks.runtime --rounds 8 0.96.0 0.100.0
 ```
 
 The runner writes `.benchmarks/runtime.json`. To test a local change, replace
-`0.96.0` with `checkout`. See the [benchmark instructions](https://github.com/python-anydi/anydi/blob/main/benchmarks/README.md#anydi-startup-and-requests)
-to render the chart. The [previous release](https://github.com/python-anydi/anydi/blob/0.95.0/docs/benchmarks.md#startup-and-requests)
-covers the changes from `0.94.0` to `0.95.0`.
+`0.100.0` with `checkout`. See the [benchmark instructions](https://github.com/python-anydi/anydi/blob/main/benchmarks/README.md#anydi-startup-and-requests)
+to render the chart. The [earlier report](https://github.com/python-anydi/anydi/blob/0.100.0/docs/benchmarks.md#startup-and-requests)
+covers the changes from `0.95.0` to `0.96.0`.
 
 ## Overlapping FastAPI requests
 
 In this [local run](assets/load.json), each row covers 10,000 requests on
-`CPython 3.14.7` on macOS arm64 with `AnyDI 0.97.0`.
-The package code matches [the measured commit](https://github.com/python-anydi/anydi/commit/1144c9425a3c340c17e4b577b68b1beaac1a1fcb).
+`CPython 3.14.0` on macOS arm64 with `AnyDI 0.100.0`.
+The package code matches [the measured commit](https://github.com/python-anydi/anydi/commit/a4ed886bc6f1615dd71fe8d32c343d0ef2440ec0).
 Each worker runs on the same event loop and waits for its response before
 sending the next request. The in-process `HTTPX` client skips network I/O.
 
 | Workers | Requests/s | p50 | p95 | p99 |
 | ---: | ---: | ---: | ---: | ---: |
-| 1 | 5,032 | 0.161 ms | 0.315 ms | 0.466 ms |
-| 10 | 5,993 | 1.638 ms | 2.074 ms | 2.373 ms |
-| 100 | 6,077 | 16.360 ms | 18.362 ms | 19.324 ms |
-| 500 | 5,551 | 87.325 ms | 102.841 ms | 109.326 ms |
+| 1 | 6,915 | 0.138 ms | 0.148 ms | 0.238 ms |
+| 10 | 7,473 | 1.293 ms | 1.658 ms | 1.739 ms |
+| 100 | 7,007 | 14.123 ms | 15.644 ms | 16.067 ms |
+| 500 | 6,909 | 72.458 ms | 74.574 ms | 78.096 ms |
 
 The route uses a singleton configuration and nine request-scoped objects.
 It yields to other tasks before checking a lazy reference against the
@@ -293,7 +294,7 @@ The sequential throughput benchmark uses a different route.
 A separate pass sent 100,000 requests with 100 workers. After each batch
 of 10,000 requests, the runner forced garbage collection. No tracked
 `Application` instance survived any collection. At the end, `tracemalloc`
-reported 50,969 bytes of live allocations and a peak of 3,488,549 bytes.
+reported 58,950 bytes of live allocations and a peak of 3,401,668 bytes.
 Those figures cover allocations during the pass, including the test client.
 They exclude memory allocated before tracing started.
 
@@ -305,16 +306,15 @@ The [seven paired runs](assets/pressure.json) compare the median time to
 create one `Container.ref()` per distinct singleton. Each sample starts a
 new process. The timer excludes provider registration, build and first access.
 
-| References | `0.96.0` | `0.97.0` |
+| References | `0.96.0` | `0.100.0` |
 | ---: | ---: | ---: |
-| 6 | 33.9 µs | 33.4 µs |
-| 100 | 169 µs | 129 µs |
-| 1,000 | 5.31 ms | 1.10 ms |
-| 5,000 | 114.18 ms | 5.75 ms |
+| 6 | 31.3 µs | 28.7 µs |
+| 100 | 166 µs | 121 µs |
+| 1,000 | 4.58 ms | 1.01 ms |
+| 5,000 | 102.95 ms | 9.71 ms |
 
 The container tracks each dependency in a dictionary so repeated references
-keep their original validation order. With six references the difference
-was under a microsecond.
+keep their original validation order. For 5,000 references, the median fell by about 91%.
 
 ### Resolver cache reuse
 
@@ -330,5 +330,5 @@ The counts include the shared `Config` resolver.
 Distinct keyword names change the generated code. In this example the
 access order evicts each entry before the second pass reaches it.
 Both versions showed the same counts. With both tags available locally,
-run `make benchmark-pressure VERSIONS="0.96.0 0.97.0"` to repeat the
-comparison. Replace `0.97.0` with `checkout` to test your working tree.
+run `make benchmark-pressure VERSIONS="0.96.0 0.100.0"` to repeat the
+comparison. Replace `0.100.0` with `checkout` to test your working tree.

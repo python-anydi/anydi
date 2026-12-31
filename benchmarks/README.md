@@ -105,7 +105,7 @@ Run `make benchmark-runtime` to measure the current checkout. To compare it
 with a release, fetch the corresponding Git tag and run
 
 ```sh
-uv run --locked --group benchmarks python -m benchmarks.runtime --rounds 8 0.95.0 checkout
+uv run --locked --group benchmarks python -m benchmarks.runtime --rounds 8 0.100.0 checkout
 ```
 
 The runner extracts only `anydi/` from each local tag into a temporary directory.
@@ -179,7 +179,7 @@ assertions enabled so the identity and lifetime checks execute.
 To compare the current checkout with a local tag, run
 
 ```sh
-make benchmark-pressure VERSIONS="0.96.0 checkout"
+make benchmark-pressure VERSIONS="0.100.0 checkout"
 ```
 
 The JSON contains seven samples per version. The runner alternates the
@@ -195,5 +195,7 @@ different argument name. Each pass counts hits and misses separately.
 
 CI checks both runners with small inputs. CodSpeed times 1,000 warm
 singleton lookups per synchronous sample to reduce harness overhead. The
-batch has its own baseline. The single-call scope benchmark still invokes
+batch has its own baseline. The generic alias benchmarks measure the first
+resolution in a fresh container and 1,000 lookups after resolving the
+canonical specialization. The single-call scope benchmark still invokes
 `Application.start()`.
