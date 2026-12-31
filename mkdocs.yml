@@ -87,6 +87,8 @@ plugins:
 
         Register an open generic with `container.register(Repository, SQLRepository)`.
         Request `Repository[User]` and `Repository[Order]` for separate instances.
+        To share an instance between `Repository[User]` and `SQLRepository[User]`,
+        use `container.register(SQLRepository, alias=Repository)` instead.
         Explicit concrete registrations and aliases take precedence.
 
         Use `container.resolve(T)` or `await container.aresolve(T)` at the

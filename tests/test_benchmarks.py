@@ -1,6 +1,7 @@
 import contextlib
 import sys
 from collections.abc import Generator, Iterator
+from typing import Generic, TypeVar
 
 import anyio
 import pytest
@@ -211,6 +212,42 @@ def test_benchmark_singleton_cache_hit_batch(
         result = instance
         for _ in range(1000):
             result = resolve(Application)
+        return result
+
+    assert benchmark(resolve_batch) is instance
+
+
+T = TypeVar("T")
+
+
+class Store(Generic[T]): ...
+
+
+class SQLStore(Store[T]): ...
+
+
+def test_benchmark_first_generic_alias(benchmark: BenchmarkFixture) -> None:
+    def setup():
+        c = Container()
+        c.register(SQLStore, alias=Store)
+        c.build()
+        return (c, Store[Config]), {}
+
+    assert isinstance(benchmark.pedantic(Container.resolve, setup=setup), SQLStore)
+
+
+def test_benchmark_generic_alias_cache_hit_batch(benchmark: BenchmarkFixture) -> None:
+    c = Container()
+    c.register(SQLStore, alias=Store)
+    c.build()
+    key = Store[Config]
+    instance = c.resolve(SQLStore[Config])
+    resolve = c.resolve
+
+    def resolve_batch() -> Store[Config]:
+        result = instance
+        for _ in range(1_000):
+            result = resolve(key)
         return result
 
     assert benchmark(resolve_batch) is instance
