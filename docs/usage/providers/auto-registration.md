@@ -172,6 +172,9 @@ This works with:
 - Multiple type parameters: `Handler[T, U]` with partial specialization
 - Nested generics: `list[Repository[T]]` → `list[Repository[User]]`
 
+To supply the same implementation for every `Repository[T]`, use an
+[open generic provider](basics.md#open-generic-providers).
+
 ## Validating dependencies
 
 `container.build()` follows dependencies from registered providers, including

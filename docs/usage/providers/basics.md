@@ -58,6 +58,109 @@ service = container.resolve(NotificationService)
 service.notify("user-123", "Hello!")
 ```
 
+## Open generic providers
+
+Register a generic class once and request a concrete type wherever you need
+it. For example, a handler for users and a handler for orders can share one
+repository implementation while keeping separate singleton instances.
+
+```python
+from typing import Generic, TypeVar
+
+from anydi import Container
+
+T = TypeVar("T")
+
+
+class User: ...
+class Order: ...
+class Repository(Generic[T]): ...
+class SQLRepository(Repository[T]): ...
+
+
+class Handler(Generic[T]):
+    def __init__(self, repo: Repository[T]) -> None:
+        self.repo = repo
+
+
+container = Container()
+container.register(Repository, SQLRepository)
+container.register(Handler)
+container.build()
+
+users = container.resolve(Handler[User])
+orders = container.resolve(Handler[Order])
+
+assert isinstance(users.repo, SQLRepository)
+assert users.repo is container.resolve(Repository[User])
+assert users.repo is not orders.repo
+```
+
+AnyDI substitutes the requested type arguments into constructor dependencies,
+including inherited and nested annotations. A subclass such as
+`class UserHandler(Handler[User])` also receives `Repository[User]`.
+The same keys work with `Provide[Repository[User]]`, `container.ref()`,
+`aresolve()` and `create()`.
+
+### Choosing a factory
+
+An explicit registration or alias for `Repository[User]` takes precedence over
+the generic provider. Add it before `build()`. Other types still use the
+generic provider.
+
+```python
+class UserRepository(Repository[User]): ...
+
+
+container = Container()
+container.register(Repository, SQLRepository)
+container.register(UserRepository, alias=Repository[User])
+assert isinstance(container.resolve(Repository[User]), UserRepository)
+assert isinstance(container.resolve(Repository[Order]), SQLRepository)
+```
+
+A factory function can declare an open return type. Its type variables bind
+the corresponding dependencies when a concrete key is requested.
+
+```python
+container = Container()
+container.register(Repository, SQLRepository)
+
+
+@container.provider(scope="singleton")
+def handler(repo: Repository[T]) -> Handler[T]:
+    return Handler(repo)
+
+
+assert container.resolve(Handler[User]).repo is container.resolve(Repository[User])
+```
+
+Use a user-defined generic with a fixed number of ordinary type variables.
+Arguments bind by position. For a function, use a distinct type variable in
+each return position. Register partial patterns, qualified keys such as
+`Annotated[Repository[User], "replica"]`, and built-in collections explicitly
+for each concrete type. Python's type checker checks type variable bounds.
+The container calls the original factory with the resolved dependencies.
+
+### Validation and lifetime
+
+- Each concrete key has its own scope and cache entry. In tests,
+  `container.override(Repository[User], fake)` only changes that key.
+- `build()` discovers concrete keys used by registered constructors, injected
+  parameters and references. The graph shows the concrete providers.
+  A direct request for a new key after startup validates it on first use.
+- To validate a specific sync path in advance, call
+  `container.check(sync_entry_points=[Handler[User]])`. This leaves the live
+  registry unchanged. `has_provider_for(Handler[User])` checks availability
+  before the first resolution, while `is_registered(Handler[User])` checks
+  whether that concrete key has been registered.
+- A bare class like `Repository` remains resolvable when its constructor
+  needs no type arguments. For a constructor that depends on `T`, request
+  a concrete key like `Handler[User]`.
+- Avoid recursive expansion such as `Handler[T]` depending on
+  `Handler[list[T]]`. AnyDI limits a dependency path to eight successive
+  specializations of the same generic provider.
+
 ## Type aliases
 
 Use the `alias` parameter in `register()` or `@provider` to register aliases inline:
