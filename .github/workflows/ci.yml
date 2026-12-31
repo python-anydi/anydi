@@ -139,7 +139,7 @@ jobs:
   upstream:
     name: Run unit tests on anyio main
     runs-on: ubuntu-latest
-    # The pytest plugin uses two helpers `anyio` keeps out of its public API,
+    # The pytest plugin relies on internals of the AnyIO pytest plugin,
     # and it loads in every test run of everyone who installs `anydi`.
     continue-on-error: true
     steps:

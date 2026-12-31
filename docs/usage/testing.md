@@ -329,6 +329,29 @@ plugin enables test mode for the lifetime of that fixture. Global references
 follow the fixture through its teardown. Afterwards the plugin restores the
 previous global container and leaves any pre-existing test mode in place.
 
+#### Synchronous overrides in AnyIO tests
+
+Use one synchronous fixture for both sync and async tests. For example, to
+give each test its own payment client, change the fixture above to:
+
+```python
+@pytest.fixture(autouse=True)
+def payment_client_mock() -> Iterator[mock.MagicMock]:
+    client = mock.MagicMock(spec=PaymentClient)
+    with container.override(PaymentClient, client):
+        yield client
+```
+
+Even when a module or session fixture keeps the AnyIO runner alive across
+tests, async fixtures that depend on `payment_client_mock`, injected
+arguments and `container.ref(PaymentClient)` see the same mock. The plugin
+restores the previous bindings at fixture teardown, including after a test
+fails. This also works with `anydi_autoinject = false`.
+
+Only AnyDI overrides travel from the synchronous fixture into the AnyIO
+runner. Other context variables and tasks that have already started keep
+their own contexts.
+
 #### Turning the plugin off
 
 The plugin is on wherever `AnyDI` is installed. To turn it off in a project, set `anydi = false`. The plugin then adds no `container` fixture, injects nothing and leaves the container untouched:

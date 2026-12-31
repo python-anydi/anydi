@@ -424,6 +424,134 @@ def test_injection_sees_test_fixtures(pytester: pytest.Pytester) -> None:
     pytester.runpytest_subprocess().assert_outcomes(passed=5)
 
 
+@pytest.mark.parametrize("configured", [True, False])
+def test_sync_overrides_in_shared_anyio_runner(
+    pytester: pytest.Pytester, configured: bool
+) -> None:
+    pytester.makepyfile(app=_APP + "\nrepo = container.ref(Repository)")
+    if configured:
+        _write_ini(pytester, anydi_container="app:container")
+    else:
+        _write_ini(pytester)
+        pytester.makeconftest("""
+        import pytest
+        from app import container as app_container
+
+        @pytest.fixture(scope="session")
+        def container():
+            return app_container
+        """)
+    pytester.makepyfile(
+        test_shared="""
+        import pytest
+        from app import Repository, repo
+
+        @pytest.fixture(scope="session", autouse=True)
+        def anyio_backend():
+            return "asyncio"
+
+        @pytest.fixture(scope="session", autouse=True)
+        async def resources(container):
+            original = container.resolve(Repository)
+            yield
+            assert container.resolve(Repository) is original
+
+        @pytest.fixture(autouse=True)
+        def replacement(container, request):
+            value = Repository()
+            value.name = request.node.name
+            with container.override(Repository, value):
+                yield value
+
+        @pytest.fixture
+        async def client(container, replacement):
+            assert await container.aresolve(Repository) is replacement
+            yield repo
+            assert repo.name == replacement.name
+
+        def test_sync(replacement):
+            assert repo.name == replacement.name
+
+        @pytest.mark.anyio
+        async def test_ref(replacement):
+            assert repo.name == replacement.name
+
+        @pytest.mark.anyio
+        async def test_injected(service: Repository, replacement):
+            assert service is replacement
+
+        @pytest.mark.anyio
+        async def test_nested(container, client, replacement):
+            inner = Repository()
+            inner.name = "inner"
+            with container.override(Repository, inner):
+                assert client.name == "inner"
+            assert client.name == replacement.name
+        """
+    )
+    pytester.runpytest_subprocess("-q", "--tb=short").assert_outcomes(passed=4)
+
+
+def test_shared_runner_restores_overrides_after_failure(
+    pytester: pytest.Pytester,
+) -> None:
+    pytester.makepyfile(app=_APP + "\nrepo = container.ref(Repository)")
+    _write_ini(pytester, anydi_container="app:container", anydi_autoinject="false")
+    pytester.makepyfile(
+        test_restoration="""
+        import pytest
+        from anydi import Provide
+        from app import Repository, container, repo
+
+        @pytest.fixture(scope="session", autouse=True)
+        def anyio_backend():
+            return "asyncio"
+
+        @pytest.fixture(scope="module", autouse=True)
+        async def resources():
+            original = container.resolve(Repository)
+            yield original
+            assert container.resolve(Repository) is original
+
+        @pytest.fixture
+        def replacement():
+            value = Repository()
+            value.name = "temporary"
+            with container.override(Repository, value):
+                yield value
+
+        @pytest.fixture
+        async def nested(replacement):
+            inner = Repository()
+            inner.name = "inner"
+            with container.override(Repository, inner):
+                yield
+                assert repo.name == "inner"
+            assert repo.name == "temporary"
+
+        @pytest.mark.anyio
+        async def test_injected(value: Provide[Repository], nested):
+            # AnyIO 3 runs async fixtures and tests in separate tasks. On
+            # either backend injection and the test must see the same binding.
+            assert value is container.resolve(Repository)
+            assert repo.name == value.name
+
+        @pytest.mark.anyio
+        @pytest.mark.xfail(raises=ValueError, strict=True)
+        async def test_error(replacement):
+            assert repo.name == "temporary"
+            raise ValueError("expected failure")
+
+        @pytest.mark.anyio
+        async def test_restored(resources):
+            assert await container.aresolve(Repository) is resources
+        """
+    )
+    pytester.runpytest_subprocess("-q", "--tb=short").assert_outcomes(
+        passed=2, xfailed=1
+    )
+
+
 def test_global_container_created_at_collection(pytester: pytest.Pytester) -> None:
     pytester.makepyfile(
         app="""
