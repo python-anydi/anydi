@@ -45,6 +45,8 @@ class Service:
 def container() -> Container:
     container = Container()
     container.register(Repository)
+    container.register(Annotated[Repository, "replica"], Repository)
+    container.register(Annotated[str, "db", "region"], lambda: "eu")
     container.register(Service)
     return container
 
@@ -214,6 +216,22 @@ async def test_explicit_provide_in_async_test(service: Provide[Service]) -> None
     """Test explicit injection via Provide[T] in async test functions."""
     assert isinstance(service, Service)
     assert service.name == "service"
+
+
+def test_provide_selects_named_provider(
+    container: Container,
+    default: Provide[Repository],
+    replica: Provide[Annotated[Repository, "replica"]],
+) -> None:
+    assert replica is container.resolve(Annotated[Repository, "replica"])
+    assert replica is not default
+
+
+async def test_explicit_injection_keeps_metadata_in_order(
+    nested: Provide[Annotated[str, "db", "region"]],
+    inline: Annotated[str, "db", Inject(), "region"],
+) -> None:
+    assert nested == inline == "eu"
 
 
 def test_explicit_annotated_inject_in_test(
