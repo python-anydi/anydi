@@ -13,6 +13,7 @@ import warnings
 from collections import defaultdict, deque
 from collections.abc import Callable, Generator, Iterable, Sequence
 from contextvars import ContextVar
+from threading import RLock
 from typing import (
     Any,
     Literal,
@@ -37,7 +38,14 @@ from ._diagnostics import (
     provider_id,
     report,
 )
-from ._generics import build_typevar_map, resolve_typevars
+from ._generics import (
+    bind_factory,
+    generic_origin,
+    has_typevars,
+    resolve_typevars,
+    specialize,
+    template_origin,
+)
 from ._graph import Graph
 from ._injector import Injector
 from ._marker import Marker
@@ -100,6 +108,10 @@ class Container:
         logger: logging.Logger | None = None,
     ) -> None:
         self._providers: dict[Any, Provider] = {}
+        # Only concrete providers participate in linking and compilation.
+        self._templates: dict[Any, Provider] = {}
+        self._specializations: set[Any] = set()
+        self._generic_lock = RLock()
         self._logger = logger or logging.getLogger(__name__)
         self._scopes: dict[str, Sequence[str]] = {
             "transient": ("transient", "singleton"),
@@ -396,6 +408,8 @@ class Container:
 
         Use `anydi.Provider` to supply a definition to the container constructor.
         The metadata returned here describes the registered factory and scope.
+        Register a generic class once to resolve its concrete specializations.
+        Explicit registrations for a concrete type take precedence.
         """
         if self.ready and not override:
             raise RuntimeError(
@@ -405,6 +419,8 @@ class Container:
 
         if factory is NOT_SET:
             factory = dependency_type
+            if not isinstance(factory, type):
+                factory = generic_origin(factory) or template_origin(factory) or factory
         provider = self._register_provider(
             dependency_type, factory, scope, from_context, override, None
         )
@@ -449,11 +465,20 @@ class Container:
     def is_registered(self, dependency_type: Any, /) -> bool:
         """Check if a provider is registered for the specified dependency type."""
         canonical = self._resolve_alias(dependency_type)
-        return canonical in self._providers
+        return (
+            canonical in self._providers
+            or canonical in self._templates
+            or (bool(self._templates) and template_origin(canonical) in self._templates)
+        )
 
     def has_provider_for(self, dependency_type: Any, /) -> bool:
         """Check if a provider exists for the specified dependency type."""
-        return self.is_registered(dependency_type) or is_provided(dependency_type)
+        if self._resolve_alias(dependency_type) in self._providers or is_provided(
+            dependency_type
+        ):
+            return True
+        origin = generic_origin(dependency_type)
+        return origin is not None and (origin in self._templates or is_provided(origin))
 
     def unregister(self, dependency_type: Any, /) -> None:
         """Unregister a provider by dependency type."""
@@ -462,8 +487,30 @@ class Container:
                 f"The provider `{type_repr(dependency_type)}` is not registered."
             )
 
-        provider = self._get_provider(dependency_type)
+        key = self._resolve_alias(dependency_type)
+        key = template_origin(key) or key
+        if key in self._templates:
+            del self._templates[key]
+            self._drop_specializations(key)
+        if key in self._providers:
+            self._discard_provider(self._providers[key])
+        self._resolver.clear_caches()
+        self._invalidate_refs()
 
+    def _drop_specializations(self, origin: Any) -> list[Any]:
+        if not self._specializations:
+            return []
+        keys = [
+            key
+            for key in self._providers
+            if key in self._specializations and get_origin(key) is origin
+        ]
+        for key in keys:
+            self._discard_provider(self._providers[key])
+        return keys
+
+    def _discard_provider(self, provider: Provider) -> None:
+        self._specializations.discard(provider.dependency_type)
         # Cleanup instance context
         if provider.scope == "singleton":
             self._singleton_context.discard(provider.dependency_type)
@@ -477,9 +524,6 @@ class Container:
 
         # Cleanup provider references
         self._delete_provider(provider)
-        # Compiled resolvers may reference the provider, drop them all
-        self._resolver.clear_caches()
-        self._invalidate_refs()
 
     def provider(
         self, *, scope: Scope, override: bool = False, alias: Any = NOT_SET
@@ -499,7 +543,7 @@ class Container:
 
         return decorator
 
-    def _register_provider(  # noqa: C901
+    def _register_provider(
         self,
         dependency_type: Any,
         factory: Callable[..., Any],
@@ -508,7 +552,83 @@ class Container:
         override: bool,
         defaults: dict[str, Any] | None,
     ) -> Provider:
-        """Register a provider with the specified scope."""
+        provider = self._make_provider(
+            dependency_type, factory, scope, from_context, override, defaults
+        )
+        key = provider.dependency_type
+        origin = None
+        if not from_context and not (type(key) is type and len(key.__mro__) == 2):
+            origin = template_origin(key)
+        registration = origin or key
+        generated = key in self._specializations
+        if (
+            not override
+            and not generated
+            and (registration in self._providers or registration in self._templates)
+        ):
+            raise LookupError(
+                f"The provider `{type_repr(registration)}` is already registered."
+            )
+
+        if generated or override:
+            if generated:
+                self._discard_provider(self._providers[key])
+            self._resolver.clear_caches()
+            self._invalidate_refs()
+
+        if origin is None:
+            self._set_provider(provider)
+        else:
+            self._register_template(origin, provider)
+            if key not in self._providers:
+                return provider
+            provider = self._providers[key]
+
+        if self.ready:
+            if generated:
+                self.rebuild()
+                return self._providers[key]
+            provider = self._ensure_provider_resolved(provider, set())
+        return provider
+
+    def _register_template(self, origin: Any, provider: Provider) -> None:
+        # Discovery can encounter a decorated class after its specialization.
+        # Registering the same definition must preserve live instances, including
+        # when discovery runs on a read-only inspection copy.
+        discovered = (
+            origin is provider.factory
+            and not provider.is_override
+            and is_provided(origin)
+            and provider.scope == origin.__provided__["scope"]
+        )
+        refresh = [] if discovered else self._drop_specializations(origin)
+        self._templates[origin] = provider
+        # A bare class remains usable when its signature is self-contained.
+        if provider.dependency_type is origin and not any(
+            has_typevars(p.dependency_type) for p in provider.parameters
+        ):
+            self._set_provider(provider)
+        elif origin in self._providers:
+            self._discard_provider(self._providers[origin])
+        # Restore concrete edges referenced by already linked consumers.
+        if refresh:
+            self._resolver.clear_caches()
+            self._invalidate_refs()
+            for concrete in refresh:
+                self._specialize(concrete)
+            if self.ready:
+                self.rebuild()
+
+    def _make_provider(  # noqa: C901
+        self,
+        dependency_type: Any,
+        factory: Callable[..., Any],
+        scope: Scope,
+        from_context: bool,
+        override: bool,
+        defaults: dict[str, Any] | None,
+    ) -> Provider:
+        """Inspect the factory without publishing an unlinked specialization."""
         # Validate scope is registered
         if scope not in self._scopes:
             raise ValueError(
@@ -532,12 +652,6 @@ class Container:
                     "The `dependency_type` parameter is required when using "
                     "`from_context=True`."
                 )
-            if dependency_type in self._providers and not override:
-                raise LookupError(
-                    f"The provider `{type_repr(dependency_type)}` is already "
-                    "registered."
-                )
-
             provider = Provider(
                 dependency_type=dependency_type,
                 factory=lambda: None,
@@ -593,19 +707,15 @@ class Container:
                     f"Missing `{type_repr(factory)}` provider return annotation."
                 )
 
-            if dependency_type in self._providers and not override:
-                raise LookupError(
-                    f"The provider `{type_repr(dependency_type)}` is already "
-                    "registered."
-                )
-
             # Process parameters (lazy - store without resolving dependencies)
             parameters: list[ProviderParameter] = []
 
             # Build TypeVar map for generic class inheritance
-            typevar_map = (
-                build_typevar_map(cast(type[Any], factory)) if is_class else {}
-            )
+            typevar_map = {}
+            if is_class:
+                cls = cast(type[Any], factory)
+                if len(cls.__mro__) > 2:
+                    typevar_map = bind_factory(cls, dependency_type)
 
             for param in params:
                 if param.annotation is inspect.Parameter.empty:
@@ -654,16 +764,51 @@ class Container:
                 is_override=override,
             )
 
-        self._set_provider(provider)
-        if override:
-            self._resolver.clear_caches()
-            self._invalidate_refs()
-
-        # Resolve dependencies for providers registered after build()
-        if self.ready:
-            provider = self._ensure_provider_resolved(provider, set())
-
         return provider
+
+    def _specialize(
+        self, key: Any, *, path: tuple[Any, ...] = (), resolving: set[Any] | None = None
+    ) -> Provider | None:
+        origin = generic_origin(key)
+        if origin is None:
+            return None
+        template = self._templates.get(origin)
+        if template is None:
+            if not is_provided(origin):
+                return None
+            metadata = origin.__provided__
+            template = self._make_provider(
+                origin,
+                origin,
+                metadata["scope"],
+                metadata.get("from_context", False),
+                False,
+                None,
+            )
+        with self._generic_lock:
+            if key in self._providers:
+                return self._providers[key]
+            # Expanding cycles (A[T] -> A[list[T]]) never repeat an exact key.
+            ancestors = resolving if resolving is not None else path
+            try:
+                if sum(get_origin(k) is origin for k in ancestors) >= 8:
+                    raise ValueError(f"Unbounded generic expansion of {origin}.")
+                provider = specialize(template, key)
+            except (TypeError, ValueError) as exc:
+                report(
+                    None,
+                    exc,
+                    "INVALID_PROVIDER",
+                    "Check generic parameters and recursion.",
+                    template,
+                    path=(name_of(key),),
+                )
+                raise
+            if resolving is not None:
+                provider = self._ensure_provider_resolved(provider, resolving)
+            self._set_provider(provider)
+            self._specializations.add(key)
+            return provider
 
     def _get_provider(self, dependency_type: Any) -> Provider:
         """Get provider by dependency type, resolving aliases."""
@@ -685,6 +830,9 @@ class Container:
         try:
             provider = self._get_provider(dependency_type)
         except LookupError:
+            specialized = self._specialize(dependency_type, resolving=set())
+            if specialized is not None:
+                return specialized
             if inspect.isclass(dependency_type) and is_provided(dependency_type):
                 provider = self._register_provider(
                     dependency_type,
@@ -732,7 +880,7 @@ class Container:
         # 3. Are marked for context.set() (provider=None but in unresolved list)
         all_resolved = all(
             param.provider is not None
-            or param.has_default
+            or (param.has_default and generic_origin(param.dependency_type) is None)
             or (
                 param.provider is None and param.shared_scope
             )  # Unresolved for context.set()
@@ -766,8 +914,10 @@ class Container:
             try:
                 dep_provider = self._get_provider(dependency_type)
             except LookupError:
-                # Check if it's a @provided class
-                if inspect.isclass(dependency_type) and is_provided(dependency_type):
+                specialized = self._specialize(dependency_type, resolving=resolving)
+                if specialized is not None:
+                    dep_provider = specialized
+                elif inspect.isclass(dependency_type) and is_provided(dependency_type):
                     provided_scope = dependency_type.__provided__["scope"]
                     from_context = dependency_type.__provided__.get(
                         "from_context", False
@@ -829,7 +979,8 @@ class Container:
             resolved_params.append(param.bind(dep_provider, provider.scope))
 
         resolved_provider = provider.with_parameters(tuple(resolved_params))
-        self._providers[provider.dependency_type] = resolved_provider
+        if provider.dependency_type in self._providers:
+            self._providers[provider.dependency_type] = resolved_provider
 
         return resolved_provider
 
@@ -1070,6 +1221,11 @@ class Container:
         provider = self._providers.get(self._resolve_alias(dependency_type))
         if provider is not None:
             return provider.scope
+        origin = generic_origin(dependency_type)
+        if origin is not None:
+            if origin in self._templates:
+                return self._templates[origin].scope
+            dependency_type = origin
         # `@provided` classes are only registered on first resolve
         if inspect.isclass(dependency_type) and is_provided(dependency_type):
             return dependency_type.__provided__.get("scope", "singleton")
@@ -1135,7 +1291,12 @@ class Container:
         if self.ready:
             raise RuntimeError("Container has already been built")
 
-        self._register_provided_dependencies()
+        roots = (
+            key
+            for key in (*self._pending_refs, *self._injector.dependencies)
+            if generic_origin(key) is not None
+        )
+        self._register_provided_dependencies(roots)
         self._validate_graph()
 
         for dependency_type in self._pending_refs:
@@ -1165,6 +1326,11 @@ class Container:
         view = copy.copy(self)
         view._ready = False
         view._providers = self._providers.copy()
+        view._templates = self._templates.copy()
+        view._specializations = self._specializations.copy()
+        view._resources = defaultdict(
+            list, {k: v.copy() for k, v in self._resources.items()}
+        )
         view._aliases = self._aliases.copy()
         view._aliases_by_canonical = defaultdict(
             set,
@@ -1186,7 +1352,7 @@ class Container:
         )
         points = sync.union(self._pending_refs, self._injector.dependencies)
         for key in points:
-            if not self.is_registered(key):
+            if self._resolve_alias(key) not in self._providers:
                 name = name_of(key)
                 errors.append(
                     Diagnostic(
@@ -1229,19 +1395,24 @@ class Container:
 
     def _register_provided_dependencies(self, roots: Iterable[Any] = ()) -> None:
         """Discover decorated dependencies and aliases before linking providers."""
-        pending = deque(roots)
+        pending: deque[tuple[Any, tuple[Any, ...]]] = deque((key, ()) for key in roots)
         providers = self._providers
         aliases = self._aliases
         for provider in providers.values():
             for param in provider.parameters:
                 key = param.dependency_type
                 if key not in providers and key not in aliases:
-                    pending.append(key)
+                    pending.append((key, ()))
         while pending:
-            key = pending.popleft()
-            if self.is_registered(key):
+            key, path = pending.popleft()
+            if key in providers or key in aliases:
                 continue
-            if inspect.isclass(key) and is_provided(key):
+            specialized = self._specialize(key, path=path)
+            if specialized is not None:
+                pending.extend(
+                    (p.dependency_type, (*path, key)) for p in specialized.parameters
+                )
+            elif inspect.isclass(key) and is_provided(key):
                 metadata = key.__provided__
                 try:
                     dependency = self.register(
@@ -1264,7 +1435,7 @@ class Container:
                         line=line,
                     )
                     raise
-                pending.extend(p.dependency_type for p in dependency.parameters)
+                pending.extend((p.dependency_type, path) for p in dependency.parameters)
 
     def _validate_graph(self, errors: list[Diagnostic] | None = None) -> None:
         paths = ValidationPaths(self._providers, self._aliases)

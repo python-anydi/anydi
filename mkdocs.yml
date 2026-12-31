@@ -85,6 +85,10 @@ plugins:
         Annotate its return type to identify the dependency and its parameters
         to tell the container what to resolve.
 
+        Register an open generic with `container.register(Repository, SQLRepository)`.
+        Request `Repository[User]` and `Repository[Order]` for separate instances.
+        Explicit concrete registrations and aliases take precedence.
+
         Use `container.resolve(T)` or `await container.aresolve(T)` at the
         application boundary. For injection, annotate a parameter with
         `Provide[T]` and call the function with `container.run()`.
@@ -103,7 +107,7 @@ plugins:
           - reference.md: Check public API signatures and docstrings.
         Providers and scopes:
           - usage/providers/index.md: Choose how to register a provider.
-          - usage/providers/basics.md: Register classes and factory functions.
+          - usage/providers/basics.md: Register classes, open generics and factory functions.
           - usage/providers/annotated.md: Distinguish providers of the same type with Annotated.
           - usage/providers/resources.md: Manage setup and cleanup with generator providers.
           - usage/providers/auto-registration.md: Register classes automatically.
