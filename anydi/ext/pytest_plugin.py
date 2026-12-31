@@ -3,7 +3,8 @@ from __future__ import annotations
 import importlib.util
 import inspect
 import logging
-from collections.abc import Generator
+import sys
+from collections.abc import AsyncGenerator, Generator
 from contextlib import ExitStack
 from typing import TYPE_CHECKING, Annotated, Any, cast, get_args, get_origin
 
@@ -21,6 +22,7 @@ from anydi._marker import is_marker
 
 if TYPE_CHECKING:
     from _pytest.fixtures import SubRequest
+    from anyio.abc import TestRunner
 
 logger = logging.getLogger(__name__)
 
@@ -86,6 +88,8 @@ def _restore_global(previous: Container | None) -> None:
 class _AnydiPlugin:
     """Hooks and fixtures registered only when `anydi` is enabled."""
 
+    _fixture_container: Container | None = None
+
     @pytest.hookimpl(trylast=True)
     def pytest_collection_finish(self, session: pytest.Session) -> None:
         # Collection has imported the application, so a global container
@@ -96,25 +100,38 @@ class _AnydiPlugin:
             _activate(config, container)
             _use_as_global(config, container)
 
-    @pytest.hookimpl(hookwrapper=True)
+    @pytest.hookimpl(wrapper=True)
     def pytest_fixture_setup(
         self, fixturedef: pytest.FixtureDef[Any], request: SubRequest
-    ) -> Generator[None]:
-        """Enable test mode on a container provided by a `container` fixture."""
+    ) -> Generator[None, Any, Any]:
+        """Track the active container and sync fixture overrides with AnyIO."""
+        # Injection requests other fixtures dynamically. Those fixtures already
+        # synced their bindings, and an async fixture may have shadowed them.
+        if fixturedef.argname == "_anydi_inject":
+            return (yield)
         if fixturedef.argname != "container":
-            yield
-            return
+            active = self._fixture_container or request.config.stash.get(
+                CONTAINER, None
+            )
+            if active is None:
+                return (yield)
+            # Only an existing runner can have inherited an older context.
+            runner = getattr(
+                sys.modules.get("anyio.pytest_plugin"), "_current_runner", None
+            )
+            if runner is None:
+                return (yield)
+            return (yield from _sync_overrides(request, active, runner))
         # Register first so the fixture's own teardown still sees its container.
         cleanup = ExitStack()
         request.addfinalizer(cleanup.close)
-        yield
-        if fixturedef.cached_result is None:
-            return
-        container = fixturedef.cached_result[0]
+        container = yield
         if not isinstance(container, Container):
-            return
+            return container
+        cleanup.callback(setattr, self, "_fixture_container", self._fixture_container)
+        self._fixture_container = container
         if container is request.config.stash.get(CONTAINER, None):
-            return
+            return container
         if not container._test_mode:
             container.enable_test_mode()
             cleanup.callback(container.disable_test_mode)
@@ -123,6 +140,7 @@ class _AnydiPlugin:
             reset_global_container()
             set_global_container(container)
             cleanup.callback(_restore_global, previous)
+        return container
 
     @pytest.fixture(scope="session")
     @staticmethod
@@ -156,6 +174,42 @@ class _AnydiPlugin:
             _ainject(request, parameters)
         else:
             _inject(request, parameters)
+
+
+def _sync_overrides(
+    request: SubRequest, container: Container, runner: TestRunner
+) -> Generator[None, Any, Any]:
+    """Mirror just the bindings added by this fixture into AnyIO's shared task."""
+    overrides = container._resolver._overrides
+    before = overrides.get(None)
+    result = yield
+    after = overrides.get(None)
+    if not after or after is before:
+        return result
+    # A fixture requested from inside an async test already runs in that
+    # task. AnyIO versions with a reentrancy check cannot be entered again.
+    is_running = getattr(runner, "is_running", None)
+    if is_running is not None and is_running():
+        return result
+
+    async def apply() -> AsyncGenerator[None]:
+        # Keep async fixtures' own bindings and reuse the original override
+        # objects so both contexts share the same scoped instances.
+        values = overrides.get({}).copy()
+        for key, binding in after.items():
+            if before is None or before.get(key) is not binding:
+                values.pop(key, None)
+                values[key] = binding
+        token = overrides.set(values)
+        try:
+            yield
+        finally:
+            overrides.reset(token)
+
+    fixture = iter(runner.run_asyncgen_fixture(apply, {}))
+    next(fixture)
+    request.addfinalizer(lambda: next(fixture, None))
+    return result
 
 
 def _activate(config: pytest.Config, container: Container) -> None:
