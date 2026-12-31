@@ -132,6 +132,12 @@ including the suffix, to select one. `--explain` shows the scope, factory, sourc
 and active overrides. Queries describe declared dependencies even while an
 instance override is active.
 
+Graph labels keep nested type arguments and `Annotated` qualifiers. For example,
+you can run `anydi myapp:container --explain 'tuple[Validator, ...]'`.
+When short labels collide, the graph includes the module paths for those types.
+Use `--full-path` to show module paths on all types, including aliases. For
+scripts, use the exact IDs returned by `--snapshot`.
+
 `--dependencies` follows a provider's inputs. `--dependents` follows the same
 links in reverse. Each result separates immediate neighbors (`direct`) from
 other reachable providers (`transitive`). Repeat `--entry-point` to supply
