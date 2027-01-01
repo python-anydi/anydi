@@ -1,4 +1,4 @@
-.PHONY: help lint fmt test benchmark-frameworks benchmark-overhead benchmark-scaling benchmark-runtime benchmark-load benchmark-pressure
+.PHONY: help lint fmt test benchmark-frameworks benchmark-overhead benchmark-scaling benchmark-runtime benchmark-load benchmark-pressure benchmark-generics
 .DEFAULT_GOAL := help
 
 help:
@@ -36,3 +36,6 @@ benchmark-load: ## Measure concurrent FastAPI latency and retained memory
 
 benchmark-pressure: ## Measure lazy reference creation and resolver cache reuse
 	@uv run --locked --group benchmarks python -m benchmarks.pressure $(VERSIONS)
+
+benchmark-generics: ## Measure generic registration, specialization and memory
+	@uv run --locked --group benchmarks python -m benchmarks.generics $(VERSIONS)

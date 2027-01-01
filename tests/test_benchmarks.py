@@ -1,7 +1,6 @@
 import contextlib
 import sys
 from collections.abc import Generator, Iterator
-from typing import Generic, TypeVar
 
 import anyio
 import pytest
@@ -20,6 +19,7 @@ from anydi import (
     reset_global_container,
     set_global_container,
 )
+from benchmarks.generics import SQLStore, Store, generic_pair
 from benchmarks.graph import (
     GRAPH,
     Application,
@@ -217,13 +217,16 @@ def test_benchmark_singleton_cache_hit_batch(
     assert benchmark(resolve_batch) is instance
 
 
-T = TypeVar("T")
+def test_benchmark_register_generic_aliases(benchmark: BenchmarkFixture) -> None:
+    pairs = [generic_pair() for _ in range(250)]
 
+    def register() -> Container:
+        c = Container()
+        for port, adapter in pairs:
+            c.register(adapter, alias=port)
+        return c
 
-class Store(Generic[T]): ...
-
-
-class SQLStore(Store[T]): ...
+    assert len(benchmark(register).aliases) == len(pairs)
 
 
 def test_benchmark_first_generic_alias(benchmark: BenchmarkFixture) -> None:

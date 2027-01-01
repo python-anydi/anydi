@@ -1,3 +1,4 @@
+import inspect
 import threading
 from collections.abc import AsyncIterator
 from concurrent.futures import ThreadPoolExecutor
@@ -347,3 +348,20 @@ def test_inspection_keeps_decorated_specializations_alive() -> None:
     assert c.resolve(Cache[User]) is users
     c.build()
     assert c.resolve(Cache[User]) is users
+
+
+def test_empty_generic_preserves_inherited_signature_and_checks_arity() -> None:
+    class Base(Generic[T]):
+        __signature__ = inspect.Signature(
+            [inspect.Parameter("item", inspect.Parameter.KEYWORD_ONLY, annotation=T)]
+        )
+
+    class Derived(Base[T]): ...
+
+    class Pair(Generic[T, U]): ...
+
+    c = Container()
+    provider = c.register(Repository[User], Derived)
+    assert provider.parameters[0].dependency_type is User
+    with pytest.raises(TypeError, match="arity"):
+        c.register(Repository[Order], Pair)
