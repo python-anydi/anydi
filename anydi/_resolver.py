@@ -441,7 +441,8 @@ class Resolver:
     def _cache_compiled(
         self, key: Any, compiled: CompiledResolver, *, is_async: bool
     ) -> None:
-        aliases = self._container.get_aliases_for(key)
+        # Iterate the compact reverse index without allocating a public set.
+        aliases = self._container._aliases_by_canonical.get(key, ())
         if is_async:
             self.async_cache[key] = compiled
             for alias in aliases:
@@ -659,10 +660,9 @@ class Resolver:
         elif scope != "transient":
             create_lines.append("    items = context._items")
         factory = provider.factory
-        resource = provider.is_generator or (
-            provider.is_class
-            and (is_context_manager(factory) or is_async_context_manager(factory))
-        )
+        is_cm = provider.is_class and is_context_manager(factory)
+        is_acm = provider.is_class and is_async_context_manager(factory)
+        resource = provider.is_generator or is_cm or is_acm
         sync_params = (
             is_async
             and scope != "transient"
@@ -728,8 +728,6 @@ class Resolver:
                 create_lines.append("    inst = context.enter(inst, _dependency_type)")
         elif provider.is_class:
             # Handle context managers, the protocol is known from the class itself
-            is_cm = is_context_manager(factory)
-            is_acm = is_async_context_manager(factory)
             if is_async and is_acm:
                 create_lines.append("    if context is not None:")
                 create_lines.append(
