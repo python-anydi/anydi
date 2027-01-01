@@ -199,3 +199,26 @@ batch has its own baseline. The generic alias benchmarks measure the first
 resolution in a fresh container and 1,000 lookups after resolving the
 canonical specialization. The single-call scope benchmark still invokes
 `Application.start()`.
+
+## Generic providers
+
+Compare local tags from 0.101.0 onward with the current checkout using
+
+```sh
+make benchmark-generics VERSIONS="0.101.0 checkout" > generics.json
+```
+
+The runner rotates the version order across six rounds in fresh processes.
+Each registration sample creates 10, 100, 500 or 1,000 distinct open aliases,
+then measures the time to register 1,000 unrelated classes in that container.
+The specialization samples use 1,000 precomputed keys for one interface.
+Explicit registrations cover both empty constructors and constructors that
+accept a shared database instance. Each mode measures registration and build,
+the first lookup of every key, and the
+mean cost of 250,000 cached lookups of the first key. A separate tracemalloc
+pass records live Python allocations after warming all keys and running GC.
+It excludes model and input key construction. Compare each mode across versions.
+Only the alias mode also exposes each singleton through its implementation type.
+
+CodSpeed tracks registration of 250 open aliases alongside the first and
+cached lookups described above.

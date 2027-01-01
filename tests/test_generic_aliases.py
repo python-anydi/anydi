@@ -2,7 +2,7 @@ import asyncio
 import threading
 from collections.abc import AsyncIterator
 from concurrent.futures import ThreadPoolExecutor
-from typing import Annotated, Generic, TypeVar
+from typing import Annotated, Any, Generic, TypeVar, cast
 
 import pytest
 
@@ -424,3 +424,60 @@ def test_override_explicit_specialization_revalidates_its_consumers() -> None:
     c.build()
     with pytest.raises(ValueError, match="scope"):
         c.register(SQLRepository[User], scope="request", override=True)
+
+
+def test_late_alias_indexes_explicit_and_generated_keys_separately() -> None:
+    class Primary: ...
+
+    class Read(Generic[T]): ...
+
+    c = Container()
+    c.register(SQLRepository[User], UserRepository, alias=Primary)
+    c.register(SQLRepository)
+    orders = c.resolve(SQLRepository[Order])
+    c.alias(Repository, SQLRepository)
+    c.alias(Read, SQLRepository)
+    assert c.resolve(Repository[User]) is c.resolve(Primary)
+    assert c.resolve(Read[Order]) is orders
+    c.unregister(Repository)
+    assert not c.has_provider_for(Read[Order])
+    assert not c.has_provider_for(Repository[User])
+    assert not c.is_registered(SQLRepository[Order])
+    assert c.get_aliases_for(SQLRepository[User]) == {Primary}
+    c.register(SQLRepository, alias=Read)
+    assert c.resolve(Read[User]) is c.resolve(Primary)
+    assert c.resolve(Read[Order]) is not orders
+    assert not c.has_provider_for(Repository[Order])
+
+
+def test_inspection_does_not_publish_keys_to_a_late_alias() -> None:
+    c = Container()
+    c.register(SQLRepository)
+    c.resolve(SQLRepository[Order])
+    assert not c.check(sync_entry_points=[SQLRepository[User]])
+    c.alias(Repository, SQLRepository)
+    assert Repository[User] not in c.aliases
+    assert c.resolve(Repository[User]) is c.resolve(SQLRepository[User])
+
+
+async def test_alias_keeps_requested_key_across_typing_cache_eviction() -> None:
+    c = Container()
+    c.register(SQLRepository, alias=Repository)
+    key = Repository[User]
+    # Exercise a working set larger than typing's subscription cache.
+    for i in range(256):
+        cast(Any, Repository)[type(f"Model{i}", (), {})]
+    instance = await c.aresolve(key)
+    assert c.resolve(key) is instance
+    assert c.resolve(Repository[User]) is instance
+    assert next(iter(c.get_aliases_for(SQLRepository[User]))) is key
+
+
+def test_unregister_concrete_key_before_late_alias() -> None:
+    c = Container()
+    c.register(SQLRepository)
+    c.register(SQLRepository[User], UserRepository)
+    c.unregister(SQLRepository[User])
+    c.alias(Repository, SQLRepository)
+    assert Repository[User] not in c.aliases
+    assert type(c.resolve(Repository[User])) is SQLRepository

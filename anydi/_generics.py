@@ -124,13 +124,12 @@ def resolve_typevars(annotation: Any, typevar_map: dict[Any, Any]) -> Any:
 def generic_parameters(cls: Any) -> tuple[TypeVar, ...]:
     """Ordinary user-defined generics have a fixed number of type variables."""
     params = getattr(cls, "__parameters__", ())
-    if (
-        params
-        and isinstance(params, tuple)
-        and all(isinstance(p, TypeVar) for p in params)
-    ):
-        return params
-    return ()
+    if not params or not isinstance(params, tuple):
+        return ()
+    for param in params:
+        if not isinstance(param, TypeVar):
+            return ()
+    return params
 
 
 def generic_origin(key: Any) -> Any:
@@ -163,16 +162,18 @@ def has_typevars(key: Any) -> bool:
     return isinstance(key, TypeVar) or bool(getattr(key, "__parameters__", ()))
 
 
-def bind_factory(cls: type[Any], key: Any) -> dict[TypeVar, Any]:
+def bind_factory(cls: type[Any], key: Any, *, has_params: bool) -> dict[TypeVar, Any]:
     """Express inherited annotations in terms of this factory's parameters."""
     params = generic_parameters(cls)
     if not params:
-        return build_typevar_map(cls)
+        return build_typevar_map(cls) if has_params else {}
     # Keep open type variables symbolic until a concrete request arrives.
     # This also handles a subclass that reuses its parent's TypeVar in list[T].
     args = get_args(key) if generic_origin(key) else params
     if len(params) != len(args):
         raise TypeError(f"Cannot bind {args} to {cls}: different arity.")
+    if not has_params:
+        return {}
     bindings = dict(zip(params, args, strict=True))
     inherited = build_typevar_map(cls, bindings)
     if "__init__" in vars(cls):

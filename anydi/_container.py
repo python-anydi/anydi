@@ -72,26 +72,48 @@ P = ParamSpec("P")
 def _factory_parameters(
     factory: Callable[..., Any],
 ) -> tuple[Iterable[inspect.Parameter], Any]:
-    # For a plain class the signature is its own __init__ without the receiver.
-    # Leave inheritance, metaclasses and custom signatures to inspect.
-    if type(factory) is type and len(factory.__mro__) == 2:
+    # Generic bases that contribute no constructor or signature can use
+    # the same path as a plain class. Leave custom signatures to inspect.
+    if type(factory) is type and (
+        len(factory.__mro__) == 2 or _has_plain_generic_bases(factory)
+    ):
         attrs = vars(factory)
-        init = attrs.get("__init__")
         if (
-            isinstance(init, types.FunctionType)
-            and init.__code__.co_argcount
-            and "__new__" not in attrs
+            "__new__" not in attrs
             and "__signature__" not in attrs
             and "__wrapped__" not in attrs
-            and not hasattr(init, "__signature__")
-            and not hasattr(init, "__wrapped__")
-            and not hasattr(init, "__text_signature__")
         ):
-            params = iter(inspect.signature(init, eval_str=True).parameters.values())
-            next(params)
-            return params, factory
+            init = attrs.get("__init__")
+            if (
+                isinstance(init, types.FunctionType)
+                and init.__code__.co_argcount
+                and not hasattr(init, "__signature__")
+                and not hasattr(init, "__wrapped__")
+                and not hasattr(init, "__text_signature__")
+            ):
+                params = iter(
+                    inspect.signature(init, eval_str=True).parameters.values()
+                )
+                next(params)
+                return params, factory
+            if (
+                "__init__" not in attrs
+                and len(factory.__mro__) > 2
+                and not factory.__text_signature__
+            ):
+                return (), factory
     signature = inspect.signature(factory, eval_str=True)
     return signature.parameters.values(), signature.return_annotation
+
+
+def _has_plain_generic_bases(factory: type[Any]) -> bool:
+    if not getattr(factory, "__parameters__", ()):
+        return False
+    hooks = ("__init__", "__new__", "__signature__", "__wrapped__")
+    return all(
+        vars(base).keys().isdisjoint(hooks) and not base.__text_signature__
+        for base in factory.__mro__[1:-1]
+    )
 
 
 class Container:
@@ -111,7 +133,9 @@ class Container:
         self._providers: dict[Any, Provider] = {}
         # Only concrete providers participate in linking and compilation.
         self._templates: dict[Any, Provider] = {}
-        self._specializations: set[Any] = set()
+        # Closed keys by origin, with True for generated specializations.
+        # Explicit keys also participate when an alias is added later.
+        self._generic_keys: dict[Any, dict[Any, bool]] = defaultdict(dict)
         self._generic_lock = RLock()
         self._logger = logger or logging.getLogger(__name__)
         self._scopes: dict[str, Sequence[str]] = {
@@ -125,8 +149,9 @@ class Container:
         # Open declarations expand into ordinary aliases as keys materialize.
         # Track generated aliases so explicit registrations can replace them.
         self._generic_aliases: dict[Any, Any] = {}
+        self._generic_aliases_by_target: dict[Any, list[Any]] = defaultdict(list)
         self._generated_aliases: set[Any] = set()
-        self._aliases_by_canonical: dict[Any, set[Any]] = defaultdict(set)
+        self._aliases_by_canonical: dict[Any, list[Any]] = defaultdict(list)
         self._singleton_context = SingletonContext()
         self._scoped_context: dict[str, ContextVar[InstanceContext]] = {}
 
@@ -464,7 +489,7 @@ class Container:
                 f"Alias `{type_repr(alias_type)}` is already registered "
                 f"for `{type_repr(self._aliases[alias_type])}`."
             )
-        if alias_type in self._specializations:
+        if self._is_specialization(alias_type):
             self._discard_provider(self._providers[alias_type])
         self._add_alias(alias_type, canonical_type)
         self._invalidate_alias_caches()
@@ -481,15 +506,17 @@ class Container:
         ):
             raise ValueError(f"Alias `{type_repr(alias)}` is already registered.")
         self._generic_aliases[alias] = target
+        self._generic_aliases_by_target[target].append(alias)
         if target in self._providers:
             self._add_alias(alias, target)
-        for key in self._providers:
-            if generic_origin(key) is target:
-                self._bind_generic_alias(alias, key)
+        for key in self._generic_keys.get(target, ()):
+            self._bind_generic_alias(alias, key)
         self._invalidate_alias_caches()
 
-    def _bind_generic_alias(self, alias: Any, key: Any) -> None:
-        concrete = alias[get_args(key)]
+    def _bind_generic_alias(self, alias: Any, key: Any, requested: Any = None) -> None:
+        # Keep the caller's key in the resolver cache even after typing's
+        # subscription cache has evicted it.
+        concrete = requested if get_origin(requested) is alias else alias[get_args(key)]
         if concrete in self._providers or concrete in self._aliases:
             return
         self._add_alias(concrete, key)
@@ -497,7 +524,7 @@ class Container:
 
     def _add_alias(self, alias: Any, target: Any) -> None:
         self._aliases[alias] = target
-        self._aliases_by_canonical[target].add(alias)
+        self._aliases_by_canonical[target].append(alias)
 
     def _remove_alias(self, alias: Any) -> None:
         target = self._aliases.pop(alias)
@@ -529,7 +556,7 @@ class Container:
 
     def get_aliases_for(self, canonical_type: Any, /) -> set[Any]:
         """Get all aliases that point to the given canonical type."""
-        return self._aliases_by_canonical.get(canonical_type, set())
+        return set(self._aliases_by_canonical.get(canonical_type, ()))
 
     def is_registered(self, dependency_type: Any, /) -> bool:
         """Check if a provider is registered for the specified dependency type."""
@@ -573,26 +600,29 @@ class Container:
 
     def _unregister_template(self, key: Any) -> None:
         del self._templates[key]
-        for alias, target in tuple(self._generic_aliases.items()):
-            if target is key:
-                del self._generic_aliases[alias]
-        for concrete in tuple(self._generated_aliases):
-            if get_origin(self._aliases[concrete]) is key:
-                self._remove_alias(concrete)
-        for concrete in self._specializations_for(key):
-            self._discard_provider(self._providers[concrete])
+        for alias in self._generic_aliases_by_target.pop(key, ()):
+            del self._generic_aliases[alias]
+        for concrete, generated in tuple(self._generic_keys.get(key, {}).items()):
+            if generated:
+                self._discard_provider(self._providers[concrete])
+            else:
+                # Explicit providers outlive the template, generated aliases do not.
+                for alias in tuple(self._aliases_by_canonical.get(concrete, ())):
+                    if alias in self._generated_aliases:
+                        self._remove_alias(alias)
 
-    def _specializations_for(self, origin: Any) -> list[Any]:
-        if not self._specializations:
-            return []
-        return [
-            key
-            for key in self._providers
-            if key in self._specializations and get_origin(key) is origin
-        ]
+    def _is_specialization(self, key: Any) -> bool:
+        keys = self._generic_keys.get(get_origin(key))
+        return keys is not None and keys.get(key, False)
 
     def _discard_provider(self, provider: Provider) -> None:
-        self._specializations.discard(provider.dependency_type)
+        key = provider.dependency_type
+        origin = get_origin(key)
+        keys = self._generic_keys.get(origin)
+        if keys is not None and key in keys:
+            del keys[key]
+            if not keys:
+                del self._generic_keys[origin]
         if not self._inspecting:
             self._discard_instance(provider)
         self._delete_provider(provider)
@@ -643,7 +673,9 @@ class Container:
         if not from_context and not (type(key) is type and len(key.__mro__) == 2):
             origin = template_origin(key)
         registration = origin or key
-        generated = key in self._specializations or key in self._generated_aliases
+        generated = key in self._generated_aliases or (
+            key in self._providers and self._is_specialization(key)
+        )
         if origin is not None and origin in self._generic_aliases:
             raise LookupError(
                 f"Generic alias `{type_repr(origin)}` is already registered."
@@ -684,7 +716,6 @@ class Container:
             self._remove_alias(key)
         elif key in self._providers and (origin is not None or generic_origin(key)):
             # Keep explicit aliases to a canonical key while refreshing its value.
-            self._specializations.discard(key)
             self._discard_instance(self._providers[key])
         self._resolver.clear_caches()
         self._invalidate_refs()
@@ -699,12 +730,23 @@ class Container:
             and is_provided(origin)
             and provider.scope == origin.__provided__["scope"]
         )
-        refresh = [] if discovered else self._specializations_for(origin)
+        refresh = (
+            []
+            if discovered
+            else [
+                key
+                for key, generated in self._generic_keys.get(origin, {}).items()
+                if generated
+            ]
+        )
         self._templates[origin] = provider
         # A bare class remains usable when its signature is self-contained.
         if provider.dependency_type is origin and not any(
             has_typevars(p.dependency_type) for p in provider.parameters
         ):
+            for alias in self._generic_aliases_by_target.get(origin, ()):
+                if alias not in self._aliases:
+                    self._add_alias(alias, origin)
             self._set_provider(provider)
         elif origin in self._providers:
             self._discard_provider(self._providers[origin])
@@ -715,7 +757,7 @@ class Container:
             for concrete in refresh:
                 replacement = specialize(provider, concrete)
                 self._discard_instance(self._providers[concrete])
-                self._set_provider(replacement)
+                self._set_provider(replacement, requested=concrete)
             if self.ready:
                 self.rebuild()
 
@@ -815,7 +857,9 @@ class Container:
             if is_class:
                 cls = cast(type[Any], factory)
                 if len(cls.__mro__) > 2:
-                    typevar_map = bind_factory(cls, dependency_type)
+                    typevar_map = bind_factory(
+                        cls, dependency_type, has_params=bool(params)
+                    )
 
             for param in params:
                 if param.annotation is inspect.Parameter.empty:
@@ -867,9 +911,13 @@ class Container:
         return provider
 
     def _specialize(
-        self, key: Any, *, path: tuple[Any, ...] = (), resolving: set[Any] | None = None
+        self,
+        key: Any,
+        requested: Any,
+        *,
+        path: tuple[Any, ...] = (),
+        resolving: set[Any] | None = None,
     ) -> Provider | None:
-        key = self._resolve_alias(key)
         origin = generic_origin(key)
         if origin is None:
             return None
@@ -907,8 +955,7 @@ class Container:
                 raise
             if resolving is not None:
                 provider = self._ensure_provider_resolved(provider, resolving)
-            self._set_provider(provider)
-            self._specializations.add(key)
+            self._set_provider(provider, requested=requested)
             return provider
 
     def _get_provider(self, dependency_type: Any) -> Provider:
@@ -928,10 +975,10 @@ class Container:
     ) -> Provider:
         """Get or register a provider by dependency type."""
         registered = False
-        try:
-            provider = self._get_provider(dependency_type)
-        except LookupError:
-            specialized = self._specialize(dependency_type, resolving=set())
+        key = self._resolve_alias(dependency_type)
+        provider = self._providers.get(key)
+        if provider is None:
+            specialized = self._specialize(key, dependency_type, resolving=set())
             if specialized is not None:
                 return specialized
             if inspect.isclass(dependency_type) and is_provided(dependency_type):
@@ -1006,16 +1053,18 @@ class Container:
 
             # Try to resolve the dependency
             # First check if this would create a circular dependency
-            if self._resolve_alias(dependency_type) in resolving:
+            key = self._resolve_alias(dependency_type)
+            if key in resolving:
                 raise ValueError(
                     f"Circular dependency detected: {provider} depends on "
                     f"{type_repr(dependency_type)}"
                 )
 
-            try:
-                dep_provider = self._get_provider(dependency_type)
-            except LookupError:
-                specialized = self._specialize(dependency_type, resolving=resolving)
+            dep_provider = self._providers.get(key)
+            if dep_provider is None:
+                specialized = self._specialize(
+                    key, dependency_type, resolving=resolving
+                )
                 if specialized is not None:
                     dep_provider = specialized
                 elif inspect.isclass(dependency_type) and is_provided(dependency_type):
@@ -1085,17 +1134,16 @@ class Container:
 
         return resolved_provider
 
-    def _set_provider(self, provider: Provider) -> None:
+    def _set_provider(self, provider: Provider, *, requested: Any = None) -> None:
         """Set a provider by dependency type."""
         key = provider.dependency_type
         previous = self._providers.get(key)
-        if self._generic_aliases:
-            origin = generic_origin(key)
-            for alias, target in self._generic_aliases.items():
-                if key is target and alias not in self._aliases:
-                    self._add_alias(alias, target)
-                elif origin is target:
-                    self._bind_generic_alias(alias, key)
+        if type(key) is not type:
+            origin = get_origin(key) if requested is not None else generic_origin(key)
+            if origin is not None:
+                self._generic_keys[origin][key] = requested is not None
+                for alias in self._generic_aliases_by_target.get(origin, ()):
+                    self._bind_generic_alias(alias, key, requested)
         # Publish only once the resolver can find all aliases of the key.
         self._providers[key] = provider
         if (
@@ -1126,7 +1174,7 @@ class Container:
         if provider.is_resource:
             self._remove_resource(provider)
         # Remove aliases pointing to this provider
-        for alias in self._aliases_by_canonical.pop(provider.dependency_type, set()):
+        for alias in self._aliases_by_canonical.pop(provider.dependency_type, ()):
             self._aliases.pop(alias, None)
             self._generated_aliases.discard(alias)
 
@@ -1439,7 +1487,12 @@ class Container:
         view._inspecting = True
         view._providers = self._providers.copy()
         view._templates = self._templates.copy()
-        view._specializations = self._specializations.copy()
+        view._generic_keys = defaultdict(
+            dict, {k: v.copy() for k, v in self._generic_keys.items()}
+        )
+        view._generic_aliases_by_target = defaultdict(
+            list, {k: v.copy() for k, v in self._generic_aliases_by_target.items()}
+        )
         view._resources = defaultdict(
             list, {k: v.copy() for k, v in self._resources.items()}
         )
@@ -1447,7 +1500,7 @@ class Container:
         view._generated_aliases = self._generated_aliases.copy()
         view._aliases = self._aliases.copy()
         view._aliases_by_canonical = defaultdict(
-            set,
+            list,
             {
                 key: aliases.copy()
                 for key, aliases in self._aliases_by_canonical.items()
@@ -1522,7 +1575,7 @@ class Container:
             if key in providers or key in aliases:
                 continue
             try:
-                dependency = self._specialize(key, path=path)
+                dependency = self._specialize(self._resolve_alias(key), key, path=path)
                 if dependency is not None:
                     path = (*path, dependency.dependency_type)
                 elif inspect.isclass(key) and is_provided(key):
