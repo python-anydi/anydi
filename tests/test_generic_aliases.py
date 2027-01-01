@@ -405,6 +405,40 @@ def test_unregister_alias_target_keeps_cold_specialization_lazy() -> None:
     assert c.resolve(UserHandler).repo is c.resolve(SQLRepository[User])
 
 
+@pytest.mark.parametrize("built", [False, True])
+async def test_resolve_consumer_first_after_unregister(built: bool) -> None:
+    c = Container()
+    c.register(SQLRepository, alias=Repository)
+    c.register(UserHandler, scope="transient")
+    if built:
+        c.build()
+    previous = c.resolve(UserHandler).repo
+    c.unregister(Repository[User])
+    current = (await c.aresolve(UserHandler)).repo
+    assert current is not previous
+    assert current is c.resolve(SQLRepository[User])
+    assert current is c.resolve(Repository[User])
+    c.unregister(SQLRepository[User])
+    assert c.resolve(UserHandler).repo is not current
+
+
+@pytest.mark.parametrize("warm", [False, True])
+def test_unregister_alias_target_rechecks_consumer_scope(warm: bool) -> None:
+    c = Container()
+    c.register(SQLRepository, scope="request", alias=Repository)
+    c.register(UserRepository, alias=Repository[User])
+    c.register(UserHandler)
+    c.build()
+    with c.request_context():
+        if warm:
+            c.resolve(SQLRepository[User])
+        c.unregister(UserRepository)
+        assert c.check()[0].code == "INVALID_SCOPE"
+        with pytest.raises(ValueError, match="scope"):
+            c.resolve(UserHandler)
+        assert not c.is_resolved(UserHandler)
+
+
 def test_replacing_generated_provider_keeps_explicit_alias() -> None:
     class Primary: ...
 
