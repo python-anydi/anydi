@@ -345,6 +345,66 @@ def test_unregister_explicit_provider_restores_open_alias() -> None:
     assert c.aliases[Repository[User]] == SQLRepository[User]
 
 
+@pytest.mark.parametrize("via_alias", [False, True])
+@pytest.mark.parametrize("built", [False, True])
+async def test_unregister_alias_target_restores_warm_specialization(
+    via_alias: bool, built: bool
+) -> None:
+    c = Container()
+    c.register(SQLRepository, alias=Repository)
+    original = c.resolve(Repository[User])
+    ref = c.ref(Repository[User])
+    c.register(UserRepository, alias=Repository[User])
+    c.register(UserHandler, scope="transient")
+    if built:
+        c.build()
+    assert ref.name == "user"
+    assert (await c.aresolve(UserHandler)).repo is c.resolve(UserRepository)
+
+    c.unregister(Repository[User] if via_alias else UserRepository)
+
+    assert not c.check()
+    if built:
+        c.rebuild()
+    else:
+        c.build()
+    assert c.get_aliases_for(SQLRepository[User]) == {Repository[User]}
+    assert c.resolve(Repository[User]) is original
+    assert c.resolve(UserHandler).repo is original
+    assert (await c.aresolve(UserHandler)).repo is original
+    assert ref.name == "sql"
+
+
+def test_unregister_restores_only_aliases_with_existing_targets() -> None:
+    class Read(Generic[T]): ...
+
+    class Primary: ...
+
+    c = Container()
+    c.register(SQLRepository, alias=[Repository, Read])
+    c.register(UserRepository, alias=[Primary, Repository[User], Read[User]])
+    original = c.resolve(SQLRepository[User])
+    c.unregister(UserRepository)
+    assert c.get_aliases_for(SQLRepository[User]) == {Repository[User], Read[User]}
+    assert c.resolve(Read[User]) is original
+    assert not c.is_registered(Primary)
+    c.unregister(SQLRepository)
+    assert not c.has_provider_for(Repository[User])
+    assert not c.has_provider_for(Read[User])
+
+
+def test_unregister_alias_target_keeps_cold_specialization_lazy() -> None:
+    c = Container()
+    c.register(SQLRepository, alias=Repository)
+    c.register(UserRepository, alias=Repository[User])
+    c.unregister(UserRepository)
+    assert Repository[User] not in c.aliases
+    assert SQLRepository[User] not in c.providers
+    c.register(UserHandler)
+    c.build()
+    assert c.resolve(UserHandler).repo is c.resolve(SQLRepository[User])
+
+
 def test_replacing_generated_provider_keeps_explicit_alias() -> None:
     class Primary: ...
 
