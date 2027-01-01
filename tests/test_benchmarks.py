@@ -1,3 +1,4 @@
+import asyncio
 import contextlib
 import sys
 from collections.abc import Generator, Iterator
@@ -607,7 +608,7 @@ def test_benchmark_check(benchmark: BenchmarkFixture, valid: bool) -> None:
     assert not container.ready
 
 
-def test_benchmark_http_request_scope(benchmark: BenchmarkFixture) -> None:
+def test_benchmark_warm_http_request_scope(benchmark: BenchmarkFixture) -> None:
     from starlette.types import Message, Receive, Scope, Send
 
     from anydi.ext.starlette.middleware import RequestScopedMiddleware
@@ -632,4 +633,11 @@ def test_benchmark_http_request_scope(benchmark: BenchmarkFixture) -> None:
         for _ in range(100):
             await middleware({"type": "http"}, receive, send)
 
-    benchmark(anyio.run, run_batch)
+    with asyncio.Runner() as runner:
+        # Compile resolvers and start the worker before measuring request scopes.
+        runner.run(run_batch())
+
+        def measure_batch() -> None:
+            runner.run(run_batch())
+
+        benchmark(measure_batch)

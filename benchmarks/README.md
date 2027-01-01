@@ -200,6 +200,13 @@ resolution in a fresh container and 1,000 lookups after resolving the
 canonical specialization. The single-call scope benchmark still invokes
 `Application.start()`.
 
+The warm HTTP request scope benchmark runs 100 requests through Starlette
+middleware on a single asyncio loop per sample. It runs one untimed batch
+on that loop first, so resolver compilation and worker startup happen outside
+the measurement. Each request still enters and exits its own isolated scope.
+The warm benchmark has a separate baseline from the previous measurement
+that included loop startup and shutdown.
+
 ## Generic providers
 
 Compare local tags from 0.101.0 onward with the current checkout using
