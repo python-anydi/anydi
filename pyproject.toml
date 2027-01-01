@@ -81,6 +81,7 @@ dev = [
     "pydantic-settings>=2.4.0,<3",
     "typer>=0.20.0",
     "sniffio>=1.3.0",
+    "hypothesis>=6.130.0",
 ]
 docs = [
     "mkdocs>=1.4.2,<2",

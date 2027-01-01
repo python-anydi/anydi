@@ -316,6 +316,23 @@ class TestContainerRegistration:
         assert service1 is service2
         assert isinstance(service1, ServiceImpl)
 
+    def test_register_override_replaces_alias_only(self, container: Container) -> None:
+        class Service: ...
+
+        class Original(Service): ...
+
+        class Replacement(Service): ...
+
+        container.register(Original, alias=Service)
+        container.build()
+        original = container.resolve(Service)
+        container.register(Service, Replacement, override=True)
+        assert isinstance(container.resolve(Service), Replacement)
+        assert container.resolve(Original) is original
+        assert not container.get_aliases_for(Original)
+        container.unregister(Original)
+        assert isinstance(container.resolve(Service), Replacement)
+
     def test_alias_same_type_error(self, container: Container) -> None:
         with pytest.raises(
             ValueError, match=r"Alias type cannot be the same as canonical type."

@@ -717,7 +717,7 @@ class Container:
         return provider
 
     def _replace_binding(self, key: Any, origin: Any) -> None:
-        if key in self._aliases and generic_origin(key):
+        if key in self._aliases:
             self._remove_alias(key)
         elif key in self._providers and (origin is not None or generic_origin(key)):
             # Keep explicit aliases to a canonical key while refreshing its value.
@@ -1117,20 +1117,7 @@ class Container:
             # Ensure dependency is also resolved
             dep_provider = self._ensure_provider_resolved(dep_provider, resolving)
 
-            # Validate scope compatibility
-            scope_hierarchy = (
-                self._scopes.get(provider.scope, ())
-                if provider.scope != "transient"
-                else ()
-            )
-            if scope_hierarchy and dep_provider.scope not in scope_hierarchy:
-                raise ValueError(
-                    f"The provider `{provider}` with a `{provider.scope}` scope "
-                    f"cannot depend on `{dep_provider}` with a "
-                    f"`{dep_provider.scope}` scope. Please ensure all providers are "
-                    f"registered with matching scopes."
-                )
-
+            self._check_dependency_scope(provider, dep_provider)
             resolved_params.append(param.bind(dep_provider, provider.scope))
 
         resolved_provider = provider.with_parameters(tuple(resolved_params))
@@ -1138,6 +1125,32 @@ class Container:
             self._providers[provider.dependency_type] = resolved_provider
 
         return resolved_provider
+
+    def _refresh_dependency(
+        self, provider: Provider, key: Any, dependency: Provider | None
+    ) -> Provider | None:
+        """Recheck a previously linked edge when compiling after a binding change."""
+        if dependency is None:
+            # Removing a concrete binding can expose a lazy generic. The
+            # consumer may be requested before the generic itself.
+            dependency = self._specialize(
+                self._resolve_alias(key), key, resolving={provider.dependency_type}
+            )
+        if dependency is not None:
+            self._check_dependency_scope(provider, dependency)
+        return dependency
+
+    def _check_dependency_scope(self, provider: Provider, dependency: Provider) -> None:
+        if provider.scope == "transient":
+            return
+        allowed = self._scopes.get(provider.scope, ())
+        if allowed and dependency.scope not in allowed:
+            raise ValueError(
+                f"The provider `{provider}` with a `{provider.scope}` scope "
+                f"cannot depend on `{dependency}` with a "
+                f"`{dependency.scope}` scope. Please ensure all providers are "
+                f"registered with matching scopes."
+            )
 
     def _set_provider(self, provider: Provider, *, requested: Any = None) -> None:
         """Set a provider by dependency type."""
@@ -1305,8 +1318,8 @@ class Container:
 
     def ref(self, dependency_type: TypeForm[T], /, *, cache: bool = True) -> T:
         """Create a lazy reference resolved on first attribute access."""
-        self._pending_refs[dependency_type] = None
         self._validate_ref(dependency_type)
+        self._pending_refs[dependency_type] = None
         return cast(T, Ref(self, dependency_type, cache=cache))
 
     def _validate_ref(

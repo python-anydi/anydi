@@ -99,6 +99,9 @@ class TestRefLaziness:
         with pytest.raises(TypeError, match="has a `transient` scope"):
             container.ref(Database)
 
+        assert not container.check()
+        container.build()
+
     def test_ref_transient_named_dependency_rejected(
         self, container: Container
     ) -> None:
@@ -134,6 +137,9 @@ class TestRefLaziness:
 
         with pytest.raises(TypeError, match="cannot be resolved in synchronous mode"):
             container.ref(Database)
+
+        assert not container.check()
+        container.build()
 
     def test_ref_async_dependency_rejected(self, container: Container) -> None:
         class Connection:

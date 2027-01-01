@@ -164,6 +164,7 @@ class _InlineCall:
             child = self.container.providers.get(param.dependency_type)
             if (
                 child is None
+                or child is not param.provider
                 or param.dependency_type in self.container.aliases
                 or (scoped and node.scope == child.scope and not param.shared_scope)
             ):
@@ -404,6 +405,11 @@ class Resolver:
             key = param.dependency_type
             canonical = self._container.aliases.get(key, key)
             dependency = self._container.providers.get(canonical)
+            if dependency is not param.provider:
+                dependency = self._container._refresh_dependency(
+                    provider, key, dependency
+                )
+                canonical = self._container.aliases.get(key, key)
             if dependency is None:
                 continue
             if (
