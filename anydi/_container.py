@@ -590,13 +590,18 @@ class Container:
             self._unregister_template(key)
         if key in self._providers:
             self._discard_provider(self._providers[key])
-        # Removing a concrete exception can expose an existing generic target.
-        if self._generic_aliases:
-            target = self._resolve_alias(key)
-            if target != key and target in self._providers:
-                self._bind_generic_alias(get_origin(key), target)
+        self._restore_generic_alias(key)
         self._resolver.clear_caches()
         self._invalidate_refs()
+
+    def _restore_generic_alias(self, key: Any) -> None:
+        # A concrete provider or explicit alias can hide an open alias.
+        # Only warm targets need rebinding. Cold ones bind on first use.
+        if not self._generic_aliases:
+            return
+        target = self._resolve_alias(key)
+        if target != key and target in self._providers:
+            self._bind_generic_alias(get_origin(key), target, key)
 
     def _unregister_template(self, key: Any) -> None:
         del self._templates[key]
@@ -1176,7 +1181,10 @@ class Container:
         # Remove aliases pointing to this provider
         for alias in self._aliases_by_canonical.pop(provider.dependency_type, ()):
             self._aliases.pop(alias, None)
-            self._generated_aliases.discard(alias)
+            if alias in self._generated_aliases:
+                self._generated_aliases.remove(alias)
+            else:
+                self._restore_generic_alias(alias)
 
     # == Instance Resolution ==
 
